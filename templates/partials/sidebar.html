@@ -1,10 +1,10 @@
 <aside class="app-sidebar" id="appSidebar">
   <!-- Cabecera de Marca (Alineada exactamente a la altura del Navbar) -->
   <div class="sidebar-user-header">
-    <div class="sidebar-user-info">
+    <a href="{% url 'empresas:resumen' %}" class="sidebar-user-info text-decoration-none" title="Ir al Resumen general">
       <div class="sidebar-user-name">FICONTI</div>
       <div class="sidebar-user-role">Gestión fiscal · Venezuela</div>
-    </div>
+    </a>
     <button type="button" class="action-circle-btn ms-auto" id="sidebarCloseBtn" aria-label="Ocultar menú" title="Ocultar menú" style="background: rgba(255,255,255,0.1); color: #ffffff; border-color: rgba(184,185,214,0.25);">
       <i class="bi bi-layout-sidebar"></i>
     </button>
@@ -26,6 +26,13 @@
   <!-- LOS 4 MENÚS DESPLEGABLES (1. PLANIFICACIÓN, 2. CONSULTAS, 3. CONTABILIDAD FISCAL, 4. CUENTA) -->
   <div class="sidebar-scroll" id="sidebarNavScroll">
     <nav class="sidebar-nav" aria-label="Menú principal de 4 secciones">
+      <div class="px-2 pb-2">
+        <a class="nav-link {% if request.resolver_match.app_name == 'empresas' and request.resolver_match.url_name == 'resumen' %}active{% endif %}"
+           href="{% url 'empresas:resumen' %}">
+          <i class="bi bi-house-door-fill"></i>
+          <span>Resumen general</span>
+        </a>
+      </div>
 
       {% for grupo, lista_modulos in MENU_MODULOS %}
       <details class="sidebar-menu-group" data-menu-group="{{ forloop.counter }}" open>

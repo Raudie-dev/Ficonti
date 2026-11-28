@@ -1,12 +1,15 @@
+import re
+
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout, update_session_auth_hash
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.tokens import default_token_generator
+from django.http import JsonResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils.encoding import force_bytes, force_str
 from django.utils.http import url_has_allowed_host_and_scheme, urlsafe_base64_decode, urlsafe_base64_encode
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_GET, require_POST
 
 from apps.core.emails import (
     enviar_notificacion_bienvenida,
@@ -14,7 +17,8 @@ from apps.core.emails import (
     enviar_recuperacion_clave,
 )
 from apps.core.utils import ControlIntentos
-from apps.suscripciones.models import ConfiguracionPago
+from apps.core.validators import USUARIO_MENSAJE, USUARIO_REGEX
+from apps.suscripciones.models import ConfiguracionPago, PlanSuscripcion
 
 from .forms import (
     CambiarClaveForm,
@@ -72,20 +76,61 @@ def logout_view(request):
 
 
 def registro_view(request):
-    """Registro de usuario con Usuario, Clave y Correo electrónico para recuperación."""
+    """Registro de usuario con Usuario, Correo, Plan y Clave (incluye prueba gratuita configurable)."""
     if request.user.is_authenticated:
-        return redirect('core:inicio')
-    form = RegistroForm(request.POST or None)
+        return redirect(_siguiente(request, user=request.user))
+    config = ConfiguracionPago.obtener()
+    dias_prueba = int(config.dias_prueba_gratuita or 0)
+    initial = {}
+    plan_param = (request.GET.get('plan') or '').strip()
+    if plan_param and request.method != 'POST':
+        PlanSuscripcion.asegurar_por_defecto()
+        plan_sel = PlanSuscripcion.objects.filter(activo=True, codigo__iexact=plan_param).first()
+        if not plan_sel and plan_param.isdigit():
+            plan_sel = PlanSuscripcion.objects.filter(activo=True, pk=int(plan_param)).first()
+        if plan_sel:
+            initial['plan'] = plan_sel.pk
+
+    form = RegistroForm(request.POST or None, initial=initial)
     if request.method == 'POST':
         if form.is_valid():
             user = form.save()
+            plan = form.cleaned_data.get('plan')
             url_login = request.build_absolute_uri(reverse('usuarios:login'))
             enviar_notificacion_bienvenida(user, url_login=url_login)
             login(request, user, backend='django.contrib.auth.backends.ModelBackend')
-            messages.success(request, 'Cuenta creada correctamente. Registre su primera empresa para activar los módulos.')
+            if dias_prueba > 0:
+                messages.success(
+                    request,
+                    f'Cuenta creada con {plan.nombre}. Tienes {dias_prueba} días de prueba gratuita. Registra tu primera empresa.',
+                )
+            else:
+                messages.success(
+                    request,
+                    f'Cuenta creada con {plan.nombre}. Completa el pago para activar los módulos.',
+                )
             return redirect('core:inicio')
         messages.error(request, 'Revise los datos del formulario.')
-    return render(request, 'usuarios/registro.html', {'form': form})
+    return render(request, 'usuarios/registro.html', {
+        'form': form,
+        'planes': form.fields['plan'].queryset,
+        'dias_prueba': dias_prueba,
+        'terminos_texto': config.terminos_efectivos,
+    })
+
+
+@require_GET
+def verificar_usuario_view(request):
+    """Comprueba en tiempo real si un nombre de usuario es válido y está disponible."""
+    usuario = (request.GET.get('usuario') or '').strip().lower()
+    if not usuario:
+        return JsonResponse({'disponible': False, 'valido': False, 'mensaje': ''})
+    if not re.fullmatch(USUARIO_REGEX, usuario):
+        return JsonResponse({'disponible': False, 'valido': False, 'mensaje': USUARIO_MENSAJE})
+    ocupado = Usuario.objects.filter(usuario__iexact=usuario).exists()
+    if ocupado:
+        return JsonResponse({'disponible': False, 'valido': True, 'mensaje': 'Ese usuario ya está en uso.'})
+    return JsonResponse({'disponible': True, 'valido': True, 'mensaje': 'Usuario disponible'})
 
 
 def recuperar_view(request):

@@ -7,12 +7,154 @@
   <a href="{% url 'usuarios:login' %}">Inicia sesión</a>
 {% endblock %}
 
+{% block extra_css %}
+{{ block.super }}
+<style>
+  /* Usar toda la tarjeta sin modificar su tamaño original (1020px) */
+  .auth-brand-panel {
+    display: none !important;
+  }
+  .auth-form-side {
+    width: 100% !important;
+    flex: 1 1 100% !important;
+    padding: 1.75rem 2.5rem;
+  }
+  .auth-form-inner {
+    max-width: 100%;
+    margin: 0.75rem auto;
+  }
+
+  /* Tarjetas interactivas de selección de plan */
+  .reg-plan-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.6rem;
+  }
+  .reg-plan-option {
+    position: relative;
+    margin: 0;
+    cursor: pointer;
+  }
+  .reg-plan-radio {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .reg-plan-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100%;
+    padding: 0.75rem 0.7rem;
+    border-radius: 12px;
+    border: 1.5px solid #CBD5E1;
+    background: #F8FAFC;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+  }
+  .reg-plan-card:hover {
+    border-color: #60A5FA;
+  }
+  .reg-plan-radio:checked + .reg-plan-card {
+    border-color: #2563EB;
+    background: #EFF6FF;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
+  }
+  .reg-plan-badge {
+    display: inline-block;
+    font-size: 0.62rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    padding: 0.15rem 0.45rem;
+    border-radius: 999px;
+    background: #DBEAFE;
+    color: #1E40AF;
+  }
+  .reg-plan-check {
+    width: 18px;
+    height: 18px;
+    border-radius: 999px;
+    border: 1.5px solid #94A3B8;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+    color: transparent;
+    flex-shrink: 0;
+  }
+  .reg-plan-radio:checked + .reg-plan-card .reg-plan-check {
+    background: #2563EB;
+    border-color: #2563EB;
+    color: #FFFFFF;
+  }
+  .reg-plan-name {
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: #0C0B4E;
+    line-height: 1.25;
+  }
+  .reg-plan-price {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: #0D1188;
+  }
+  .reg-plan-meta {
+    font-size: 0.69rem;
+    color: #475569;
+    line-height: 1.35;
+  }
+
+  /* Soporte Modo Oscuro para tarjetas de planes y modal */
+  html[data-bs-theme="dark"] .reg-plan-card {
+    background: #1E293B;
+    border-color: rgba(147, 197, 253, 0.25);
+  }
+  html[data-bs-theme="dark"] .reg-plan-card:hover {
+    border-color: #60A5FA;
+  }
+  html[data-bs-theme="dark"] .reg-plan-radio:checked + .reg-plan-card {
+    background: rgba(37, 99, 235, 0.22);
+    border-color: #60A5FA;
+    box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.2);
+  }
+  html[data-bs-theme="dark"] .reg-plan-name {
+    color: #FFFFFF;
+  }
+  html[data-bs-theme="dark"] .reg-plan-price {
+    color: #93C5FD;
+  }
+  html[data-bs-theme="dark"] .reg-plan-meta {
+    color: #CBD5E1;
+  }
+  html[data-bs-theme="dark"] .reg-plan-badge {
+    background: rgba(59, 130, 246, 0.25);
+    color: #BFDBFE;
+  }
+
+  @media (max-width: 900px) {
+    .auth-form-side {
+      width: 100% !important;
+      flex: 1 1 100% !important;
+    }
+    .reg-plan-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+{% endblock %}
+
 {% block content %}
 <div class="text-center">
   <h1 class="auth-title">Crear cuenta</h1>
-  <p class="auth-subtitle">
-    Regístrate para gestionar empresas, retenciones y calendario fiscal en Venezuela
+  <p class="auth-subtitle mb-2">
+    Regístrate para gestionar tus empresas y obligaciones fiscales ante el SENIAT
   </p>
+  {% if dias_prueba > 0 %}
+    <div class="d-inline-flex align-items-center gap-1 px-3 py-1 rounded-pill mb-3"
+         style="background: rgba(16, 185, 129, 0.12); color: #059669; border: 1px solid rgba(16, 185, 129, 0.3); font-size: 0.76rem; font-weight: 700;">
+      <i class="bi bi-gift-fill"></i>
+      <span>Incluye {{ dias_prueba }} días de prueba gratuita</span>
+    </div>
+  {% endif %}
 </div>
 
 <form method="post" novalidate>
@@ -26,41 +168,159 @@
     </div>
   {% endif %}
 
+  <!-- 1. Selección visual de Plan con Tarjetas -->
   <div class="mb-3">
-    <label for="{{ form.usuario.id_for_label }}" class="auth-field-label">Usuario</label>
-    <input
-      type="text"
-      name="usuario"
-      id="{{ form.usuario.id_for_label }}"
-      class="form-control auth-clean-input {% if form.usuario.errors %}is-invalid{% endif %}"
-      placeholder="Nombre de usuario (4 a 20 caracteres)"
-      value="{{ form.usuario.value|default:'' }}"
-      autocomplete="username"
-      required
-      autofocus>
-    {% if form.usuario.errors %}
-      <div class="text-danger small mt-1 text-start" style="font-size: 0.78rem;">{{ form.usuario.errors.0 }}</div>
+    <label class="auth-field-label">Elige tu plan de suscripción</label>
+    <div class="reg-plan-grid">
+      {% for p in planes %}
+      <label class="reg-plan-option">
+        <input
+          type="radio"
+          name="plan"
+          value="{{ p.pk }}"
+          class="reg-plan-radio"
+          {% if form.plan.value|stringformat:"s" == p.pk|stringformat:"s" %}checked{% elif not form.is_bound and forloop.first and not form.initial.plan %}checked{% endif %}
+          required>
+        <div class="reg-plan-card">
+          <div>
+            <div class="d-flex align-items-center justify-content-between gap-1 mb-1">
+              <span class="reg-plan-badge">{{ p.etiqueta_badge }}</span>
+              <span class="reg-plan-check"><i class="bi bi-check-lg"></i></span>
+            </div>
+            <div class="reg-plan-name mb-1">{{ p.nombre }}</div>
+            <div class="reg-plan-price">
+              ${{ p.precio_mensual|floatformat:2 }}<span class="fw-normal" style="font-size: 0.7rem;">/mes</span>
+            </div>
+          </div>
+          <div class="reg-plan-meta mt-2 pt-2 border-top" style="border-color: rgba(148, 163, 184, 0.25) !important;">
+            <div>{% if p.limite_empresas == 0 %}Empresas ilimitadas{% else %}Hasta {{ p.limite_empresas }} empresa{{ p.limite_empresas|pluralize }}{% endif %}</div>
+            <div>{{ p.total_modulos }} módulos fiscales</div>
+          </div>
+        </div>
+      </label>
+      {% endfor %}
+    </div>
+    {% if form.plan.errors %}
+      <div class="text-danger small mt-1 text-start" style="font-size: 0.78rem;">{{ form.plan.errors.0 }}</div>
     {% endif %}
   </div>
 
-  <div class="mb-3">
-    <label for="{{ form.email.id_for_label }}" class="auth-field-label">Correo electrónico (para recuperar clave)</label>
-    <input
-      type="email"
-      name="email"
-      id="{{ form.email.id_for_label }}"
-      class="form-control auth-clean-input {% if form.email.errors %}is-invalid{% endif %}"
-      placeholder="correo@ejemplo.com"
-      value="{{ form.email.value|default:'' }}"
-      autocomplete="email"
-      required>
-    {% if form.email.errors %}
-      <div class="text-danger small mt-1 text-start" style="font-size: 0.78rem;">{{ form.email.errors.0 }}</div>
-    {% endif %}
+  <!-- 2. Datos del Titular (adaptados a Venezuela) -->
+  <div class="row g-2 mb-2">
+    <div class="col-md-5">
+      <label for="{{ form.nombre.id_for_label }}" class="auth-field-label">Nombre y apellido</label>
+      <input
+        type="text"
+        name="nombre"
+        id="{{ form.nombre.id_for_label }}"
+        class="form-control auth-clean-input {% if form.nombre.errors %}is-invalid{% endif %}"
+        placeholder="Ej. María Rodríguez"
+        value="{{ form.nombre.value|default:'' }}"
+        autocomplete="name"
+        required>
+      {% if form.nombre.errors %}<div class="text-danger small mt-1" style="font-size: 0.76rem;">{{ form.nombre.errors.0 }}</div>{% endif %}
+    </div>
+    <div class="col-md-3">
+      <label for="{{ form.cedula.id_for_label }}" class="auth-field-label">Cédula (V- / E-)</label>
+      <input
+        type="text"
+        name="cedula"
+        id="{{ form.cedula.id_for_label }}"
+        class="form-control auth-clean-input {% if form.cedula.errors %}is-invalid{% endif %}"
+        placeholder="V-18456789"
+        value="{{ form.cedula.value|default:'' }}"
+        required>
+      {% if form.cedula.errors %}<div class="text-danger small mt-1" style="font-size: 0.76rem;">{{ form.cedula.errors.0 }}</div>{% endif %}
+    </div>
+    <div class="col-md-4">
+      <label for="{{ form.telefono.id_for_label }}" class="auth-field-label">Teléfono móvil</label>
+      <input
+        type="tel"
+        name="telefono"
+        id="{{ form.telefono.id_for_label }}"
+        class="form-control auth-clean-input {% if form.telefono.errors %}is-invalid{% endif %}"
+        placeholder="0414-1234567"
+        value="{{ form.telefono.value|default:'' }}"
+        autocomplete="tel"
+        required>
+      {% if form.telefono.errors %}<div class="text-danger small mt-1" style="font-size: 0.76rem;">{{ form.telefono.errors.0 }}</div>{% endif %}
+    </div>
   </div>
 
-  <div class="row g-2 mb-4">
-    <div class="col-sm-6">
+  <div class="row g-2 mb-2">
+    <div class="col-md-3">
+      <label for="{{ form.cpc.id_for_label }}" class="auth-field-label">Código postal (opcional)</label>
+      <input
+        type="text"
+        name="cpc"
+        id="{{ form.cpc.id_for_label }}"
+        class="form-control auth-clean-input {% if form.cpc.errors %}is-invalid{% endif %}"
+        placeholder="Ej. 1060"
+        value="{{ form.cpc.value|default:'' }}">
+      {% if form.cpc.errors %}<div class="text-danger small mt-1" style="font-size: 0.76rem;">{{ form.cpc.errors.0 }}</div>{% endif %}
+    </div>
+    <div class="col-md-3">
+      <label for="{{ form.estado_venezuela.id_for_label }}" class="auth-field-label">Estado (Venezuela)</label>
+      <select
+        name="estado_venezuela"
+        id="{{ form.estado_venezuela.id_for_label }}"
+        class="form-select auth-clean-input {% if form.estado_venezuela.errors %}is-invalid{% endif %}"
+        required>
+        <option value="">Estado...</option>
+        {% for val, label in form.estado_venezuela.field.choices %}
+          {% if val %}
+            <option value="{{ val }}" {% if form.estado_venezuela.value == val %}selected{% endif %}>{{ label }}</option>
+          {% endif %}
+        {% endfor %}
+      </select>
+      {% if form.estado_venezuela.errors %}<div class="text-danger small mt-1" style="font-size: 0.76rem;">{{ form.estado_venezuela.errors.0 }}</div>{% endif %}
+    </div>
+    <div class="col-md-6">
+      <label for="{{ form.direccion.id_for_label }}" class="auth-field-label">Dirección fiscal / oficina</label>
+      <input
+        type="text"
+        name="direccion"
+        id="{{ form.direccion.id_for_label }}"
+        class="form-control auth-clean-input {% if form.direccion.errors %}is-invalid{% endif %}"
+        placeholder="Municipio, parroquia, av. o edificio"
+        value="{{ form.direccion.value|default:'' }}"
+        required>
+      {% if form.direccion.errors %}<div class="text-danger small mt-1" style="font-size: 0.76rem;">{{ form.direccion.errors.0 }}</div>{% endif %}
+    </div>
+  </div>
+
+  <!-- 3. Credenciales de Acceso -->
+  <div class="row g-2 mb-3">
+    <div class="col-md-3">
+      <label for="{{ form.usuario.id_for_label }}" class="auth-field-label">Usuario de acceso</label>
+      <div class="position-relative">
+        <input
+          type="text"
+          name="usuario"
+          id="{{ form.usuario.id_for_label }}"
+          class="form-control auth-clean-input has-toggle {% if form.usuario.errors %}is-invalid{% endif %}"
+          placeholder="4 a 20 caracteres"
+          value="{{ form.usuario.value|default:'' }}"
+          autocomplete="username"
+          required>
+        <span id="usuarioStatusIcon" class="position-absolute end-0 top-50 translate-middle-y me-2" style="font-size: 0.95rem;"></span>
+      </div>
+      <div id="usuarioStatusMsg" class="small mt-1 {% if form.usuario.errors %}text-danger{% else %}d-none{% endif %}" style="font-size: 0.74rem;">{% if form.usuario.errors %}{{ form.usuario.errors.0 }}{% endif %}</div>
+    </div>
+    <div class="col-md-3">
+      <label for="{{ form.email.id_for_label }}" class="auth-field-label">Correo electrónico</label>
+      <input
+        type="email"
+        name="email"
+        id="{{ form.email.id_for_label }}"
+        class="form-control auth-clean-input {% if form.email.errors %}is-invalid{% endif %}"
+        placeholder="correo@ejemplo.com"
+        value="{{ form.email.value|default:'' }}"
+        autocomplete="email"
+        required>
+      {% if form.email.errors %}<div class="text-danger small mt-1" style="font-size: 0.76rem;">{{ form.email.errors.0 }}</div>{% endif %}
+    </div>
+    <div class="col-md-3">
       <label for="{{ form.clave1.id_for_label }}" class="auth-field-label">Contraseña</label>
       <div class="position-relative">
         <input
@@ -79,13 +339,10 @@
           <i class="bi bi-eye"></i>
         </button>
       </div>
-      {% if form.clave1.errors %}
-        <div class="text-danger small mt-1 text-start" style="font-size: 0.78rem;">{{ form.clave1.errors.0 }}</div>
-      {% endif %}
+      {% if form.clave1.errors %}<div class="text-danger small mt-1" style="font-size: 0.76rem;">{{ form.clave1.errors.0 }}</div>{% endif %}
     </div>
-
-    <div class="col-sm-6">
-      <label for="{{ form.clave2.id_for_label }}" class="auth-field-label">Confirmar</label>
+    <div class="col-md-3">
+      <label for="{{ form.clave2.id_for_label }}" class="auth-field-label">Confirmar clave</label>
       <div class="position-relative">
         <input
           type="password"
@@ -103,15 +360,137 @@
           <i class="bi bi-eye"></i>
         </button>
       </div>
-      {% if form.clave2.errors %}
-        <div class="text-danger small mt-1 text-start" style="font-size: 0.78rem;">{{ form.clave2.errors.0 }}</div>
-      {% endif %}
+      {% if form.clave2.errors %}<div class="text-danger small mt-1" style="font-size: 0.76rem;">{{ form.clave2.errors.0 }}</div>{% endif %}
     </div>
   </div>
 
+  <!-- 4. Términos y Condiciones -->
+  <div class="mb-3">
+    <div class="form-check">
+      <input
+        class="form-check-input {% if form.acepta_terminos.errors %}is-invalid{% endif %}"
+        type="checkbox"
+        name="acepta_terminos"
+        id="{{ form.acepta_terminos.id_for_label }}"
+        {% if form.acepta_terminos.value %}checked{% endif %}
+        required>
+      <label class="form-check-label small" for="{{ form.acepta_terminos.id_for_label }}" style="font-size: 0.8rem;">
+        He leído y acepto los
+        <a href="#" data-bs-toggle="modal" data-bs-target="#modalTerminos" class="fw-bold text-decoration-underline">
+          Términos y Condiciones
+        </a>
+        del servicio.
+      </label>
+    </div>
+    {% if form.acepta_terminos.errors %}
+      <div class="text-danger small mt-1" style="font-size: 0.76rem;">{{ form.acepta_terminos.errors.0 }}</div>
+    {% endif %}
+  </div>
+
   <button type="submit" class="btn btn-auth-submit w-100">
-    <span>Registrarme</span>
+    <span>Crear mi cuenta{% if dias_prueba > 0 %} ({{ dias_prueba }} días gratis){% endif %}</span>
     <i class="bi bi-arrow-right"></i>
   </button>
 </form>
+
+<!-- Modal: Términos y Condiciones -->
+<div class="modal fade" id="modalTerminos" tabindex="-1" aria-labelledby="modalTerminosLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+    <div class="modal-content" style="border-radius: 16px;">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold" id="modalTerminosLabel">
+          <i class="bi bi-file-earmark-text me-2 text-primary"></i>Términos y Condiciones · FICONTI
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+      <div class="modal-body" style="white-space: pre-line; font-size: 0.88rem; line-height: 1.6;">{{ terminos_texto }}</div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cerrar</button>
+        <button type="button" class="btn btn-primary btn-sm" data-bs-dismiss="modal"
+                onclick="var cb=document.getElementById('{{ form.acepta_terminos.id_for_label }}'); if(cb){cb.checked=true;}">
+          Aceptar términos
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{{ block.super }}
+<script>
+  (function () {
+    var input = document.getElementById('{{ form.usuario.id_for_label }}');
+    var icon = document.getElementById('usuarioStatusIcon');
+    var msg = document.getElementById('usuarioStatusMsg');
+    if (!input || !icon || !msg) return;
+
+    var urlCheck = "{% url 'usuarios:verificar_usuario' %}";
+    var timer = null;
+    var controller = null;
+    var regexUsuario = /^[A-Za-zñÑ0-9._-]{4,20}$/;
+
+    function pintarEstado(estado, texto) {
+      input.classList.remove('is-valid', 'is-invalid');
+      icon.innerHTML = '';
+      if (estado === 'empty') {
+        msg.className = 'small mt-1 d-none';
+        msg.textContent = '';
+        return;
+      }
+      if (estado === 'checking') {
+        msg.className = 'small mt-1 text-muted';
+        msg.textContent = 'Comprobando…';
+        return;
+      }
+      if (estado === 'ok') {
+        input.classList.add('is-valid');
+        icon.innerHTML = '<i class="bi bi-check-circle-fill text-success"></i>';
+        msg.className = 'small mt-1 text-success fw-semibold';
+        msg.textContent = texto || 'Disponible';
+        return;
+      }
+      input.classList.add('is-invalid');
+      icon.innerHTML = '<i class="bi bi-x-circle-fill text-danger"></i>';
+      msg.className = 'small mt-1 text-danger';
+      msg.textContent = texto || 'No disponible';
+    }
+
+    input.addEventListener('input', function () {
+      var val = input.value.replace(/\s+/g, '').toLowerCase();
+      if (input.value !== val) {
+        input.value = val;
+      }
+      if (timer) clearTimeout(timer);
+      if (controller) {
+        controller.abort();
+        controller = null;
+      }
+      if (!val) {
+        pintarEstado('empty');
+        return;
+      }
+      if (!regexUsuario.test(val)) {
+        pintarEstado('error', '4 a 20 letras, números, ., - o _');
+        return;
+      }
+      pintarEstado('checking');
+      timer = setTimeout(function () {
+        controller = new AbortController();
+        fetch(urlCheck + '?usuario=' + encodeURIComponent(val), {
+          headers: { 'Accept': 'application/json' },
+          signal: controller.signal
+        })
+          .then(function (r) { return r.json(); })
+          .then(function (data) {
+            if (input.value !== val) return;
+            pintarEstado(data.disponible ? 'ok' : 'error', data.mensaje);
+          })
+          .catch(function (err) {
+            if (err && err.name === 'AbortError') return;
+          });
+      }, 280);
+    });
+  })();
+</script>
 {% endblock %}

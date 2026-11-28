@@ -75,6 +75,54 @@ class PlanSuscripcion(models.Model):
         dict_nombres = dict(MODULOS_DISPONIBLES)
         return [dict_nombres.get(m, m) for m in (self.modulos or [])]
 
+    @classmethod
+    def asegurar_por_defecto(cls):
+        """Garantiza que existan planes base si la tabla está vacía."""
+        if cls.objects.exists():
+            return
+        todos_modulos = [k for k, _ in MODULOS_DISPONIBLES]
+        pack_inicial = ['planificacion', 'retenciones_islr', 'retenciones_iva', 'calendario', 'conciliacion', 'cedula_fiscal']
+        cls.objects.create(
+            nombre='Plan Inicial',
+            codigo='STARTER',
+            etiqueta_badge='STARTER',
+            precio_mensual=Decimal('10.00'),
+            precio_anual=Decimal('80.00'),
+            limite_usuarios=3,
+            limite_empresas=1,
+            mostrar_en_landing=True,
+            api_propia=True,
+            modulos=pack_inicial,
+            orden=1,
+        )
+        cls.objects.create(
+            nombre='Plan Profesional',
+            codigo='PRO',
+            etiqueta_badge='PRO',
+            precio_mensual=Decimal('20.00'),
+            precio_anual=Decimal('220.00'),
+            limite_usuarios=10,
+            limite_empresas=2,
+            mostrar_en_landing=True,
+            api_propia=True,
+            modulos=todos_modulos,
+            orden=2,
+        )
+        cls.objects.create(
+            nombre='Plan Corporativo',
+            codigo='ENTERPRISE',
+            etiqueta_badge='ENTERPRISE',
+            precio_mensual=Decimal('30.00'),
+            precio_anual=Decimal('560.00'),
+            limite_usuarios=0,
+            limite_empresas=0,
+            mostrar_en_landing=True,
+            incluye_ia=True,
+            api_propia=True,
+            modulos=todos_modulos,
+            orden=3,
+        )
+
 
 class Suscripcion(models.Model):
     """Mensualidad del contador. Sin suscripción vigente no puede usar los módulos."""
@@ -129,6 +177,22 @@ class Suscripcion(models.Model):
     @property
     def fecha_fin(self):
         return self.vence
+
+    def activar_prueba(self, dias=None, plan=None):
+        """Aplica la prueba gratuita configurable al crear una cuenta nueva."""
+        if dias is None:
+            dias = ConfiguracionPago.obtener().dias_prueba_gratuita
+        dias = int(dias or 0)
+        if plan is not None:
+            self.plan = plan
+        if dias > 0:
+            self.activo = True
+            self.vence = timezone.localdate() + timedelta(days=dias)
+            self.nota = f'Prueba gratuita de {dias} días'
+        else:
+            self.activo = False
+            self.vence = None
+        self.save()
 
     def registrar_pago(self, monto, moneda='USD', dias=None, registrado_por=None, nota='', referencia='', metodo='pago_movil', plan=None, ciclo='mensual', estado='aprobado'):
         dias = dias or settings.TRIBUTOVE.get('DIAS_POR_PAGO', 30)
@@ -221,6 +285,11 @@ class ConfiguracionPago(models.Model):
     monto = models.DecimalField('monto mensual ($)', max_digits=14, decimal_places=2, null=True, blank=True, default=Decimal('10.00'))
     monto_anual = models.DecimalField('monto anual ($)', max_digits=14, decimal_places=2, null=True, blank=True, default=Decimal('100.00'))
     moneda = models.CharField('moneda base', max_length=3, choices=MONEDAS, default='USD')
+    dias_prueba_gratuita = models.PositiveIntegerField(
+        'días de prueba gratuita',
+        default=15,
+        help_text='Días de acceso gratuito al registrar una cuenta nueva (0 = sin prueba, queda bloqueada por pago).',
+    )
     contacto = models.CharField('contacto (WhatsApp o correo)', max_length=150, blank=True)
     instrucciones = models.TextField('instrucciones generales', blank=True)
 
@@ -237,6 +306,13 @@ class ConfiguracionPago(models.Model):
     # Zelle
     zelle_correo = models.CharField('correo Zelle', max_length=120, blank=True)
     zelle_titular = models.CharField('titular Zelle', max_length=120, blank=True)
+
+    # Términos y condiciones mostrados al registrar una cuenta
+    terminos_condiciones = models.TextField(
+        'términos y condiciones',
+        blank=True,
+        help_text='Texto legal mostrado a los usuarios al registrarse.',
+    )
 
     class Meta:
         db_table = 'configuracion_pago'
@@ -257,3 +333,20 @@ class ConfiguracionPago(models.Model):
     @property
     def monto_mensualidad_usd(self):
         return self.monto
+
+    @property
+    def terminos_efectivos(self):
+        texto = (self.terminos_condiciones or '').strip()
+        if texto:
+            return texto
+        return (
+            'TÉRMINOS Y CONDICIONES DE USO · FICONTI VENEZUELA\n\n'
+            '1. Objeto del servicio: FICONTI es una plataforma de apoyo para la gestión fiscal, '
+            'cálculo de retenciones (ISLR/IVA), calendario tributario y conciliación en Venezuela.\n'
+            '2. Responsabilidad profesional: Los resultados y cédulas generadas deben ser revisados '
+            'y validados por el contador público o contribuyente responsable antes de su declaración ante el SENIAT.\n'
+            '3. Suscripción y período de prueba: Las cuentas nuevas disfrutan del período de prueba '
+            'vigente. Finalizada la prueba, el acceso completo requiere mantener activa la suscripción del plan elegido.\n'
+            '4. Privacidad y resguardo de datos: Los datos fiscales y de empresas registrados se '
+            'mantienen bajo estricta confidencialidad para uso exclusivo de su titular.'
+        )

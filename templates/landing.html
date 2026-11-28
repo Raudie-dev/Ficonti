@@ -548,7 +548,7 @@
             </div>
 
             <!-- Botón de Suscripción -->
-            <a href="{% url 'usuarios:login' %}" class="btn {% if plan.codigo == 'PRO' %}btn-landing-explore{% else %}btn-landing-outline{% endif %} w-100 py-2 fw-bold mt-auto">
+            <a href="{% url 'usuarios:registro' %}?plan={{ plan.codigo }}" class="btn {% if plan.codigo == 'PRO' %}btn-landing-explore{% else %}btn-landing-outline{% endif %} w-100 py-2 fw-bold mt-auto">
               <span>Comenzar con {{ plan.nombre }}</span>
             </a>
           </div>

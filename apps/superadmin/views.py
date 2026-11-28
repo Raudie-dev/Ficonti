@@ -133,8 +133,17 @@ def contador_crear(request):
             user = form.save(commit=False)
             user.creado_por = obtener_superadmin(request)
             user.save()
+            plan = form.cleaned_data.get('plan')
+            sus, _ = Suscripcion.objects.get_or_create(usuario=user)
             if form.cleaned_data.get('activar'):
-                Suscripcion.objects.filter(usuario=user).update(activo=True, vence=None)
+                sus.activo = True
+                sus.vence = None
+                if plan:
+                    sus.plan = plan
+                sus.save()
+            elif plan:
+                sus.plan = plan
+                sus.save(update_fields=['plan'])
             messages.success(request, f'Contador «{user.nombre}» creado.')
             return redirect('superadmin:contador_detalle', pk=user.pk)
         messages.error(request, 'Revise los datos del contador.')
@@ -514,9 +523,10 @@ def planes_cobro(request):
     form = ConfiguracionPagoForm(request.POST, instance=config)
     if form.is_valid():
         form.save()
-        messages.success(request, 'Datos de cobro bancario actualizados exitosamente.')
+        messages.success(request, 'Configuración de cobro y prueba gratuita actualizada exitosamente.')
     else:
-        messages.error(request, 'Revise los campos de la configuración de cobro.')
+        errores = '; '.join(f'{f}: {e[0]}' for f, e in form.errors.items())
+        messages.error(request, f'Revise los campos de la configuración: {errores}')
     return redirect('superadmin:planes')
 
 

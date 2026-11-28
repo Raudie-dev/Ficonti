@@ -6,6 +6,16 @@
       <i class="bi bi-layout-sidebar"></i>
     </button>
 
+    {% if not request.resolver_match.app_name == 'empresas' or request.resolver_match.url_name != 'resumen' %}
+      <a href="{% url 'empresas:resumen' %}"
+         class="btn btn-sm btn-dash-secondary d-inline-flex align-items-center gap-1.5 px-2.5 py-1"
+         title="Volver al Resumen general"
+         style="border-radius: 8px; font-size: 0.78rem; font-weight: 600;">
+        <i class="bi bi-house-door-fill"></i>
+        <span class="d-none d-sm-inline">Resumen</span>
+      </a>
+    {% endif %}
+
     <div class="navbar-breadcrumb d-flex align-items-center gap-2">
       <span class="breadcrumb-item active" style="font-size: 0.9rem;">
         {% if modulo %}
