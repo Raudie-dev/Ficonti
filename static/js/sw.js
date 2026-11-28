@@ -1,8 +1,7 @@
-const CACHE_NAME = 'tributove-v3';
+const CACHE_NAME = 'tributove-v4';
 const OFFLINE_URL = '/offline/';
 
 const PRECACHE_ASSETS = [
-  '/',
   '/offline/',
   '/static/css/tributove.css',
   '/static/js/tributove.js',
@@ -50,6 +49,12 @@ self.addEventListener('fetch', (event) => {
 
   // Excluir métodos que no sean GET
   if (req.method !== 'GET') {
+    return;
+  }
+
+  // La landing y el panel SuperAdmin no forman parte de la PWA
+  if (url.origin === self.location.origin &&
+      (url.pathname === '/' || url.pathname.startsWith('/landing') || url.pathname.startsWith('/superadmin'))) {
     return;
   }
 
