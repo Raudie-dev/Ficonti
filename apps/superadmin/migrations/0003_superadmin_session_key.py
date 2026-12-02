@@ -6,7 +6,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('superadmin', '0001_initial'),
+        ('superadmin', '0002_alter_superadmin_usuario'),
     ]
 
     operations = [
