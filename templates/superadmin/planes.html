@@ -207,6 +207,24 @@
             <form method="post" action="{% url 'superadmin:planes_cobro' %}" novalidate>
               {% csrf_token %}
 
+              <!-- Prueba gratuita para cuentas nuevas -->
+              <div class="p-3 rounded-3 mb-4" style="background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.25);">
+                <h6 class="fw-bold mb-3 d-flex align-items-center gap-2" style="font-size: 0.85rem; color: #34d399;">
+                  <i class="bi bi-gift"></i> Prueba Gratuita para Cuentas Nuevas
+                </h6>
+                <div class="row g-3 align-items-center">
+                  <div class="col-sm-5">
+                    <label for="{{ config_form.dias_prueba_gratuita.id_for_label }}" class="form-label small fw-bold text-dim">Días de prueba gratuita</label>
+                    {{ config_form.dias_prueba_gratuita }}
+                  </div>
+                  <div class="col-sm-7">
+                    <p class="text-dim small mb-0">
+                      Cada cuenta nueva recibirá acceso gratuito por esta cantidad de días (por defecto <strong>15 días</strong>). Si colocas <strong>0</strong>, las cuentas nuevas iniciarán bloqueadas hasta aprobar su pago.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
               <!-- Pago Móvil -->
               <div class="p-3 rounded-3 mb-4" style="background: rgba(0, 0, 0, 0.2); border: 1px solid var(--tv-border);">
                 <h6 class="fw-bold mb-3 d-flex align-items-center gap-2" style="font-size: 0.85rem; color: #4ade80;">
@@ -276,6 +294,24 @@
                   <label class="form-label small fw-bold text-dim">Instrucciones Adicionales</label>
                   {{ config_form.instrucciones }}
                 </div>
+              </div>
+
+              <!-- Términos y Condiciones -->
+              <div class="p-3 rounded-3 mb-4" style="background: rgba(59, 130, 246, 0.08); border: 1px solid rgba(59, 130, 246, 0.25);">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                  <h6 class="fw-bold mb-0 d-flex align-items-center gap-2" style="font-size: 0.85rem; color: #60a5fa;">
+                    <i class="bi bi-file-earmark-text"></i> Términos y Condiciones de Registro
+                  </h6>
+                  <label class="btn btn-sm btn-outline-custom mb-0" style="font-size: 0.74rem; cursor: pointer;">
+                    <i class="bi bi-upload me-1"></i> Cargar archivo (.txt / .md)
+                    <input type="file" accept=".txt,.md,text/plain" class="d-none"
+                           onchange="var f=this.files&&this.files[0]; if(!f)return; var r=new FileReader(); r.onload=function(ev){document.getElementById('{{ config_form.terminos_condiciones.id_for_label }}').value=ev.target.result;}; r.readAsText(f,'UTF-8');">
+                  </label>
+                </div>
+                {{ config_form.terminos_condiciones }}
+                <small class="text-dim d-block mt-1">
+                  Los usuarios deberán leer y aceptar este texto para poder registrarse. Si se deja vacío, se mostrará el texto legal predeterminado de FICONTI Venezuela.
+                </small>
               </div>
 
               <button type="submit" class="btn btn-dash-primary w-100 py-2.5 fw-bold d-inline-flex align-items-center justify-content-center gap-2" style="border-radius: 12px;">

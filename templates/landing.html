@@ -3,6 +3,8 @@
 
 {% block title %}FICONTI · Plataforma Inteligente de Gestión Fiscal y Tributaria{% endblock %}
 
+{% block pwa_manifest %}{% endblock %}
+
 {% block layout_content %}
 <!-- Contenedor Principal de la Landing Page con Fondo Claro, Bordes Azules y Múltiples Tonos -->
 <div class="landing-wrapper">
@@ -641,7 +643,7 @@
             </div>
 
             <!-- Botón de Suscripción -->
-            <a href="{% url 'usuarios:login' %}" class="btn {% if plan.codigo == 'PRO' %}btn-landing-explore{% else %}btn-landing-outline{% endif %} w-100 py-2 fw-bold mt-auto">
+            <a href="{% url 'usuarios:registro' %}?plan={{ plan.codigo }}" class="btn {% if plan.codigo == 'PRO' %}btn-landing-explore{% else %}btn-landing-outline{% endif %} w-100 py-2 fw-bold mt-auto">
               <span>Comenzar con {{ plan.nombre }}</span>
             </a>
           </div>

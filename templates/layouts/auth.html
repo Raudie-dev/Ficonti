@@ -63,7 +63,7 @@ html:root:root body .auth-split-card {
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
-[data-bs-theme="dark"] html:root:root body .auth-split-card {
+html[data-bs-theme="dark"]:root:root body .auth-split-card {
   background: #0F172A !important;
   border: 1px solid rgba(59, 130, 246, 0.4) !important;
   box-shadow: 0 26px 70px -15px rgba(0, 0, 0, 0.65) !important;
@@ -266,10 +266,13 @@ html:root:root body .auth-clean-input {
 html:root:root body .auth-clean-input.has-toggle {
   padding-right: 2.75rem !important;
 }
-[data-bs-theme="dark"] html:root:root body .auth-clean-input {
+html[data-bs-theme="dark"]:root:root body .auth-clean-input {
   background: #1E293B !important;
   border-color: rgba(147, 197, 253, 0.25) !important;
   color: #FFFFFF !important;
+}
+html[data-bs-theme="dark"]:root:root body .auth-clean-input::placeholder {
+  color: #94A3B8 !important;
 }
 html:root:root body .auth-clean-input:focus {
   background: #FFFFFF !important;

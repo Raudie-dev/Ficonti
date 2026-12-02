@@ -57,10 +57,10 @@
             <span>Mis Empresas ({{ total_empresas }})</span>
           </a>
 
-          <button type="button" class="btn btn-sm btn-dash-primary d-inline-flex align-items-center gap-1" data-bs-toggle="modal" data-bs-target="#modalNuevaEmpresaDashboard">
+          <a href="{% url 'empresas:crear' %}" class="btn btn-sm btn-dash-primary d-inline-flex align-items-center gap-1">
             <i class="bi bi-plus-lg"></i>
             <span>Nueva Empresa</span>
-          </button>
+          </a>
         </div>
       </div>
     </div>
@@ -329,9 +329,9 @@
             <td colspan="{{ modulos_resumen|length|add:2 }}" class="py-5 text-muted text-center">
               No hay empresas registradas.
               <div class="mt-2">
-                <button type="button" class="btn btn-sm btn-dash-primary" data-bs-toggle="modal" data-bs-target="#modalNuevaEmpresaDashboard">
+                <a href="{% url 'empresas:crear' %}" class="btn btn-sm btn-dash-primary">
                   + Registrar Empresa
-                </button>
+                </a>
               </div>
             </td>
           </tr>
@@ -344,43 +344,6 @@
 </div>
 
 <!-- MODAL NUEVA EMPRESA (Solo Nombre, RIF y Condición de Contribuyente) -->
-<div class="modal fade" id="modalNuevaEmpresaDashboard" tabindex="-1" aria-labelledby="modalNuevaEmpresaLabel" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content" style="background: var(--tv-surface); border: 1px solid var(--tv-border); border-radius: 14px; color: var(--tv-text);">
-      <form method="post" action="{% url 'empresas:lista' %}">
-        {% csrf_token %}
-        <div class="modal-header border-bottom" style="border-color: var(--tv-border) !important;">
-          <h5 class="modal-title fw-bold" id="modalNuevaEmpresaLabel">Registrar Nueva Empresa</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
-        </div>
-
-        <div class="modal-body">
-          <div class="mb-3">
-            <label class="form-label small fw-semibold">Nombre o Razón Social</label>
-            {{ form_empresa.nombre }}
-          </div>
-
-          <div class="mb-3">
-            <label class="form-label small fw-semibold">RIF</label>
-            {{ form_empresa.rif }}
-            <div class="form-text text-muted" style="font-size: 0.72rem;">Ejemplo: J-12345678-9</div>
-          </div>
-
-          <div class="mb-2">
-            <label class="form-label small fw-semibold">Condición de Contribuyente</label>
-            {{ form_empresa.condicion }}
-          </div>
-        </div>
-
-        <div class="modal-footer border-top" style="border-color: var(--tv-border) !important;">
-          <button type="button" class="btn btn-sm btn-dash-secondary" data-bs-dismiss="modal">Cancelar</button>
-          <button type="submit" class="btn btn-sm btn-dash-primary">Guardar y Activar</button>
-        </div>
-      </form>
-    </div>
-  </div>
-</div>
-
 <script>
   (function() {
     var searchInput = document.getElementById('buscarModuloDash');

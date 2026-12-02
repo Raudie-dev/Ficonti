@@ -185,8 +185,8 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   });
 
-  // 6. Progressive Web App (PWA) - Registro de Service Worker e Instalación
-  if ('serviceWorker' in navigator) {
+  // 6. Progressive Web App (PWA) - Solo en el portal de clientes (páginas con manifest)
+  if ('serviceWorker' in navigator && document.querySelector('link[rel="manifest"]')) {
     navigator.serviceWorker.register('/sw.js')
       .then(function (reg) {
         console.log('[TributoVE PWA] Service Worker registrado con éxito. Scope:', reg.scope);

@@ -3,7 +3,7 @@ from django.core.validators import RegexValidator
 from django.db import models
 from django.utils import timezone
 
-from apps.core.validators import USUARIO_MENSAJE, USUARIO_REGEX
+from apps.core.validators import ESTADOS_VENEZUELA, USUARIO_MENSAJE, USUARIO_REGEX
 
 
 class UsuarioManager(BaseUserManager):
@@ -35,8 +35,14 @@ class Usuario(AbstractBaseUser):
         help_text='De 4 a 20 letras, números, punto, guion o guion bajo.',
     )
     nombre = models.CharField('nombre completo', max_length=150)
+    cedula = models.CharField('cédula de identidad', max_length=15, blank=True)
     telefono = models.CharField('teléfono', max_length=20, blank=True)
     email = models.EmailField('correo electrónico', blank=True)
+    estado_venezuela = models.CharField('estado', max_length=40, choices=ESTADOS_VENEZUELA, blank=True)
+    direccion = models.CharField('dirección fiscal', max_length=255, blank=True)
+    cpc = models.CharField('código postal', max_length=30, blank=True)
+    terminos_aceptados = models.BooleanField('términos aceptados', default=False)
+    terminos_aceptados_en = models.DateTimeField('fecha aceptación términos', null=True, blank=True)
     is_active = models.BooleanField(
         'cuenta habilitada', default=True,
         help_text='Si se desmarca, el usuario no podrá iniciar sesión.',

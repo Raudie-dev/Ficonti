@@ -4,7 +4,7 @@ from django import forms
 from django.contrib.auth import password_validation
 
 from apps.core.utils import BootstrapFormMixin
-from apps.core.validators import validar_telefono
+from apps.core.validators import validar_cedula_ve, validar_telefono
 from apps.suscripciones.models import MODULOS_DISPONIBLES, MONEDAS, ConfiguracionPago, PlanSuscripcion
 from apps.usuarios.forms import ClavesMixin
 from apps.usuarios.models import Usuario
@@ -27,16 +27,39 @@ class SuperAdminLoginForm(BootstrapFormMixin, forms.Form):
 # Gestión de usuarios normales (contadores)
 # ---------------------------------------------------------------------------
 class ContadorCrearForm(BootstrapFormMixin, ClavesMixin, forms.ModelForm):
+    plan = forms.ModelChoiceField(
+        label='Plan de suscripción',
+        queryset=PlanSuscripcion.objects.none(),
+        required=False,
+        empty_label='Sin plan asignado (opcional)',
+    )
     activar = forms.BooleanField(
-        label='Activar suscripción ahora (sin fecha de vencimiento)', required=False,
+        label='Activar suscripción permanente (sin fecha de vencimiento)', required=False,
     )
 
     class Meta:
         model = Usuario
-        fields = ['nombre', 'telefono', 'email', 'usuario', 'is_active']
-        widgets = {'telefono': forms.TextInput(attrs={'type': 'tel', 'placeholder': '0414-1234567'})}
+        fields = ['nombre', 'cedula', 'telefono', 'email', 'estado_venezuela', 'direccion', 'cpc', 'usuario', 'is_active']
+        widgets = {
+            'cedula': forms.TextInput(attrs={'placeholder': 'Ej. V-18456789'}),
+            'telefono': forms.TextInput(attrs={'type': 'tel', 'placeholder': '0414-1234567'}),
+            'direccion': forms.TextInput(attrs={'placeholder': 'Municipio, parroquia, dirección'}),
+            'cpc': forms.TextInput(attrs={'placeholder': 'Ej. 1060 (opcional)'}),
+        }
 
-    field_order = ['nombre', 'telefono', 'email', 'usuario', 'clave1', 'clave2', 'is_active', 'activar']
+    field_order = [
+        'nombre', 'cedula', 'telefono', 'email', 'estado_venezuela',
+        'direccion', 'cpc', 'usuario', 'plan', 'clave1', 'clave2', 'is_active', 'activar',
+    ]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        PlanSuscripcion.asegurar_por_defecto()
+        self.fields['plan'].queryset = PlanSuscripcion.objects.filter(activo=True).order_by('orden', 'precio_mensual')
+
+    def clean_cedula(self):
+        c = (self.cleaned_data.get('cedula') or '').strip()
+        return validar_cedula_ve(c) if c else ''
 
     def clean_telefono(self):
         t = self.cleaned_data.get('telefono')
@@ -63,7 +86,11 @@ class ContadorCrearForm(BootstrapFormMixin, ClavesMixin, forms.ModelForm):
 class ContadorEditarForm(BootstrapFormMixin, forms.ModelForm):
     class Meta:
         model = Usuario
-        fields = ['nombre', 'telefono', 'email', 'usuario', 'is_active']
+        fields = ['nombre', 'cedula', 'telefono', 'email', 'estado_venezuela', 'direccion', 'cpc', 'usuario', 'is_active']
+
+    def clean_cedula(self):
+        c = (self.cleaned_data.get('cedula') or '').strip()
+        return validar_cedula_ve(c) if c else ''
 
     def clean_telefono(self):
         t = self.cleaned_data.get('telefono')
@@ -141,15 +168,16 @@ class ConfiguracionPagoForm(BootstrapFormMixin, forms.ModelForm):
     class Meta:
         model = ConfiguracionPago
         fields = [
-            'monto', 'monto_anual', 'moneda', 'contacto',
+            'monto', 'monto_anual', 'moneda', 'dias_prueba_gratuita', 'contacto',
             'pago_movil_banco', 'pago_movil_telefono', 'pago_movil_rif',
             'transferencia_banco', 'transferencia_beneficiario', 'transferencia_cuenta',
             'zelle_correo', 'zelle_titular',
-            'instrucciones',
+            'instrucciones', 'terminos_condiciones',
         ]
         widgets = {
             'monto': forms.NumberInput(attrs={'step': 'any', 'min': '0', 'placeholder': 'Ej. 10.00'}),
             'monto_anual': forms.NumberInput(attrs={'step': 'any', 'min': '0', 'placeholder': 'Ej. 100.00'}),
+            'dias_prueba_gratuita': forms.NumberInput(attrs={'min': '0', 'max': '365', 'placeholder': '15'}),
             'contacto': forms.TextInput(attrs={'placeholder': 'Ej. +58 414 1234567 o pagos@tributove.com'}),
             'pago_movil_banco': forms.TextInput(attrs={'placeholder': 'Ej. 0102 - Banco de Venezuela'}),
             'pago_movil_telefono': forms.TextInput(attrs={'placeholder': 'Ej. 0414-1234567'}),
@@ -160,6 +188,7 @@ class ConfiguracionPagoForm(BootstrapFormMixin, forms.ModelForm):
             'zelle_correo': forms.EmailInput(attrs={'placeholder': 'Ej. zelle@tributove.com'}),
             'zelle_titular': forms.TextInput(attrs={'placeholder': 'Ej. Juan Pérez'}),
             'instrucciones': forms.Textarea(attrs={'rows': 3, 'placeholder': 'Notas adicionales mostradas a los usuarios (ej. Enviar capture con número de referencia)'}),
+            'terminos_condiciones': forms.Textarea(attrs={'rows': 6, 'placeholder': 'Redacte o cargue aquí los términos y condiciones legales que aceptarán los usuarios al registrarse...'}),
         }
 
 

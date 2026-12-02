@@ -53,6 +53,12 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // La landing y el panel SuperAdmin no forman parte de la PWA
+  if (url.origin === self.location.origin &&
+      (url.pathname === '/' || url.pathname.startsWith('/landing') || url.pathname.startsWith('/superadmin'))) {
+    return;
+  }
+
   // Si es navegación HTML
   if (req.mode === 'navigate') {
     event.respondWith(

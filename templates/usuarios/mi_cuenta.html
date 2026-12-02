@@ -82,14 +82,45 @@
             </div>
 
             <div class="row g-3 mb-3">
-              <div class="col-sm-6">
+              <div class="col-sm-4">
+                <label for="{{ perfil_form.cedula.id_for_label }}" class="form-label small fw-bold">Cédula (V- / E-)</label>
+                {{ perfil_form.cedula }}
+                {% if perfil_form.cedula.errors %}
+                  <div class="text-danger small mt-1">{{ perfil_form.cedula.errors.0 }}</div>
+                {% endif %}
+              </div>
+              <div class="col-sm-4">
                 <label for="{{ perfil_form.telefono.id_for_label }}" class="form-label small fw-bold">Teléfono móvil</label>
                 {{ perfil_form.telefono }}
                 {% if perfil_form.telefono.errors %}
                   <div class="text-danger small mt-1">{{ perfil_form.telefono.errors.0 }}</div>
                 {% endif %}
               </div>
-              <div class="col-sm-6">
+              <div class="col-sm-4">
+                <label for="{{ perfil_form.cpc.id_for_label }}" class="form-label small fw-bold">Código postal</label>
+                {{ perfil_form.cpc }}
+                {% if perfil_form.cpc.errors %}
+                  <div class="text-danger small mt-1">{{ perfil_form.cpc.errors.0 }}</div>
+                {% endif %}
+              </div>
+            </div>
+
+            <div class="row g-3 mb-3">
+              <div class="col-sm-4">
+                <label for="{{ perfil_form.estado_venezuela.id_for_label }}" class="form-label small fw-bold">Estado (Venezuela)</label>
+                {{ perfil_form.estado_venezuela }}
+                {% if perfil_form.estado_venezuela.errors %}
+                  <div class="text-danger small mt-1">{{ perfil_form.estado_venezuela.errors.0 }}</div>
+                {% endif %}
+              </div>
+              <div class="col-sm-4">
+                <label for="{{ perfil_form.direccion.id_for_label }}" class="form-label small fw-bold">Dirección fiscal</label>
+                {{ perfil_form.direccion }}
+                {% if perfil_form.direccion.errors %}
+                  <div class="text-danger small mt-1">{{ perfil_form.direccion.errors.0 }}</div>
+                {% endif %}
+              </div>
+              <div class="col-sm-4">
                 <label for="{{ perfil_form.email.id_for_label }}" class="form-label small fw-bold">Correo electrónico</label>
                 {{ perfil_form.email }}
                 {% if perfil_form.email.errors %}

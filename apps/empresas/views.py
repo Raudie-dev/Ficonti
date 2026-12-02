@@ -61,6 +61,23 @@ def lista(request):
 
 
 @suscripcion_requerida
+def crear(request):
+    """Ventana dedicada para registrar una nueva empresa y mostrar errores de validación."""
+    form = EmpresaForm(request.POST or None, usuario=request.user)
+    if request.method == 'POST':
+        if form.is_valid():
+            empresa = form.save()
+            fijar_empresa_activa(request, empresa)
+            messages.success(request, f'Empresa «{empresa.nombre}» registrada y activada.')
+            return _volver(request, 'empresas:resumen')
+        messages.error(request, 'No se pudo registrar la empresa. Revise los campos marcados.')
+    return render(request, 'empresas/crear.html', {
+        'form': form,
+        'volver_url': request.GET.get('next') or request.POST.get('next') or '',
+    })
+
+
+@suscripcion_requerida
 def editar(request, pk):
     empresa = get_object_or_404(Empresa, pk=pk, usuario=request.user)
     form = EmpresaForm(request.POST or None, instance=empresa, usuario=request.user)

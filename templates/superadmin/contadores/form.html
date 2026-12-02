@@ -42,17 +42,48 @@
             </div>
 
             <div class="row g-3 mb-3">
-              <div class="col-md-6">
+              <div class="col-md-4">
+                <label for="{{ form.cedula.id_for_label }}" class="form-label small fw-bold text-dim">Cédula (V- / E-)</label>
+                {{ form.cedula }}
+                {% if form.cedula.errors %}<div class="text-danger small mt-1">{{ form.cedula.errors.0 }}</div>{% endif %}
+              </div>
+              <div class="col-md-4">
                 <label for="{{ form.telefono.id_for_label }}" class="form-label small fw-bold text-dim">Teléfono móvil</label>
                 {{ form.telefono }}
                 {% if form.telefono.errors %}<div class="text-danger small mt-1">{{ form.telefono.errors.0 }}</div>{% endif %}
               </div>
-              <div class="col-md-6">
+              <div class="col-md-4">
+                <label for="{{ form.cpc.id_for_label }}" class="form-label small fw-bold text-dim">Código postal</label>
+                {{ form.cpc }}
+                {% if form.cpc.errors %}<div class="text-danger small mt-1">{{ form.cpc.errors.0 }}</div>{% endif %}
+              </div>
+            </div>
+
+            <div class="row g-3 mb-3">
+              <div class="col-md-4">
+                <label for="{{ form.estado_venezuela.id_for_label }}" class="form-label small fw-bold text-dim">Estado (Venezuela)</label>
+                {{ form.estado_venezuela }}
+                {% if form.estado_venezuela.errors %}<div class="text-danger small mt-1">{{ form.estado_venezuela.errors.0 }}</div>{% endif %}
+              </div>
+              <div class="col-md-4">
+                <label for="{{ form.direccion.id_for_label }}" class="form-label small fw-bold text-dim">Dirección fiscal</label>
+                {{ form.direccion }}
+                {% if form.direccion.errors %}<div class="text-danger small mt-1">{{ form.direccion.errors.0 }}</div>{% endif %}
+              </div>
+              <div class="col-md-4">
                 <label for="{{ form.email.id_for_label }}" class="form-label small fw-bold text-dim">Correo electrónico</label>
                 {{ form.email }}
                 {% if form.email.errors %}<div class="text-danger small mt-1">{{ form.email.errors.0 }}</div>{% endif %}
               </div>
             </div>
+
+            {% if form.plan %}
+            <div class="mb-3">
+              <label for="{{ form.plan.id_for_label }}" class="form-label small fw-bold text-dim">Plan de suscripción</label>
+              {{ form.plan }}
+              {% if form.plan.errors %}<div class="text-danger small mt-1">{{ form.plan.errors.0 }}</div>{% endif %}
+            </div>
+            {% endif %}
 
             {% if form.clave1 %}
             <div class="row g-3 mb-3">

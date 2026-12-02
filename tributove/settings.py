@@ -10,11 +10,40 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+
+def _cargar_env_fallback(ruta_env):
+    """Carga variables de un archivo .env si python-dotenv no está instalado."""
+    if not ruta_env.is_file():
+        return
+    with ruta_env.open(encoding='utf-8') as archivo:
+        for linea in archivo:
+            linea = linea.strip()
+            if not linea or linea.startswith('#'):
+                continue
+            if linea.startswith('export '):
+                linea = linea[7:].strip()
+            if '=' not in linea:
+                continue
+            clave, valor = linea.split('=', 1)
+            clave = clave.strip()
+            valor = valor.strip()
+            if not clave:
+                continue
+            if len(valor) >= 2 and valor[0] == valor[-1] and valor[0] in ("'", '"'):
+                valor = valor[1:-1]
+            else:
+                for idx, ch in enumerate(valor):
+                    if ch == '#' and (idx == 0 or valor[idx - 1].isspace()):
+                        valor = valor[:idx].rstrip()
+                        break
+            os.environ.setdefault(clave, valor)
+
+
 try:
     from dotenv import load_dotenv
     load_dotenv(BASE_DIR / '.env')
 except ImportError:
-    pass
+    _cargar_env_fallback(BASE_DIR / '.env')
 
 
 def env_bool(nombre, defecto=False):
@@ -24,18 +53,26 @@ def env_bool(nombre, defecto=False):
     return valor.strip().lower() in ('1', 'true', 'si', 'sí', 'yes', 'on')
 
 
-# ADVERTENCIA: en producción defina DJANGO_SECRET_KEY y DJANGO_DEBUG=0.
+# Entorno de ejecución: 'development' (desarrollo) o 'production' (producción)
+DJANGO_ENV = os.environ.get('DJANGO_ENV', 'development').strip().lower()
+IS_PRODUCTION = DJANGO_ENV in ('production', 'produccion', 'producción', 'prod')
+
+# ADVERTENCIA: en producción defina DJANGO_SECRET_KEY y DJANGO_ENV=production.
 SECRET_KEY = os.environ.get(
     'DJANGO_SECRET_KEY',
     'django-insecure-6a#e6xlrlj)g)@8n(ozv6+q#oj*vkanb^ry01x$b$ekhc@c1qo',
 )
-DEBUG = env_bool('DJANGO_DEBUG', True)
+# En producción DEBUG siempre permanece desactivado.
+DEBUG = False if IS_PRODUCTION else env_bool('DJANGO_DEBUG', False)
 
 DEFAULT_ALLOWED_HOSTS = [
     'localhost',
     '127.0.0.1',
     '0.0.0.0',
     'testserver',
+    'ficonti.net',
+    'www.ficonti.net',
+    '.ficonti.net',
     'demos.raudie.net',
     '.demos.raudie.net',
 ]
@@ -43,6 +80,12 @@ _env_hosts = [h.strip() for h in os.environ.get('DJANGO_ALLOWED_HOSTS', '').spli
 ALLOWED_HOSTS = list(dict.fromkeys(DEFAULT_ALLOWED_HOSTS + _env_hosts))
 
 DEFAULT_CSRF_TRUSTED_ORIGINS = [
+    'https://ficonti.net',
+    'https://www.ficonti.net',
+    'http://ficonti.net',
+    'http://www.ficonti.net',
+    'https://*.ficonti.net',
+    'http://*.ficonti.net',
     'http://0.0.0.0:5555',
     'http://127.0.0.1:5555',
     'http://localhost:5555',
@@ -154,12 +197,38 @@ WSGI_APPLICATION = 'tributove.wsgi.application'
 # ---------------------------------------------------------------------------
 # Base de datos
 # ---------------------------------------------------------------------------
-_database_url = os.environ.get('DATABASE_URL', '').strip()
-if _database_url:
-    import dj_database_url
-    DATABASES = {
-        'default': dj_database_url.parse(_database_url, conn_max_age=600)
-    }
+# - En desarrollo (DJANGO_ENV=development): usa SQLite local (db.sqlite3).
+# - En producción (DJANGO_ENV=production): usa la base de datos SQL configurada
+#   mediante DB_* (o DATABASE_URL si se define).
+if IS_PRODUCTION:
+    _database_url = os.environ.get('DATABASE_URL', '').strip()
+    if _database_url:
+        import dj_database_url
+        DATABASES = {
+            'default': dj_database_url.parse(
+                _database_url,
+                conn_max_age=int(os.environ.get('DB_CONN_MAX_AGE', '60')),
+                conn_health_checks=True,
+            )
+        }
+    else:
+        _db_engine = os.environ.get('DB_ENGINE', 'django.db.backends.mysql').strip()
+        _db_config = {
+            'ENGINE': _db_engine,
+            'NAME': os.environ.get('DB_NAME', '').strip(),
+            'USER': os.environ.get('DB_USER', '').strip(),
+            'PASSWORD': os.environ.get('DB_PASSWORD', ''),
+            'HOST': os.environ.get('DB_HOST', 'localhost').strip(),
+            'PORT': os.environ.get('DB_PORT', '3306').strip(),
+            'CONN_MAX_AGE': int(os.environ.get('DB_CONN_MAX_AGE', '60')),
+            'CONN_HEALTH_CHECKS': True,
+        }
+        if 'mysql' in _db_engine:
+            _db_config['OPTIONS'] = {
+                'charset': 'utf8mb4',
+                'init_command': "SET sql_mode='STRICT_TRANS_TABLES'",
+            }
+        DATABASES = {'default': _db_config}
 else:
     DATABASES = {
         'default': {
@@ -186,6 +255,15 @@ AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator', 'OPTIONS': {'min_length': 8}},
     {'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator'},
     {'NAME': 'apps.core.validators.LetrasYNumerosValidator'},
+]
+
+PASSWORD_HASHERS = [
+    'tributove.hashers.FicontiPBKDF2PasswordHasher',
+    'django.contrib.auth.hashers.PBKDF2PasswordHasher',
+    'django.contrib.auth.hashers.PBKDF2SHA1PasswordHasher',
+    'django.contrib.auth.hashers.Argon2PasswordHasher',
+    'django.contrib.auth.hashers.BCryptSHA256PasswordHasher',
+    'django.contrib.auth.hashers.ScryptPasswordHasher',
 ]
 
 # Bloqueo temporal tras intentos fallidos de ingreso
@@ -227,6 +305,32 @@ MESSAGE_TAGS = {
     message_constants.WARNING: 'warning',
     message_constants.ERROR: 'danger',
 }
+
+# ---------------------------------------------------------------------------
+# Correo electrónico (SMTP SSL/TLS para notificaciones y recuperación de clave)
+# ---------------------------------------------------------------------------
+EMAIL_HOST = os.environ.get('EMAIL_HOST', '').strip()
+EMAIL_PORT = int(os.environ.get('EMAIL_PORT', '465'))
+EMAIL_USE_SSL = env_bool('EMAIL_USE_SSL', EMAIL_PORT == 465)
+EMAIL_USE_TLS = False if EMAIL_USE_SSL else env_bool('EMAIL_USE_TLS', EMAIL_PORT == 587)
+EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '').strip()
+EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
+EMAIL_TIMEOUT = int(os.environ.get('EMAIL_TIMEOUT', '15'))
+DEFAULT_FROM_EMAIL = os.environ.get(
+    'DEFAULT_FROM_EMAIL',
+    f'FICONTI <{EMAIL_HOST_USER}>' if EMAIL_HOST_USER else 'notificaciones@ficonti.net',
+).strip()
+SERVER_EMAIL = DEFAULT_FROM_EMAIL
+
+_default_email_backend = (
+    'django.core.mail.backends.smtp.EmailBackend'
+    if (EMAIL_HOST and EMAIL_HOST_USER)
+    else 'django.core.mail.backends.console.EmailBackend'
+)
+EMAIL_BACKEND = os.environ.get('EMAIL_BACKEND', _default_email_backend).strip()
+
+# Vigencia de enlaces de recuperación de clave (24 horas por defecto)
+PASSWORD_RESET_TIMEOUT = int(os.environ.get('PASSWORD_RESET_TIMEOUT', str(60 * 60 * 24)))
 
 # Datos del sistema
 TRIBUTOVE = {
