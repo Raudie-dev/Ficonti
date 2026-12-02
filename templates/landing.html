@@ -16,7 +16,7 @@
     <div class="container d-flex align-items-center justify-content-between gap-3 py-2 py-lg-3">
       <!-- Logo de la marca (Versión Blanca Oficial) -->
       <a href="{% url 'core:landing' %}" class="d-flex align-items-center text-decoration-none flex-shrink-0">
-        <img src="{% static 'img/brand/ficonti-logo-horizontal-dark.png' %}" alt="FICONTI · Calcula. Anticipa. Decide." height="38" style="width: auto; max-width: 175px; object-fit: contain; display: block;">
+        <img src="{% static 'img/brand/ficonti-logo-horizontal-dark.png' %}?v=2" alt="FICONTI · Calcula. Anticipa. Decide." height="42" style="width: auto; max-width: 185px; object-fit: contain; display: block;">
       </a>
 
       <!-- Menú Central Desktop -->
@@ -307,20 +307,17 @@
        ======================================================================== -->
   <section class="landing-section-white py-5" id="modulos">
     <div class="container py-3">
-      <div class="row align-items-end g-4 mb-4">
-        <div class="col-lg-7">
-          <span class="section-pill pill-indigo mb-3">SUITE CONTABLE INTEGRAL</span>
-          <h2 class="section-title mb-2">9 Módulos para un cumplimiento fiscal sin fisuras</h2>
-          <p class="section-desc mb-0">Cada herramienta está conectada bajo un mismo flujo de trabajo para que tu firma cierre a tiempo y con respaldo auditable.</p>
-        </div>
-        <div class="col-lg-5 text-lg-end">
-          <div class="modules-filter-bar" role="tablist" aria-label="Filtrar módulos por categoría">
-            <button type="button" class="module-filter-btn active" data-mod-filter="all" role="tab" aria-selected="true">Todos (9)</button>
-            <button type="button" class="module-filter-btn" data-mod-filter="cumplimiento" role="tab" aria-selected="false">Retenciones y SPE</button>
-            <button type="button" class="module-filter-btn" data-mod-filter="contabilidad" role="tab" aria-selected="false">Contabilidad Fiscal</button>
-            <button type="button" class="module-filter-btn" data-mod-filter="control" role="tab" aria-selected="false">Control y Proyección</button>
-          </div>
-        </div>
+      <div class="mb-4" style="max-width: 720px;">
+        <span class="section-pill pill-indigo mb-3">SUITE CONTABLE INTEGRAL</span>
+        <h2 class="section-title mb-2">9 Módulos para un cumplimiento fiscal sin fisuras</h2>
+        <p class="section-desc mb-0">Cada herramienta está conectada bajo un mismo flujo de trabajo para que tu firma cierre a tiempo y con respaldo auditable.</p>
+      </div>
+
+      <div class="modules-filter-bar mb-4" role="tablist" aria-label="Filtrar módulos por categoría">
+        <button type="button" class="module-filter-btn active" data-mod-filter="all" role="tab" aria-selected="true">Todos (9)</button>
+        <button type="button" class="module-filter-btn" data-mod-filter="cumplimiento" role="tab" aria-selected="false">Retenciones y SPE</button>
+        <button type="button" class="module-filter-btn" data-mod-filter="contabilidad" role="tab" aria-selected="false">Contabilidad Fiscal</button>
+        <button type="button" class="module-filter-btn" data-mod-filter="control" role="tab" aria-selected="false">Control y Proyección</button>
       </div>
 
       <div class="row g-3 g-lg-4" id="modulesGrid">
@@ -693,7 +690,7 @@
       <div class="row g-4 align-items-center justify-content-between mb-4 pb-4 landing-footer-divider">
         <div class="col-md-6">
           <a href="{% url 'core:landing' %}" class="d-inline-flex align-items-center text-decoration-none mb-2">
-            <img src="{% static 'img/brand/ficonti-logo-horizontal-dark.png' %}" alt="FICONTI · Calcula. Anticipa. Decide." height="34" style="width: auto; max-width: 160px; object-fit: contain; display: block;">
+            <img src="{% static 'img/brand/ficonti-logo-horizontal-dark.png' %}?v=2" alt="FICONTI · Calcula. Anticipa. Decide." height="34" style="width: auto; max-width: 160px; object-fit: contain; display: block;">
           </a>
           <p class="landing-footer-desc small mb-0" style="max-width: 440px;">
             Plataforma integral de control tributario, retenciones ISLR/IVA y contabilidad fiscal para profesionales y empresas.
@@ -1675,29 +1672,34 @@
   }
 
   /* Módulos Bento con Filtro Interactivo */
-  .modules-filter-bar {
-    display: inline-flex;
+  html:root:root body .landing-wrapper .modules-filter-bar {
+    display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: 0.4rem;
+    width: 100%;
     background: #F1F5F9;
-    padding: 0.35rem;
-    border-radius: 999px;
+    padding: 0.4rem;
+    border-radius: 16px !important;
     border: 1px solid #E2E8F0;
   }
   html:root:root body .landing-wrapper .module-filter-btn {
+    flex: 1 1 auto;
+    text-align: center;
     border: none !important;
     background: transparent !important;
     color: #475569 !important;
-    font-size: 0.78rem !important;
+    font-size: 0.82rem !important;
     font-weight: 700 !important;
-    padding: 0.42rem 0.9rem !important;
-    border-radius: 999px !important;
+    padding: 0.55rem 1rem !important;
+    border-radius: 12px !important;
     cursor: pointer;
     white-space: nowrap;
     transition: background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
   }
   html:root:root body .landing-wrapper .module-filter-btn:hover {
     color: #0B122E !important;
+    background: rgba(255, 255, 255, 0.7) !important;
   }
   html:root:root body .landing-wrapper .module-filter-btn.active {
     background: #0B122E !important;

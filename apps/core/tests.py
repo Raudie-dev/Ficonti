@@ -142,7 +142,8 @@ class FICONTITestSuite(TestCase):
         self.assertEqual(res_manifest.status_code, 200)
         self.assertIn('application/manifest+json', res_manifest['Content-Type'])
         data = res_manifest.json()
-        self.assertEqual(data['short_name'], 'FICONTI')
+        self.assertEqual(data['name'], 'Ficonti')
+        self.assertEqual(data['short_name'], 'Ficonti')
         self.assertEqual(data['display'], 'standalone')
         self.assertTrue(len(data['icons']) >= 2)
 

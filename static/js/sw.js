@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ficonti-v4';
+const CACHE_NAME = 'ficonti-v5';
 const OFFLINE_URL = '/offline/';
 
 const PRECACHE_ASSETS = [

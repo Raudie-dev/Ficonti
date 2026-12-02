@@ -95,19 +95,45 @@
           </div>
         </div>
 
-        <!-- Conversor rápido COP ↔ Bs -->
-        <div class="mb-2.5 p-2 rounded-3" style="background: var(--tv-surface-subtle); border: 1px solid var(--tv-border);">
-          <div class="text-uppercase fw-bold text-muted mb-1" style="font-size: 0.65rem; letter-spacing: 0.04em;">Conversor COP ↔ Bolívares</div>
-          <div class="d-flex align-items-center gap-1.5">
-            <div class="input-group input-group-sm">
-              <span class="input-group-text" style="font-size: 0.68rem; font-weight: 700;">COP</span>
-              <input type="number" step="any" min="0" id="copConvCop" class="form-control form-control-sm" placeholder="10000" aria-label="Monto en Pesos Colombianos">
-            </div>
-            <span class="text-muted small fw-bold">⇄</span>
-            <div class="input-group input-group-sm">
-              <span class="input-group-text" style="font-size: 0.68rem; font-weight: 700;">Bs</span>
-              <input type="number" step="any" min="0" id="copConvBs" class="form-control form-control-sm" placeholder="0,00" aria-label="Monto en Bolívares">
-            </div>
+        <!-- Conversor rápido multimoneda (USD, EUR, COP, Bs) -->
+        <div
+          id="bcvCurrencyConverter"
+          class="mb-2.5 p-2 rounded-3"
+          style="background: var(--tv-surface-subtle); border: 1px solid var(--tv-border);"
+          data-rate-usd="{{ tasa_bcv.usd|stringformat:'f' }}"
+          data-rate-eur="{{ tasa_bcv.eur|stringformat:'f' }}"
+          data-rate-cop="{{ tasa_bcv.cop|stringformat:'f' }}"
+        >
+          <div class="d-flex align-items-center justify-content-between gap-2 mb-1.5">
+            <span class="text-uppercase fw-bold text-muted" style="font-size: 0.65rem; letter-spacing: 0.04em;">Conversor de Monedas</span>
+            <span id="bcvConvRateHint" class="text-muted" style="font-size: 0.66rem; font-variant-numeric: tabular-nums;"></span>
+          </div>
+
+          <div class="input-group input-group-sm mb-1.5">
+            <select id="bcvConvFrom" class="form-select form-select-sm" style="max-width: 78px; font-size: 0.72rem; font-weight: 700;" aria-label="Moneda de origen">
+              <option value="USD" selected>USD</option>
+              <option value="EUR">EUR</option>
+              <option value="COP">COP</option>
+              <option value="VES">Bs</option>
+            </select>
+            <input type="text" inputmode="decimal" autocomplete="off" id="bcvConvAmountA" class="form-control form-control-sm" style="font-variant-numeric: tabular-nums;" placeholder="100,00" aria-label="Monto origen">
+          </div>
+
+          <div class="d-flex align-items-center justify-content-center my-1">
+            <button type="button" id="bcvConvSwap" class="btn btn-sm btn-dash-secondary py-0 px-2 d-inline-flex align-items-center gap-1" style="font-size: 0.68rem; line-height: 1.5;" title="Invertir monedas" aria-label="Invertir monedas">
+              <i class="bi bi-arrow-down-up"></i>
+              <span>Invertir</span>
+            </button>
+          </div>
+
+          <div class="input-group input-group-sm">
+            <select id="bcvConvTo" class="form-select form-select-sm" style="max-width: 78px; font-size: 0.72rem; font-weight: 700;" aria-label="Moneda de destino">
+              <option value="VES" selected>Bs</option>
+              <option value="USD">USD</option>
+              <option value="EUR">EUR</option>
+              <option value="COP">COP</option>
+            </select>
+            <input type="text" inputmode="decimal" autocomplete="off" id="bcvConvAmountB" class="form-control form-control-sm" style="font-variant-numeric: tabular-nums;" placeholder="0,00" aria-label="Monto destino">
           </div>
         </div>
 

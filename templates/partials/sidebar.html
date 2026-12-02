@@ -2,13 +2,9 @@
 <aside class="app-sidebar" id="appSidebar">
   <!-- Cabecera de Marca (Alineada exactamente a la altura del Navbar) -->
   <div class="sidebar-user-header">
-    <div class="d-flex align-items-center gap-2 min-w-0">
-      <img src="{% static 'img/brand/ficonti-icon-dark.png' %}" alt="FICONTI" width="34" height="34" style="border-radius: 9px; flex-shrink: 0; object-fit: cover;">
-      <div class="sidebar-user-info">
-        <div class="sidebar-user-name">FICONTI</div>
-        <div class="sidebar-user-role">Calcula. Anticipa. Decide.</div>
-      </div>
-    </div>
+    <a href="{% url 'empresas:resumen' %}" class="d-flex align-items-center text-decoration-none min-w-0">
+      <img src="{% static 'img/brand/ficonti-logo-horizontal-dark.png' %}?v=2" alt="Ficonti · Calcula. Anticipa. Decide." height="40" style="width: auto; max-width: 175px; object-fit: contain; display: block;">
+    </a>
     <button type="button" class="action-circle-btn ms-auto" id="sidebarCloseBtn" aria-label="Ocultar menú" title="Ocultar menú" style="background: rgba(255,255,255,0.1); color: #ffffff; border-color: rgba(184,185,214,0.25);">
       <i class="bi bi-layout-sidebar"></i>
     </button>

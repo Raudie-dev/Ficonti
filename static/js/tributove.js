@@ -288,6 +288,10 @@ document.addEventListener('DOMContentLoaded', function () {
         frame.contentWindow.postMessage({ type: 'tv-bcv-update', bcv: data }, '*');
       } catch (e) {}
     }
+
+    if (typeof recalcBcvConverter === 'function') {
+      recalcBcvConverter();
+    }
   }
 
   window.actualizarTasaBcv = function (forzar) {
@@ -354,35 +358,221 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   };
 
-  // Conversor bidireccional rápido COP <-> Bolívares
-  var copIn = document.getElementById('copConvCop');
-  var bsIn = document.getElementById('copConvBs');
-  function getCopRate() {
-    var bcv = window.TASA_BCV || {};
-    if (bcv.cop && Number(bcv.cop) > 0) return Number(bcv.cop);
-    var usd = Number(bcv.usd) || 0;
-    var usdCop = Number(bcv.usd_cop) || 4200;
-    return usd > 0 ? (usd / usdCop) : 0;
+  // Conversor bidireccional rápido multimoneda (USD, EUR, COP, Bs)
+  var convBox = document.getElementById('bcvCurrencyConverter');
+  var convFromSel = document.getElementById('bcvConvFrom');
+  var convToSel = document.getElementById('bcvConvTo');
+  var convAmountA = document.getElementById('bcvConvAmountA');
+  var convAmountB = document.getElementById('bcvConvAmountB');
+  var convSwapBtn = document.getElementById('bcvConvSwap');
+  var convRateHint = document.getElementById('bcvConvRateHint');
+  var convLastEdited = 'A';
+
+  if (convBox) {
+    var seedUsd = parseFloat(convBox.dataset.rateUsd);
+    var seedEur = parseFloat(convBox.dataset.rateEur);
+    var seedCop = parseFloat(convBox.dataset.rateCop);
+    if (seedUsd > 0 && (!window.TASA_BCV || !window.TASA_BCV.usd || window.TASA_BCV.usd === 65.0)) {
+      window.TASA_BCV = Object.assign({}, window.TASA_BCV, {
+        usd: seedUsd,
+        eur: seedEur > 0 ? seedEur : (window.TASA_BCV && window.TASA_BCV.eur),
+        cop: seedCop > 0 ? seedCop : (window.TASA_BCV && window.TASA_BCV.cop)
+      });
+    }
   }
-  if (copIn && bsIn) {
-    copIn.addEventListener('input', function () {
-      var v = parseFloat(copIn.value);
-      var rate = getCopRate();
-      if (!isNaN(v) && rate > 0) {
-        bsIn.value = (v * rate).toFixed(2);
-      } else {
-        bsIn.value = '';
+
+  function getRateInVes(code) {
+    if (code === 'VES') return 1;
+    var bcv = window.TASA_BCV || {};
+    var ds = convBox ? convBox.dataset : {};
+    var usd = Number(bcv.usd) || Number(ds.rateUsd) || 0;
+    if (code === 'USD') return usd;
+    if (code === 'EUR') return Number(bcv.eur) || Number(ds.rateEur) || 0;
+    if (code === 'COP') {
+      var cop = Number(bcv.cop) || Number(ds.rateCop) || 0;
+      if (cop > 0) return cop;
+      var usdCop = Number(bcv.usd_cop) || 4200;
+      return usd > 0 ? (usd / usdCop) : 0;
+    }
+    return 0;
+  }
+
+  function convertCurrency(amount, fromCode, toCode) {
+    var rFrom = getRateInVes(fromCode);
+    var rTo = getRateInVes(toCode);
+    if (rFrom > 0 && rTo > 0) {
+      return amount * (rFrom / rTo);
+    }
+    return NaN;
+  }
+
+  function parseVeNumber(str) {
+    if (str == null) return NaN;
+    var s = String(str).trim();
+    if (!s) return NaN;
+    if (s.indexOf(',') === -1 && /^\d+\.\d{1,2}$/.test(s)) {
+      s = s.replace('.', ',');
+    }
+    s = s.replace(/\./g, '').replace(',', '.').replace(/[^0-9.]/g, '');
+    if (!s) return NaN;
+    var n = parseFloat(s);
+    return isNaN(n) ? NaN : n;
+  }
+
+  function formatTypingVe(inputEl) {
+    if (!inputEl) return;
+    var val = inputEl.value || '';
+    var selStart = typeof inputEl.selectionStart === 'number' ? inputEl.selectionStart : val.length;
+    var sigBefore = 0;
+    var seenCommaBefore = false;
+    var normalized = val;
+    if (val.indexOf(',') === -1 && /^\d+\.\d{1,2}$/.test(val)) {
+      normalized = val.replace('.', ',');
+    }
+    for (var i = 0; i < selStart && i < normalized.length; i++) {
+      var ch = normalized.charAt(i);
+      if (ch >= '0' && ch <= '9') {
+        sigBefore++;
+      } else if (ch === ',' && !seenCommaBefore) {
+        seenCommaBefore = true;
+        sigBefore++;
       }
-    });
-    bsIn.addEventListener('input', function () {
-      var v = parseFloat(bsIn.value);
-      var rate = getCopRate();
-      if (!isNaN(v) && rate > 0) {
-        copIn.value = (v / rate).toFixed(2);
-      } else {
-        copIn.value = '';
+    }
+
+    var cleaned = '';
+    var hasComma = false;
+    for (var j = 0; j < normalized.length; j++) {
+      var c = normalized.charAt(j);
+      if (c >= '0' && c <= '9') {
+        cleaned += c;
+      } else if (c === ',' && !hasComma) {
+        hasComma = true;
+        cleaned += ',';
       }
+    }
+
+    var formatted = '';
+    if (cleaned) {
+      var parts = cleaned.split(',');
+      var intPart = parts[0];
+      var decPart = parts.length > 1 ? parts[1] : '';
+      if (!intPart && hasComma) {
+        intPart = '0';
+        sigBefore++;
+      } else if (intPart.length > 1) {
+        intPart = intPart.replace(/^0+/, '') || '0';
+      }
+      var intFormatted = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+      formatted = hasComma ? (intFormatted + ',' + decPart) : intFormatted;
+    }
+
+    if (inputEl.value !== formatted) {
+      inputEl.value = formatted;
+    }
+    if (document.activeElement === inputEl && typeof inputEl.setSelectionRange === 'function') {
+      var pos = 0;
+      var counted = 0;
+      while (pos < formatted.length && counted < sigBefore) {
+        var fc = formatted.charAt(pos);
+        if ((fc >= '0' && fc <= '9') || fc === ',') {
+          counted++;
+        }
+        pos++;
+      }
+      try {
+        inputEl.setSelectionRange(pos, pos);
+      } catch (e) {}
+    }
+  }
+
+  function formatInputVal(val) {
+    if (!isFinite(val)) return '';
+    return fmtVe(val, val > 0 && val < 0.01 ? 4 : 2);
+  }
+
+  function currencyLabel(code) {
+    return code === 'VES' ? 'Bs' : code;
+  }
+
+  function updateConvRateHint() {
+    if (!convRateHint || !convFromSel || !convToSel) return;
+    var unit = convertCurrency(1, convFromSel.value, convToSel.value);
+    if (!isFinite(unit) || unit <= 0) {
+      convRateHint.textContent = '';
+      return;
+    }
+    var dec = unit < 1 ? 4 : 2;
+    convRateHint.textContent = '1 ' + currencyLabel(convFromSel.value) + ' = ' + fmtVe(unit, dec) + ' ' + currencyLabel(convToSel.value);
+  }
+
+  function recalcBcvConverter() {
+    if (!convFromSel || !convToSel || !convAmountA || !convAmountB) return;
+    updateConvRateHint();
+    if (convLastEdited === 'B') {
+      var vb = parseVeNumber(convAmountB.value);
+      if (!isNaN(vb)) {
+        var resA = convertCurrency(vb, convToSel.value, convFromSel.value);
+        convAmountA.value = isFinite(resA) ? formatInputVal(resA) : '';
+      } else {
+        convAmountA.value = '';
+      }
+    } else {
+      var va = parseVeNumber(convAmountA.value);
+      if (!isNaN(va)) {
+        var resB = convertCurrency(va, convFromSel.value, convToSel.value);
+        convAmountB.value = isFinite(resB) ? formatInputVal(resB) : '';
+      } else {
+        convAmountB.value = '';
+      }
+    }
+  }
+
+  if (convFromSel && convToSel && convAmountA && convAmountB) {
+    var prevFrom = convFromSel.value;
+    var prevTo = convToSel.value;
+
+    convAmountA.addEventListener('input', function () {
+      formatTypingVe(convAmountA);
+      convLastEdited = 'A';
+      recalcBcvConverter();
     });
+
+    convAmountB.addEventListener('input', function () {
+      formatTypingVe(convAmountB);
+      convLastEdited = 'B';
+      recalcBcvConverter();
+    });
+
+    convFromSel.addEventListener('change', function () {
+      if (convFromSel.value === convToSel.value) {
+        convToSel.value = prevFrom;
+      }
+      prevFrom = convFromSel.value;
+      prevTo = convToSel.value;
+      recalcBcvConverter();
+    });
+
+    convToSel.addEventListener('change', function () {
+      if (convToSel.value === convFromSel.value) {
+        convFromSel.value = prevTo;
+      }
+      prevFrom = convFromSel.value;
+      prevTo = convToSel.value;
+      recalcBcvConverter();
+    });
+
+    if (convSwapBtn) {
+      convSwapBtn.addEventListener('click', function () {
+        var tmp = convFromSel.value;
+        convFromSel.value = convToSel.value;
+        convToSel.value = tmp;
+        prevFrom = convFromSel.value;
+        prevTo = convToSel.value;
+        recalcBcvConverter();
+      });
+    }
+
+    updateConvRateHint();
   }
 
   // Consulta automática no bloqueante de la tasa BCV al cargar el panel
