@@ -653,8 +653,22 @@ window.EMPRESA = {{ tv_config.empresa|safe }};
       .arc-meta { background: #f5f7f6 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       .badge { border: 1px solid #000 !important; }
     }
+
+    /* ===== Manual de uso ===== */
+    #man .mn-idx { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+    #man .mn-idx button { border: 1px solid var(--bd); background: var(--bg); color: var(--tx); padding: 5px 10px; font: inherit; font-size: 12px; cursor: pointer; }
+    #man .mn-idx button:hover { background: var(--so); color: var(--fo); border-color: var(--fo); }
+    #man h3 { font: 600 13.5px/1.3 var(--font-main); margin: 14px 0 4px; color: var(--fo); }
+    #man p { margin: 6px 0; }
+    #man ul, #man ol { margin: 6px 0; padding-left: 20px; }
+    #man li { margin: 4px 0; }
+    #man code { background: var(--so); padding: 0 4px; }
+    #man .mn-steps { counter-reset: s; list-style: none; padding: 0; }
+    #man .mn-steps > li { counter-increment: s; border: 1px solid var(--bd); border-left: 4px solid var(--go); background: var(--bg); padding: 9px 11px 9px 46px; margin: 8px 0; position: relative; }
+    #man .mn-steps > li::before { content: counter(s); position: absolute; left: 10px; top: 8px; width: 24px; height: 24px; background: var(--fo); color: var(--cd); font-weight: 700; display: grid; place-items: center; }
+    #man #mnQ { margin-bottom: 4px; }
   </style>
-  <link rel="stylesheet" href="/static/css/tv_modulos_compact.css?v=4.1">
+  <link rel="stylesheet" href="/static/css/tv_modulos_compact.css?v=4.2">
   <link rel="stylesheet" href="/static/css/tv_reportes_print.css?v=1.1">
 </head>
 <body>
@@ -811,6 +825,191 @@ window.EMPRESA = {{ tv_config.empresa|safe }};
       <div class="cd">
         <h2>Auditoría y control de cambios</h2>
         <div id="at"></div>
+      </div>
+    </section>
+
+    <section id="man" hidden>
+      <div class="cd">
+        <h2>Manual de uso y flujo de trabajo · ARI</h2>
+        <p>Guía para el contador o analista de nómina que calcula el <b>AR-I</b> (porcentaje de retención de ISLR sobre sueldos) y emite el <b>ARC</b> (comprobante anual de retenciones). Léalo una vez completo; luego consúltelo con el buscador o el índice.</p>
+        <div class="w"><b>Ruta rápida (10 minutos):</b> 1) Parámetros: verifique U.T. y criterios · 2) Trabajadores: cargue datos y revise la planilla · 3) Nómina: revise % y exporte · 4) ARC: registre lo real cada mes · 5) Variación en mar/jun/sep/dic · 6) Cierre: ARC conciliado + exportación.</div>
+        <div class="np" style="margin-top:10px"><input id="mnQ" type="search" placeholder="Buscar en el manual (ej.: variación, XML, respaldo)…" aria-label="Buscar en el manual"><div class="nt" id="mnSt" role="status"></div></div>
+        <div class="mn-idx np" id="mnIdx"></div>
+      </div>
+
+      <div class="cd" data-mn="1. Qué es">
+        <h2>1. Qué es y qué no hace esta herramienta</h2>
+        <p><b>AR-I:</b> declaración estimada de remuneraciones, desgravámenes y cargas que el trabajador entrega a su patrono (agente de retención). Con ella se obtiene el <b>porcentaje de retención (casilla J)</b> que se aplica a cada pago de sueldo, utilidades y bono vacacional.</p>
+        <p><b>ARC:</b> comprobante que el agente entrega al trabajador con lo pagado y retenido en el año. Es el soporte de la declaración definitiva de ISLR del trabajador.</p>
+        <p><b>ARI</b> calcula la planilla (casillas A–J), las variaciones (casilla K), consolida la nómina, registra el ARC mes a mes, genera el XML de retenciones y deja bitácora de cada movimiento, sincronizado automáticamente con su empresa en TributoVE.</p>
+        <div class="w e"><b>No hace:</b> no presenta nada ante el SENIAT (usted carga el XML en el portal) y no calcula la nómina completa (solo la base de ISLR).</div>
+      </div>
+
+      <div class="cd" data-mn="2. Mapa">
+        <h2>2. Mapa de la aplicación</h2>
+        <div class="tw"><table>
+          <tr><th>Pestaña</th><th>Para qué sirve</th><th>Cuándo se usa</th><th>Salida</th></tr>
+          <tr><td class="l">Trabajadores y planilla</td><td class="l">Datos de cada trabajador y planilla AR-I con casillas A–J</td><td class="l">Ingreso de personal y cada enero</td><td class="l">Planilla imprimible / PDF</td></tr>
+          <tr><td class="l">Nómina</td><td class="l">Consolidado de todos los trabajadores, CSV, XML</td><td class="l">Cada mes y en el cierre</td><td class="l">CSV, XML SENIAT</td></tr>
+          <tr><td class="l">Variación</td><td class="l">Recalcula el % (casilla K) si cambian remuneraciones, desgravámenes o cargas</td><td class="l">Mar, jun, sep, dic</td><td class="l">Nuevo % guardado</td></tr>
+          <tr><td class="l">ARC</td><td class="l">Pagado y retenido por mes; comprobante con estado Borrador/Conciliado</td><td class="l">Cada mes, egresos y cierre anual</td><td class="l">ARC imprimible / PDF</td></tr>
+          <tr><td class="l">Parámetros</td><td class="l">Empresa, U.T., topes, criterios y Tarifa N.° 1</td><td class="l">Inicio de ejercicio</td><td class="l">—</td></tr>
+          <tr><td class="l">Bitácora</td><td class="l">Historial de solo lectura con fecha y hora</td><td class="l">Revisión y auditoría</td><td class="l">CSV</td></tr>
+          <tr><td class="l">Auditoría</td><td class="l">Pruebas internas de la tarifa y del formato numérico</td><td class="l">Tras cada actualización</td><td class="l">—</td></tr>
+        </table></div>
+        <p class="nt">En la barra superior dispone del menú <b>Opciones ▾</b> (exportar Excel CSV, tema claro/oscuro, imprimir, PDF, compartir por Gmail o WhatsApp). Las pestañas se desplazan horizontalmente en pantallas pequeñas.</p>
+      </div>
+
+      <div class="cd" data-mn="3. Flujo correcto">
+        <h2>3. Flujo de trabajo correcto, paso a paso</h2>
+        <ol class="mn-steps">
+          <li><b>Verificar empresa activa.</b> TributoVE carga automáticamente los datos fiscales de la empresa seleccionada (razón social, RIF y condición fiscal). Confírmelos en <i>Parámetros</i>.</li>
+          <li><b>Parámetros (una vez por ejercicio).</b> Confirme ejercicio fiscal y <b>valor de la U.T.</b> en el portal del SENIAT. Defina y documente tres criterios: base gravable, bono de transporte y redondeo (sección 7). Deje los demás valores si coinciden con la normativa vigente.</li>
+          <li><b>Cargar trabajadores.</b> Use <i>+ Agregar</i> y complete: nombre, cédula con letra (V-12.345.678), sueldo, bonos regulares, transporte, utilidades y bono vacacional anuales, desgravámenes, cargas y exceso retenido del año anterior. Cestaticket es exento: solo informativo.</li>
+          <li><b>Revisar la planilla.</b> Lea las alertas amarillas (desgravamen más favorable, topes, remuneración bajo el mínimo). Imprima, haga firmar al trabajador y al agente, y archive con los soportes.</li>
+          <li><b>Pestaña Nómina.</b> Verifique % de retención, retención mensual y sobre utilidades/bono. Exporte CSV para su sistema de nómina. Aplique el % a <b>cada pago</b> (sueldo mensual × %; utilidades y bono vacacional × % cuando se paguen).</li>
+          <li><b>Registrar lo real en ARC.</b> Cada mes anote lo pagado y lo efectivamente retenido. <i>Autocompletar</i> solo sirve como estimado inicial.</li>
+          <li><b>Variaciones.</b> Si cambió algo relevante, regístrelo en Variación antes de la primera quincena de marzo, junio, septiembre o diciembre y aplique el nuevo %.</li>
+          <li><b>XML mensual.</b> Nómina → <i>Exportar XML (SENIAT)</i>: elija mes y fuente <i>ARC mensual</i>, corrija las advertencias y cargue el archivo en el portal.</li>
+          <li><b>Cierre del ejercicio.</b> Conciliar el ARC con la nómina real, marcar <i>Conciliado</i>, emitir y entregar a cada trabajador, exportar CSV/PDF y limpiar variaciones antes de abrir el nuevo ejercicio.</li>
+        </ol>
+      </div>
+
+      <div class="cd" data-mn="4. Calendario">
+        <h2>4. Calendario operativo sugerido</h2>
+        <div class="tw"><table>
+          <tr><th>Momento</th><th>Acción</th><th>Dónde</th></tr>
+          <tr><td class="l">Dic. – ene. (inicio de ejercicio)</td><td class="l">Actualizar U.T. y ejercicio; recibir AR-I firmados; ajustar datos de cada trabajador</td><td class="l">Parámetros, Trabajadores</td></tr>
+          <tr><td class="l">Ingreso de un trabajador</td><td class="l">Solicitar AR-I y calcular su % antes del primer pago</td><td class="l">Trabajadores</td></tr>
+          <tr><td class="l">Cada pago de nómina</td><td class="l">Retener según % vigente; registrar el monto real</td><td class="l">Nómina, ARC</td></tr>
+          <tr><td class="l">Cada mes (según calendario SENIAT)</td><td class="l">Generar XML y enterar retenciones</td><td class="l">Nómina → XML</td></tr>
+          <tr><td class="l">Antes de 1.ª quincena de mar/jun/sep/dic</td><td class="l">Evaluar y registrar variación</td><td class="l">Variación</td></tr>
+          <tr><td class="l">Diciembre</td><td class="l">Pago de utilidades y bono vacacional: retener y registrar en mes 12</td><td class="l">ARC</td></tr>
+          <tr><td class="l">Egreso de un trabajador</td><td class="l">Emitir ARC con período «Egreso / Cese de relación laboral»</td><td class="l">ARC</td></tr>
+          <tr><td class="l">Ene. – mar. siguiente</td><td class="l">Entregar ARC anual conciliado a tiempo para la declaración definitiva de personas naturales</td><td class="l">ARC</td></tr>
+        </table></div>
+        <p class="nt">Plazos de entero y de entrega del AR-I/ARC: confírmelos en el Reglamento y en el calendario vigente del SENIAT según su condición (ordinario o SPE) y último dígito del RIF. Pueden cambiar por providencia o prórroga.</p>
+      </div>
+
+      <div class="cd" data-mn="5. Guía por pestaña">
+        <h2>5. Guía detallada por pestaña</h2>
+        <h3>Trabajadores y planilla</h3>
+        <ul>
+          <li>El selector superior elige al trabajador; todo cálculo es en vivo al escribir.</li>
+          <li><b>Desgravámenes:</b> «único» usa el valor de Parámetros (774 U.T.); «detallados» suma educación, HCM, servicios médicos, intereses y alquiler de vivienda (estos dos con tope en U.T.).</li>
+          <li><b>Eliminar</b> pide acción inmediata pero ofrece <i>Deshacer</i> durante unos 5 segundos. Al eliminar un trabajador también se borran sus variaciones.</li>
+        </ul>
+        <h3>Nómina</h3>
+        <ul>
+          <li>Marque trabajadores con las casillas y use <i>Eliminar seleccionados</i>. <i>Restablecer</i> pide un segundo clic en «Confirmar».</li>
+          <li><b>CSV:</b> separador «;» y coma decimal, listo para Excel en configuración regional venezolana.</li>
+          <li><b>XML:</b> elija mes, fecha de operación, fuente (<i>ARC mensual</i> real o <i>Estimación AR-I</i>), código de concepto (001 por defecto) y si incluye solo quienes tienen retención. Revise la vista previa y las advertencias antes de descargar.</li>
+        </ul>
+        <h3>Variación</h3>
+        <ul>
+          <li>Indique mes, nueva remuneración anual estimada, remuneración <b>ya percibida</b> e impuesto <b>ya retenido</b> a la fecha, desgravámenes en U.T., cargas y exceso del ejercicio anterior.</li>
+          <li>El resultado es la casilla K. Pulse <i>Guardar variación</i>: el ARC autocompletado usará el último % guardado desde ese mes.</li>
+        </ul>
+        <h3>ARC</h3>
+        <ul>
+          <li>Elija trabajador, estado, período/corte y fecha de emisión. <b>Borrador</b> = estimado; <b>Conciliado</b> = cuadrado con nómina real y apto para entregar.</li>
+          <li><b>Autocompletar</b> reemplaza los 12 meses y devuelve el estado a Borrador. Úselo al inicio, no después de cargar montos reales.</li>
+          <li>Imprima o guarde en PDF desde <b>Opciones ▾</b>; el documento incluye doble firma.</li>
+        </ul>
+        <h3>Bitácora y Auditoría</h3>
+        <ul>
+          <li>La bitácora guarda los últimos 500 movimientos (altas, bajas, XML, impresiones, cambios de estado). Exporte a CSV al cerrar cada período.</li>
+          <li>Auditoría ejecuta pruebas internas: tarifa en los límites, formato 1.234.567,89 y el caso Bs. 100.000,00 → 4,35 %. Revíselo después de cualquier cambio de archivo.</li>
+        </ul>
+      </div>
+
+      <div class="cd" data-mn="6. Cómo calcula">
+        <h2>6. Cómo calcula la aplicación (casillas A–K)</h2>
+        <div class="tw"><table>
+          <tr><th>Casilla</th><th>Fórmula</th></tr>
+          <tr><td class="l">A</td><td class="l">(Sueldo + bonos + transporte si es gravable) × 12, más utilidades y bono vacacional si la base es Art. 31</td></tr>
+          <tr><td class="l">B</td><td class="l">A ÷ U.T. (remuneración en U.T.). Solo se retiene si B supera el mínimo (1.000 U.T.)</td></tr>
+          <tr><td class="l">D/E</td><td class="l">Desgravamen único (774 U.T.) o detallados (con topes)</td></tr>
+          <tr><td class="l">F</td><td class="l">B − desgravamen (renta gravable, no menor que 0)</td></tr>
+          <tr><td class="l">G</td><td class="l">F × alícuota − sustraendo, según Tarifa N.° 1 (tabla en Parámetros)</td></tr>
+          <tr><td class="l">H</td><td class="l">Rebaja personal (10 U.T.) + 10 U.T. por carga + retenido de más del año anterior ÷ U.T.</td></tr>
+          <tr><td class="l">I</td><td class="l">G − H (impuesto a retener, no menor que 0)</td></tr>
+          <tr><td class="l">J</td><td class="l">I ÷ B × 100 (porcentaje de retención)</td></tr>
+          <tr><td class="l">K</td><td class="l">(I − retenido a la fecha ÷ U.T.) ÷ ((A nueva − percibido) ÷ U.T.) × 100</td></tr>
+        </table></div>
+        <h3>Ejemplo 1 · Trabajador Ejemplo (valores por defecto)</h3>
+        <p>Sueldo 14.000 + bonos 3.000 + transporte 1.200 = 18.200 al mes; utilidades 52.000 + bono vacacional 12.000; 1 carga; U.T. 43,00; desgravamen único.</p>
+        <div class="kp"><div>A<b>282.400,00 Bs.</b></div><div>B<b>6.567,44 U.T.</b></div><div>F<b>5.793,44 U.T.</b></div><div>G<b>1.105,10 U.T.</b></div><div>I<b>1.085,10 U.T.</b></div><div>J<b>16,52 %</b></div></div>
+        <p>Retención mensual: 18.200 × 16,52 % = <b>Bs. 3.006,64</b>. Sobre utilidades y bono: 64.000 × 16,52 % = <b>Bs. 10.572,80</b>. Retención anual: <b>Bs. 46.652,48</b>.</p>
+        <h3>Ejemplo 2 · Caso de control</h3>
+        <p>Remuneración anual de Bs. 100.000,00 (base «salario normal», sin cargas) → B = 2.325,58 U.T.; F = 1.551,58; G = 111,19; I = 101,19; <b>J = 4,35 %</b>. Si Auditoría no muestra este resultado, no confíe en el cálculo.</p>
+      </div>
+
+      <div class="cd" data-mn="7. Criterios">
+        <h2>7. Decisiones técnicas que debe documentar</h2>
+        <ul>
+          <li><b>Base gravable.</b> «Art. 31 LISLR» incluye utilidades y bono vacacional en la remuneración; «Criterio TSJ» considera solo el salario normal. Existe pronunciamiento judicial sobre el tema: elija con su asesor, aplique el mismo criterio a todo el personal y déjelo por escrito en un memorando.</li>
+          <li><b>Bono de transporte.</b> Márquelo como «Excluido (viático)» solo si responde a un gasto de transporte sustentable; de lo contrario es gravable.</li>
+          <li><b>Desgravámenes.</b> El detallado exige comprobantes (facturas de educación, pólizas HCM, recibos médicos, contrato de alquiler). Compare ambos al inicio y otra vez en la variación de diciembre; la planilla le avisa cuál conviene.</li>
+          <li><b>Exceso retenido.</b> El monto de «retenido de más» debe provenir del ARC o de la declaración del ejercicio anterior, no de estimaciones.</li>
+          <li><b>Redondeo.</b> Mantenga «2 decimales» para que el % coincida con la planilla impresa.</li>
+          <li><b>Condición fiscal (ordinario/SPE).</b> Es informativa en la app; determina qué calendario del SENIAT le aplica.</li>
+        </ul>
+      </div>
+
+      <div class="cd" data-mn="8. Control interno">
+        <h2>8. Buenas prácticas de control interno</h2>
+        <ul>
+          <li>Separe funciones: quien carga los datos no debería ser quien aprueba el ARC.</li>
+          <li>No entregue un ARC en estado <b>Borrador</b> como definitivo; concilie antes con la nómina pagada.</li>
+          <li>Expediente por trabajador: AR-I firmado, planilla impresa, soportes de desgravámenes, variaciones, ARC emitido. Conserve por el lapso de prescripción tributaria (verifique el COT vigente).</li>
+          <li>Conserve el XML descargado y el acuse del portal junto con la bitácora CSV del mes.</li>
+          <li>Tras cada actualización de U.T. o de la app, revise Auditoría y compare 2 o 3 trabajadores con su cálculo manual.</li>
+          <li>Los archivos CSV y ARC contienen cédulas y sueldos: no los envíe por canales abiertos; use el menú de compartir solo con destinatarios autorizados.</li>
+        </ul>
+      </div>
+
+      <div class="cd" data-mn="9. Datos y respaldo">
+        <h2>9. Datos y cambio de ejercicio</h2>
+        <ul>
+          <li><b>Dónde se guardan:</b> los datos se almacenan por empresa en TributoVE y se sincronizan automáticamente con el servidor al realizar cambios.</li>
+          <li><b>Restablecer</b> devuelve la empresa activa a los valores de ejemplo (conserva la bitácora).</li>
+          <li><b>Nuevo ejercicio:</b> el ARC se guarda por ejercicio y trabajador, pero las <b>variaciones no dependen del ejercicio</b>. Al cambiar el año, elimine en «Variaciones guardadas» las del año anterior; si no, el autocompletado del ARC las usará. Actualice también el «retenido de más».</li>
+        </ul>
+      </div>
+
+      <div class="cd" data-mn="10. Problemas frecuentes">
+        <h2>10. Solución de problemas</h2>
+        <div class="tw"><table>
+          <tr><th>Síntoma</th><th>Causa probable</th><th>Solución</th></tr>
+          <tr><td class="l">Porcentaje 0,00 %</td><td class="l">Remuneración ≤ 1.000 U.T. (Bs. 43.000 con U.T. de 43) o impuesto neto ≤ 0 tras rebajas</td><td class="l">Verifique U.T., sueldo y base gravable; es normal en sueldos bajos</td></tr>
+          <tr><td class="l">Porcentaje muy alto o muy bajo</td><td class="l">Base Art. 31 vs salario normal, transporte gravable, U.T. mal escrita</td><td class="l">Revise Parámetros y pruebe el caso de control (ejemplo 2)</td></tr>
+          <tr><td class="l">Un número se interpreta mal</td><td class="l">«1.500» se lee como 1500 (punto = miles)</td><td class="l">Use formato venezolano: 1.500,50; decimales con coma</td></tr>
+          <tr><td class="l">XML con advertencias de RIF</td><td class="l">Cédula sin letra o fuera de 10 caracteres</td><td class="l">Escriba V-12.345.678; la app lo convierte a V012345678</td></tr>
+          <tr><td class="l">XML sin trabajadores</td><td class="l">ARC del mes en cero</td><td class="l">Registre montos o use fuente «Estimación AR-I»</td></tr>
+          <tr><td class="l">Autocompletar borró mis cifras</td><td class="l">Reemplaza los 12 meses y vuelve a Borrador</td><td class="l">Ejecútelo antes de registrar montos reales</td></tr>
+          <tr><td class="l">No abre la ventana de impresión</td><td class="l">Bloqueador de ventanas emergentes</td><td class="l">La app descarga un HTML: ábralo y elija Imprimir / Guardar como PDF</td></tr>
+          <tr><td class="l">Variación da 0 %</td><td class="l">Lo percibido iguala o supera la remuneración anual, o B ≤ mínimo</td><td class="l">Revise «remuneración percibida» y «nueva remuneración anual»</td></tr>
+        </table></div>
+      </div>
+
+      <div class="cd" data-mn="11. Glosario">
+        <h2>11. Glosario</h2>
+        <ul>
+          <li><b>U.T.:</b> unidad tributaria; medida para determinar tributos nacionales. La app trae Bs. 43,00 (Providencia SNAT/2025/000048, vigente desde junio de 2025). Verifique en el SENIAT si hubo reajuste posterior.</li>
+          <li><b>Desgravamen único:</b> deducción fija (774 U.T.) sin comprobantes. <b>Detallados:</b> deducciones soportadas, con topes.</li>
+          <li><b>Rebajas:</b> restan impuesto (no renta): personal y por cargas familiares.</li>
+          <li><b>Tarifa N.° 1:</b> escala progresiva de 8 tramos del Art. 50 LISLR (tabla en Parámetros).</li>
+          <li><b>Casilla K:</b> porcentaje recalculado por variación.</li>
+          <li><b>SPE:</b> sujeto pasivo especial, con calendario de cumplimiento propio.</li>
+        </ul>
+      </div>
+
+      <div class="cd" data-mn="12. Base normativa">
+        <h2>12. Base normativa y aviso profesional</h2>
+        <p>Ley de Impuesto Sobre la Renta (Art. 31 base de los trabajadores en relación de dependencia; Art. 50 Tarifa N.° 1) · Decreto N.° 1.808, Reglamento Parcial en materia de Retenciones (AR-I, variaciones, ARC) · Código Orgánico Tributario · Providencias del SENIAT sobre U.T. y calendarios.</p>
+        <div class="w">Herramienta de apoyo profesional. El contador responsable debe verificar criterio tributario, topes, U.T. y plazos vigentes antes de emitir planillas, XML o comprobantes definitivos.</div>
+        <p style="text-align:right"><button type="button" class="s np mn-up">↑ Volver al índice</button></p>
       </div>
     </section>
   </main>
@@ -2021,7 +2220,8 @@ window.EMPRESA = {{ tv_config.empresa|safe }};
       ["arc", "ARC"],
       ["par", "Parámetros"],
       ["bit", "Bitácora"],
-      ["aud", "Auditoría"]
+      ["aud", "Auditoría"],
+      ["man", "Manual"]
     ];
 
     function setupNav() {
@@ -2154,6 +2354,27 @@ window.EMPRESA = {{ tv_config.empresa|safe }};
         AU.map(([t, h, d]) => `<div class="au"><b class="t-${t}">${t === "OK" ? "Correcto" : t === "A" ? "Alto" : "Medio"}</b><b>${h}</b><br><span>${d}</span></div>`).join("") +
         `<p class="nt">Herramienta de apoyo profesional: verifique criterio tributario, topes y U.T. vigente antes de emitir planillas, XML o comprobantes definitivos.</p>`;
     }
+
+    (function () {
+      const man = document.getElementById("man");
+      if (!man) return;
+      const cards = [...man.querySelectorAll("[data-mn]")];
+      const norm = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+      const texts = cards.map(c => norm(c.textContent));
+      document.getElementById("mnIdx").innerHTML = cards.map((c, i) => `<button type="button" data-mi="${i}">${esc(c.dataset.mn)}</button>`).join("");
+      const q = document.getElementById("mnQ"), st = document.getElementById("mnSt");
+      q.addEventListener("input", () => {
+        const raw = q.value.trim(), v = norm(raw);
+        let n = 0;
+        cards.forEach((c, i) => { const ok = !v || texts[i].includes(v); c.hidden = !ok; if (ok) n++; });
+        st.textContent = v ? (n ? n + " sección(es) con «" + raw + "»" : "Sin resultados para «" + raw + "».") : "";
+      });
+      man.addEventListener("click", ev => {
+        const b = ev.target.closest("[data-mi]");
+        if (b) { const c = cards[+b.dataset.mi]; c.hidden = false; c.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+        if (ev.target.closest(".mn-up")) man.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    })();
 
     setupNav();
     coSel();

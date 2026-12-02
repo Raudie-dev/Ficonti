@@ -1,12 +1,13 @@
 {
+  "id": "/login/",
   "name": "FICONTI · Control Tributario Venezuela",
   "short_name": "FICONTI",
   "description": "Sistema integral de control, cálculo y planificación tributaria para contadores y empresas de Venezuela (SENIAT, ISLR, IVA, SPE).",
-  "start_url": "/",
+  "start_url": "/login/?source=pwa",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#0B0E0C",
-  "theme_color": "#0B0E0C",
+  "background_color": "#F5F8FF",
+  "theme_color": "#0D1188",
   "orientation": "any",
   "lang": "es-VE",
   "dir": "ltr",
@@ -65,12 +66,6 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
-    },
-    {
-      "src": "/static/icons/icon.svg",
-      "sizes": "512x512",
-      "type": "image/svg+xml",
-      "purpose": "any"
     }
   ]
 }

@@ -423,9 +423,30 @@ nav button.active,
 }
 
 .card h2, .c h2, .panel h2, .card h3 {
-  font-size: 1.18rem !important;
-  margin-bottom: 0.75rem !important;
+  font-size: 1.12rem !important;
+  margin-top: 0 !important;
+  margin-bottom: 0.85rem !important;
+  padding-bottom: 0.5rem !important;
+  border-bottom: 1px solid var(--tv-border) !important;
   color: var(--tv-text) !important;
+}
+
+/* Foco visible accesible en todos los controles */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--tv-accent) !important;
+  outline-offset: 2px !important;
+}
+button, [role="button"], select {
+  cursor: pointer;
+}
+button:disabled, input:disabled, select:disabled {
+  opacity: 0.55 !important;
+  cursor: not-allowed !important;
 }
 
 /* KPIs y Tarjetas Hero */
@@ -528,24 +549,45 @@ textarea,
   display: none !important;
 }
 
-/* Tablas legibles */
+/* Tablas legibles con cebra sutil y encabezados fijos */
+.table-scroll, .sc, .tw {
+  border: 1px solid var(--tv-border) !important;
+  background: var(--tv-surface) !important;
+}
+.table-scroll table, .sc table, .tw table {
+  margin: 0 !important;
+  border-collapse: collapse !important;
+}
 th, thead th {
   background: var(--tv-surface-subtle) !important;
-  color: var(--tv-muted) !important;
-  border-bottom: 1px solid var(--tv-border) !important;
-  padding: 0.6rem 0.75rem !important;
-  font-size: 0.8rem !important;
+  color: var(--tv-text) !important;
+  border-bottom: 2px solid var(--tv-border) !important;
+  padding: 0.62rem 0.78rem !important;
+  font-size: 0.78rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.03em !important;
+  position: sticky;
+  top: 0;
+  z-index: 2;
 }
 td, tbody td {
   background: var(--tv-surface) !important;
   color: var(--tv-text) !important;
   border-bottom: 1px solid var(--tv-border) !important;
-  padding: 0.58rem 0.75rem !important;
+  padding: 0.58rem 0.78rem !important;
   font-size: 0.9rem !important;
   line-height: 1.45 !important;
 }
+tbody tr:nth-child(even) td {
+  background: var(--tv-surface-subtle) !important;
+}
 tbody tr:hover td {
   background: var(--tv-surface-hover) !important;
+}
+tr.t td, tr.k td, .tot td, tfoot td {
+  background: var(--tv-surface-hover) !important;
+  font-weight: 700 !important;
+  border-top: 2px solid var(--tv-border) !important;
 }
 
 /* Badges y Pills */
@@ -560,31 +602,51 @@ tbody tr:hover td {
     width: 100% !important;
     max-width: 100% !important;
     margin: 0 auto !important;
-    padding: 0.1rem 0.1rem 1rem !important;
+    padding: 0.2rem 0.25rem 3.5rem !important;
   }
   .card, .c, .hero, .total, .share, .form, .search, .panel, .luxury-card, section.c, div.card {
-    padding: 0.65rem 0.65rem !important;
-    margin-bottom: 0.6rem !important;
+    padding: 0.75rem 0.75rem !important;
+    margin-bottom: 0.7rem !important;
+  }
+  .grid, .two, .kpi-row, .f, .form, .form-grid {
+    grid-template-columns: 1fr !important;
+    gap: 0.65rem !important;
+  }
+  .kpi-row {
+    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)) !important;
+  }
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+    min-height: 42px !important;
+  }
+  .b, button.b, a.b, .btn, .bt {
+    min-height: 40px !important;
   }
   th, thead th {
-    padding: 0.42rem 0.45rem !important;
+    padding: 0.48rem 0.55rem !important;
+    font-size: 0.74rem !important;
   }
   td, tbody td {
-    padding: 0.42rem 0.45rem !important;
+    padding: 0.48rem 0.55rem !important;
+    font-size: 0.85rem !important;
   }
-  .table-scroll, .sc {
+  .table-scroll, .sc, .tw {
     padding: 0 !important;
-    margin-bottom: 0.25rem !important;
+    margin-bottom: 0.5rem !important;
   }
   nav, .top-nav, .tabs {
     gap: 5px !important;
     margin: 0 auto 0.5rem !important;
-    padding: 0.1rem 0.1rem !important;
+    padding: 0.25rem 0.35rem !important;
+    scrollbar-width: none;
   }
   nav button, .tabs button, .tab-btn, .chips button, .chip {
-    padding: 0.36rem 0.72rem !important;
-    font-size: 0.76rem !important;
-    min-height: 32px !important;
+    padding: 0.42rem 0.78rem !important;
+    font-size: 0.8rem !important;
+    min-height: 36px !important;
+    white-space: nowrap !important;
   }
 }
 
@@ -662,10 +724,98 @@ html:root:root body *::after {
   box-shadow: none !important;
 }
 html:root:root body input[type="radio"],
-html:root:root body .rounded-full,
 html:root:root body .rounded-circle,
+html:root:root body .rounded-full.w-1\.5,
+html:root:root body .rounded-full.w-2,
+html:root:root body .rounded-full.w-2\.5,
+html:root:root body .rounded-full.w-3,
 html:root:root body .k-dots i,
 html:root:root body .tv-btn-spinner,
 html:root:root body .spinner-border {
   border-radius: 50% !important;
+}
+
+/* Botón flotante de ayuda contextual y atajos de teclado */
+.tv-ux-help-btn {
+  position: fixed;
+  right: 14px;
+  bottom: 14px;
+  z-index: 150;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 12px;
+  background: var(--tv-surface);
+  color: var(--tv-text);
+  border: 1px solid var(--tv-border);
+  font: 600 12.5px/1.2 'Inter', system-ui, sans-serif;
+  cursor: pointer;
+}
+.tv-ux-help-btn:hover {
+  background: var(--tv-accent);
+  color: #ffffff;
+  border-color: var(--tv-accent);
+}
+.tv-ux-help-ov {
+  position: fixed;
+  inset: 0;
+  z-index: 260;
+  background: rgba(8, 9, 36, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.tv-ux-help-ov[hidden] {
+  display: none !important;
+}
+.tv-ux-help-dlg {
+  width: 100%;
+  max-width: 520px;
+  max-height: 88vh;
+  overflow-y: auto;
+  background: var(--tv-surface);
+  color: var(--tv-text);
+  border: 1px solid var(--tv-border);
+  border-top: 4px solid var(--tv-accent);
+  padding: 18px 20px;
+}
+.tv-ux-help-dlg h3 {
+  margin: 0 0 6px;
+  font-size: 1.08rem;
+  color: var(--tv-text);
+}
+.tv-ux-help-sub {
+  margin: 0 0 12px;
+  font-size: 0.85rem;
+  color: var(--tv-muted);
+}
+.tv-ux-kbd-list {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0 14px;
+}
+.tv-ux-kbd-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  background: var(--tv-surface-subtle);
+  border: 1px solid var(--tv-border);
+  font-size: 0.86rem;
+}
+.tv-ux-kbd-row kbd {
+  background: var(--tv-surface);
+  color: var(--tv-text);
+  border: 1px solid var(--tv-border);
+  padding: 2px 7px;
+  font: 600 0.78rem ui-monospace, Consolas, monospace;
+}
+@media print {
+  .tv-ux-help-btn,
+  .tv-ux-help-ov {
+    display: none !important;
+  }
 }

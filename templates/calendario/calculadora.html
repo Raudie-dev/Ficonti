@@ -1187,13 +1187,17 @@ header {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  gap: 16px;
+  gap: 14px;
   border-bottom: 2px solid #0D1188;
-  padding-bottom: 10px;
-  margin-bottom: 12px;
+  padding-bottom: 9px;
+  margin-bottom: 10px;
+}
+.cal-doc-header > div:first-child {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 .cal-doc-kicker {
-  font-size: 8pt;
+  font-size: 7.5pt;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -1201,29 +1205,33 @@ header {
   margin-bottom: 2px;
 }
 .cal-doc-title {
-  font-size: 13.5pt;
+  font-size: 13pt;
   font-weight: 800;
   color: #111827;
   margin: 0 0 2px;
   letter-spacing: -0.02em;
+  line-height: 1.15;
 }
 .cal-doc-sub {
-  font-size: 8.5pt;
+  font-size: 8.2pt;
   color: #4b5563;
   margin: 0;
 }
 .cal-doc-empbox {
+  flex: 0 0 auto;
   text-align: right;
   background: #f4f7f5;
   border: 1px solid #cbd5e1;
   border-radius: 6px;
-  padding: 6px 12px;
-  min-width: 240px;
+  padding: 6px 11px;
+  min-width: 210px;
+  max-width: 44%;
 }
 .cal-doc-empname {
-  font-size: 10pt;
+  font-size: 9.5pt;
   font-weight: 800;
   color: #111827;
+  line-height: 1.25;
 }
 .cal-doc-emprif {
   font-size: 8.5pt;
@@ -1292,12 +1300,16 @@ header {
 .cal-doc-table th {
   background: #0D1188 !important;
   color: #ffffff !important;
-  font-size: 7.5pt !important;
+  font-size: 7.2pt !important;
   font-weight: 700 !important;
   text-transform: uppercase !important;
-  padding: 5px 7px !important;
+  padding: 5px 6px !important;
   border: 1px solid #142C14 !important;
   text-align: center !important;
+  white-space: normal !important;
+  word-break: normal !important;
+  overflow-wrap: break-word !important;
+  line-height: 1.2 !important;
   -webkit-print-color-adjust: exact !important;
   print-color-adjust: exact !important;
 }
@@ -1305,12 +1317,14 @@ header {
   text-align: left !important;
 }
 .cal-doc-table td {
-  padding: 4.5px 7px !important;
+  padding: 4px 6px !important;
   border: 1px solid #cbd5e1 !important;
-  font-size: 8pt !important;
+  font-size: 7.8pt !important;
   color: #111827 !important;
   background: #ffffff !important;
   text-align: center !important;
+  white-space: normal !important;
+  line-height: 1.25 !important;
 }
 .cal-doc-table td:first-child {
   text-align: left !important;
@@ -1437,6 +1451,58 @@ header {
     padding: 0 !important;
     box-shadow: none !important;
     border-radius: 0 !important;
+    width: 100% !important;
+  }
+  .cal-doc-scroll {
+    overflow: visible !important;
+    overflow-x: visible !important;
+    width: 100% !important;
+    margin-bottom: 8px !important;
+  }
+  .cal-doc-table {
+    width: 100% !important;
+    table-layout: fixed !important;
+    border-collapse: collapse !important;
+  }
+  .cal-doc-table th {
+    font-size: 6.6pt !important;
+    line-height: 1.2 !important;
+    padding: 4px 4px !important;
+    white-space: normal !important;
+  }
+  .cal-doc-table td {
+    font-size: 7.2pt !important;
+    line-height: 1.22 !important;
+    padding: 3.5px 4px !important;
+    white-space: normal !important;
+  }
+  .cal-doc-upcoming {
+    gap: 6px !important;
+    margin-bottom: 8px !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+  .cal-doc-upcard {
+    padding: 5px 8px !important;
+  }
+  .cal-doc-bottom-grid {
+    gap: 8px !important;
+    align-items: stretch !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+  .cal-doc-box {
+    padding: 6px 8px !important;
+  }
+  .cal-doc-footer {
+    margin-top: 10px !important;
+    padding-top: 8px !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+  .cal-doc-sigs {
+    margin-top: 18px !important;
+    gap: 24px !important;
   }
 }
 /* Mejoras visuales Consultor, Identidad y Barra de Compartir */
@@ -1702,7 +1768,7 @@ html.theme-dark .share-dropdown-item.wa { color: #6ee7b7; }
   .pn:has(th:nth-child(5)) { grid-column: 1 / -1; }
 }
 </style>
-<link rel="stylesheet" href="/static/css/tv_modulos_compact.css?v=4.1">
+<link rel="stylesheet" href="/static/css/tv_modulos_compact.css?v=4.2">
 <link rel="stylesheet" href="/static/css/tv_reportes_print.css?v=1.1">
 </head><body>
 <div id="cal-print-sheet"></div>
@@ -1860,12 +1926,12 @@ function buildCalDocHTML(x){
   <table class="cal-doc-table">
     <thead>
       <tr>
-        <th style="width:14%">Período / Mes</th>
-        <th style="width:18%">IVA / Ant. ISLR / IGTF / Ret. IVA (1.ª Quincena)</th>
-        <th style="width:18%">IVA / Ant. ISLR / IGTF / Ret. IVA (2.ª Quincena)</th>
-        <th style="width:16%">Retenciones ISLR Mensual (Dec. 1.808)</th>
-        <th style="width:18%">Protección de Pensiones (G.O. 470.333)</th>
-        <th style="width:16%">Plan de Pagos SENIAT (QCNA I / II)</th>
+        <th style="width:13%">Período / Mes</th>
+        <th style="width:17%">IVA / Ant. ISLR / IGTF / Ret. IVA (1.ª Q)</th>
+        <th style="width:17%">IVA / Ant. ISLR / IGTF / Ret. IVA (2.ª Q)</th>
+        <th style="width:16%">Retenciones ISLR (Dec. 1.808)</th>
+        <th style="width:19%">Protección Pensiones (G.O. 470.333)</th>
+        <th style="width:18%">Plan Pagos SENIAT (Q1 / Q2)</th>
       </tr>
     </thead>
     <tbody>${rowsMes}</tbody>
@@ -2068,5 +2134,5 @@ new MutationObserver(function(){relabel();upd();sched()}).observe(B,{childList:t
 relabel();upd();
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();
-})();</script><script src="/static/js/tv_reportes.js?v=1.0"></script>
+})();</script><script src="/static/js/tv_reportes.js?v=1.1"></script>
 </body></html>

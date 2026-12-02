@@ -202,8 +202,10 @@ document.addEventListener('DOMContentLoaded', function () {
     deferredInstallPrompt = e;
     var pwaBtn = document.getElementById('pwaInstallBtn');
     var sidebarPwaContainer = document.getElementById('sidebarPwaInstallContainer');
+    var landingPwaBtn = document.getElementById('landingPwaInstallBtn');
     if (pwaBtn) pwaBtn.classList.remove('d-none');
     if (sidebarPwaContainer) sidebarPwaContainer.classList.remove('d-none');
+    if (landingPwaBtn) landingPwaBtn.classList.remove('d-none');
   });
 
   function triggerPwaInstall() {
@@ -213,8 +215,10 @@ document.addEventListener('DOMContentLoaded', function () {
       if (choice.outcome === 'accepted') {
         var pwaBtn = document.getElementById('pwaInstallBtn');
         var sidebarPwaContainer = document.getElementById('sidebarPwaInstallContainer');
+        var landingPwaBtn = document.getElementById('landingPwaInstallBtn');
         if (pwaBtn) pwaBtn.classList.add('d-none');
         if (sidebarPwaContainer) sidebarPwaContainer.classList.add('d-none');
+        if (landingPwaBtn) landingPwaBtn.classList.add('d-none');
       }
       deferredInstallPrompt = null;
     });
@@ -224,6 +228,8 @@ document.addEventListener('DOMContentLoaded', function () {
   if (pwaInstallBtn) pwaInstallBtn.addEventListener('click', triggerPwaInstall);
   var sidebarPwaInstallBtn = document.getElementById('sidebarPwaInstallBtn');
   if (sidebarPwaInstallBtn) sidebarPwaInstallBtn.addEventListener('click', triggerPwaInstall);
+  var landingPwaBtn = document.getElementById('landingPwaInstallBtn');
+  if (landingPwaBtn) landingPwaBtn.addEventListener('click', triggerPwaInstall);
 
   // Evita que modales Bootstrap queden detrás del backdrop por contextos de apilamiento (.tv-fade-in, etc.)
   document.addEventListener('show.bs.modal', function (e) {

@@ -3,6 +3,7 @@ from django.contrib.auth import authenticate, login, logout, update_session_auth
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.tokens import default_token_generator
 from django.core.mail import send_mail
+from django.http import JsonResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils.encoding import force_bytes, force_str
@@ -57,8 +58,14 @@ def login_view(request):
 @require_POST
 def logout_view(request):
     logout(request)
-    messages.info(request, 'Sesión cerrada correctamente.')
     return redirect('usuarios:login')
+
+
+def verificar_sesion_view(request):
+    """Endpoint ligero para verificar si la sesión actual sigue siendo la única activa."""
+    if request.user.is_authenticated:
+        return JsonResponse({'activa': True})
+    return JsonResponse({'activa': False}, status=401)
 
 
 def registro_view(request):

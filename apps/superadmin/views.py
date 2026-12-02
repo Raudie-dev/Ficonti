@@ -54,7 +54,6 @@ def login_admin(request):
 @require_POST
 def logout_admin(request):
     cerrar_sesion_superadmin(request)
-    messages.info(request, 'Sesión de administrador cerrada.')
     return redirect('superadmin:login')
 
 

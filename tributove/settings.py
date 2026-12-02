@@ -124,6 +124,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'apps.superadmin.middleware.SuperAdminMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
+    'apps.usuarios.middleware.SingleSessionMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 

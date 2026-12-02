@@ -274,13 +274,10 @@
           <tr>
             <td class="text-start ps-4 sticky-col">
               <div class="d-flex align-items-center justify-content-between gap-2">
-                <div class="d-flex align-items-center gap-2 min-w-0">
-                  <span class="table-avatar">{{ fila.empresa.nombre|slice:":1"|upper }}</span>
-                  <div class="text-truncate">
-                    <div class="fw-bold text-truncate" style="max-width: 150px; color: var(--tv-text);" title="{{ fila.empresa.nombre }}">{{ fila.empresa.nombre }}</div>
-                    <div class="small text-muted" style="font-size: 0.72rem;">
-                      {{ fila.empresa.rif }} · {{ fila.empresa.condicion_corta }}
-                    </div>
+                <div class="min-w-0 text-truncate">
+                  <div class="fw-bold text-truncate" style="max-width: 185px; color: var(--tv-text);" title="{{ fila.empresa.nombre }}">{{ fila.empresa.nombre }}</div>
+                  <div class="small text-muted" style="font-size: 0.72rem;">
+                    {{ fila.empresa.rif }} · {{ fila.empresa.condicion_corta }}
                   </div>
                 </div>
 

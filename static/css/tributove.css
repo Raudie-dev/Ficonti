@@ -1370,3 +1370,14 @@ html:root:root body .spinner-border,
 html:root:root body .spinner-grow {
   border-radius: 50% !important;
 }
+
+/* Alternancia de icono de marca claro / oscuro */
+.brand-icon-dark {
+  display: none !important;
+}
+[data-bs-theme="dark"] .brand-icon-light {
+  display: none !important;
+}
+[data-bs-theme="dark"] .brand-icon-dark {
+  display: inline-block !important;
+}

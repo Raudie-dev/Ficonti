@@ -1,15 +1,16 @@
-const CACHE_NAME = 'tributove-v2';
+const CACHE_NAME = 'ficonti-v4';
 const OFFLINE_URL = '/offline/';
 
 const PRECACHE_ASSETS = [
-  '/',
+  '/login/',
   '/offline/',
   '/static/css/tributove.css',
+  '/static/css/tv_modulos_compact.css',
   '/static/js/tributove.js',
   '/static/manifest.json',
+  '/static/icons/favicon.png',
   '/static/icons/icon-192.png',
   '/static/icons/icon-512.png',
-  '/static/icons/icon.svg',
   'https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css',
   'https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js',
   'https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css',

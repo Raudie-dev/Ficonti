@@ -171,9 +171,46 @@
     }
   });
 
+  function initModuleUX() {
+    if (!document.body || document.body.dataset.tvUxInit) return;
+    document.body.dataset.tvUxInit = '1';
+
+    // Desplazar automáticamente la pestaña activa al centro visible en pantallas pequeñas
+    document.addEventListener('click', function (e) {
+      var navBtn = e.target.closest('nav button, .top-nav button, .tabs button');
+      if (navBtn && typeof navBtn.scrollIntoView === 'function') {
+        setTimeout(function () {
+          try { navBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); } catch (err) {}
+        }, 40);
+      }
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.altKey && !e.ctrlKey && !e.metaKey) {
+        if (/^[1-9]$/.test(e.key)) {
+          var tabs = document.querySelectorAll('nav button, .top-nav button, .tabs button');
+          var idx = parseInt(e.key, 10) - 1;
+          if (tabs[idx]) {
+            e.preventDefault();
+            tabs[idx].click();
+            tabs[idx].focus();
+          }
+        } else if (e.key.toLowerCase() === 'p') {
+          e.preventDefault();
+          populateFormalReport();
+          window.print();
+        }
+      }
+    });
+  }
+
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', populateFormalReport);
+    document.addEventListener('DOMContentLoaded', function () {
+      populateFormalReport();
+      initModuleUX();
+    });
   } else {
     populateFormalReport();
+    initModuleUX();
   }
 })();

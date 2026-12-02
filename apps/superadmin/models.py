@@ -35,6 +35,9 @@ class SuperAdmin(AbstractBaseUser):
     nombre = models.CharField('nombre', max_length=150)
     email = models.EmailField('correo electrónico', blank=True)
     is_active = models.BooleanField('activo', default=True)
+    session_key = models.CharField(
+        'clave de sesión activa', max_length=40, null=True, blank=True,
+    )
     creado = models.DateTimeField('creado', default=timezone.now)
 
     objects = SuperAdminManager()

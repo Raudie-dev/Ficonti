@@ -41,6 +41,9 @@ class Usuario(AbstractBaseUser):
         'cuenta habilitada', default=True,
         help_text='Si se desmarca, el usuario no podrá iniciar sesión.',
     )
+    session_key = models.CharField(
+        'clave de sesión activa', max_length=40, null=True, blank=True,
+    )
     uso = models.JSONField('uso de módulos', default=dict, blank=True)
     creado = models.DateTimeField('fecha de registro', default=timezone.now)
     creado_por = models.ForeignKey(

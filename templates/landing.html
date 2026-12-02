@@ -1,211 +1,125 @@
 {% extends 'base.html' %}
 {% load static humanize %}
 
-{% block title %}FICONTI · Plataforma Inteligente de Gestión Fiscal y Tributaria para Venezuela{% endblock %}
+{% block title %}FICONTI · Plataforma Inteligente de Gestión Fiscal y Tributaria{% endblock %}
 
 {% block layout_content %}
 <!-- Contenedor Principal de la Landing Page con Fondo Claro, Bordes Azules y Múltiples Tonos -->
 <div class="landing-wrapper">
 
   <!-- ========================================================================
-       BARRA DE NAVEGACIÓN SUPERIOR
+       BARRA DE NAVEGACIÓN SUPERIOR (AZUL REAL EJECUTIVO)
        ======================================================================== -->
   <header class="landing-header">
-    <div class="container d-flex align-items-center justify-content-between py-3">
-      <!-- Logo de la marca -->
-      <a href="{% url 'core:landing' %}" class="d-flex align-items-center text-decoration-none">
-        <span class="landing-brand-name">FICONTI<span class="text-accent-cyan">.</span></span>
+    <div class="container d-flex align-items-center justify-content-between gap-3 py-2 py-lg-3">
+      <!-- Logo de la marca (Versión Blanca Oficial) -->
+      <a href="{% url 'core:landing' %}" class="d-flex align-items-center text-decoration-none flex-shrink-0">
+        <img src="{% static 'img/brand/ficonti-logo-horizontal-dark.png' %}" alt="FICONTI · Calcula. Anticipa. Decide." height="38" style="width: auto; max-width: 175px; object-fit: contain; display: block;">
       </a>
 
-      <!-- Menú Central -->
-      <nav class="d-none d-lg-flex align-items-center gap-4 landing-nav-links" aria-label="Navegación principal">
+      <!-- Menú Central Desktop -->
+      <nav class="d-none d-lg-flex align-items-center gap-1 landing-nav-links" aria-label="Navegación principal">
         <a href="#hero" class="landing-nav-link active">Inicio</a>
         <a href="#solucion" class="landing-nav-link">Servicios</a>
-        <a href="#modulos" class="landing-nav-link">Módulos Fiscales</a>
-        <a href="#garantia" class="landing-nav-link">Garantía SENIAT</a>
+        <a href="#modulos" class="landing-nav-link">Módulos</a>
+        <a href="#garantia" class="landing-nav-link">Sistema</a>
+        <a href="#instalar" class="landing-nav-link">App</a>
         <a href="#planes" class="landing-nav-link">Planes</a>
       </nav>
 
-      <!-- Botones de Acción -->
-      <div class="d-flex align-items-center gap-2">
+      <!-- Botón de Acción + Menú Móvil Nativo -->
+      <div class="d-flex align-items-center gap-2 flex-shrink-0">
         {% if user.is_authenticated %}
-          <a href="{% url 'empresas:resumen' %}" class="btn btn-landing-explore">
-            <i class="bi bi-speedometer2 me-1"></i>
+          <a href="{% url 'empresas:resumen' %}" class="btn btn-nav-cta">
             <span>Ir a Mi Panel</span>
-            <i class="bi bi-arrow-right-short fs-5"></i>
           </a>
         {% elif superadmin_actual %}
-          <a href="{% url 'superadmin:panel' %}" class="btn btn-landing-explore">
-            <i class="bi bi-shield-check me-1"></i>
+          <a href="{% url 'superadmin:panel' %}" class="btn btn-nav-cta">
             <span>Panel Admin</span>
-            <i class="bi bi-arrow-right-short fs-5"></i>
           </a>
         {% else %}
-          <a href="{% url 'usuarios:login' %}" class="btn btn-landing-explore">
+          <a href="{% url 'usuarios:login' %}" class="btn btn-nav-cta">
             <span>Ingresar al Sistema</span>
-            <i class="bi bi-arrow-right-short fs-5"></i>
+            <i class="bi bi-arrow-right"></i>
           </a>
         {% endif %}
+
+        <button
+          type="button"
+          class="btn btn-nav-menu d-lg-none"
+          popovertarget="landing-mobile-menu"
+          popovertargetaction="toggle"
+          aria-controls="landing-mobile-menu"
+          aria-label="Abrir menú de navegación"
+        >
+          <i class="bi bi-list fs-5" aria-hidden="true"></i>
+        </button>
+
+        <nav id="landing-mobile-menu" class="landing-mobile-popover" popover="auto" aria-label="Navegación móvil">
+          <ul class="list-unstyled mb-0 d-flex flex-column gap-1">
+            <li><a href="#hero" class="landing-mobile-link">Inicio</a></li>
+            <li><a href="#solucion" class="landing-mobile-link">Servicios</a></li>
+            <li><a href="#modulos" class="landing-mobile-link">Módulos Fiscales</a></li>
+            <li><a href="#garantia" class="landing-mobile-link">Sistema</a></li>
+            <li><a href="#instalar" class="landing-mobile-link">Instalar App</a></li>
+            <li><a href="#planes" class="landing-mobile-link">Planes y Precios</a></li>
+          </ul>
+        </nav>
       </div>
     </div>
   </header>
 
   <!-- ========================================================================
-       SECCIÓN 1: HERO PRINCIPAL
+       SECCIÓN 1: HERO EDITORIAL FULL-BLEED + CONTADORA ENCUADRADA
        ======================================================================== -->
-  <section class="landing-hero-section" id="hero">
-    <div class="container position-relative">
-      <div class="row align-items-center g-5 py-4 py-lg-5">
+  <section class="landing-hero-section position-relative" id="hero">
+    <div class="container position-relative z-2">
+      <div class="row align-items-center g-0">
 
-        <!-- Columna Izquierda: Copywriting, Avatares y Llamado a la Acción -->
-        <div class="col-lg-6 z-2">
-          <!-- Pre-título tipo píldora -->
-          <div class="hero-tag-pill mb-3">
-            <span class="pulse-dot"></span>
-            <span>CONTROL FISCAL Y CONTABLE 2026/27 ⚡</span>
-          </div>
-
-          <!-- Título Principal -->
-          <h1 class="hero-heading mb-4">
-            La plataforma fiscal <span class="text-gradient-blue">definitiva</span> para tu futuro contable.
+        <!-- Columna Izquierda: Titular Editorial + CTAs (Fiel a la referencia) -->
+        <div class="col-lg-7 py-5 pe-lg-4">
+          <h1 class="hero-heading mb-3">
+            Transforma tu Gestión<br>
+            Fiscal con Soluciones<br>
+            Profesionales
           </h1>
 
-          <!-- CTA Inferior con Botón de Flecha Diagonal -->
-          <div class="d-flex align-items-center gap-3 mt-4 pt-2">
-            <a href="#planes" class="hero-arrow-btn" title="Explorar Planes y Módulos" aria-label="Explorar Planes y Módulos">
-              <i class="bi bi-arrow-up-right"></i>
-            </a>
-            <p class="hero-subtext mb-0">
-              FICONTI unifica retenciones ISLR por Decreto 1.808, retenciones IVA, Sujetos Pasivos Especiales, Ajuste por Inflación y Conciliación Bancaria bajo la normativa del SENIAT.
-            </p>
-          </div>
+          <p class="hero-subtext mb-4">
+            Automatiza retenciones ISLR (Decreto 1.808) e IVA, controla tu calendario de Sujetos Pasivos Especiales y sincroniza la tasa oficial BCV en un solo panel.
+          </p>
 
-          <div class="d-flex flex-wrap gap-3 mt-4 pt-1">
+          <div class="d-flex flex-wrap align-items-center gap-2 gap-sm-3">
             {% if user.is_authenticated %}
-              <a href="{% url 'empresas:resumen' %}" class="btn btn-landing-explore px-4 py-2">
-                <span>Ir al Panel de Trabajo</span>
-                <i class="bi bi-chevron-right ms-1"></i>
+              <a href="{% url 'empresas:resumen' %}" class="btn btn-hero-primary">
+                <span>Ir a Mi Panel</span>
               </a>
             {% elif superadmin_actual %}
-              <a href="{% url 'superadmin:panel' %}" class="btn btn-landing-explore px-4 py-2">
-                <span>Ir al Panel SuperAdmin</span>
-                <i class="bi bi-chevron-right ms-1"></i>
+              <a href="{% url 'superadmin:panel' %}" class="btn btn-hero-primary">
+                <span>Ir al Panel Admin</span>
               </a>
             {% else %}
-              <a href="{% url 'usuarios:login' %}" class="btn btn-landing-explore px-4 py-2">
+              <a href="{% url 'usuarios:login' %}" class="btn btn-hero-primary">
                 <span>Comenzar Ahora</span>
-                <i class="bi bi-chevron-right ms-1"></i>
               </a>
             {% endif %}
-            <a href="#modulos" class="btn btn-landing-outline px-4 py-2">
-              <span>Ver 9 Módulos Fiscales</span>
+
+            <a href="#planes" class="btn btn-hero-secondary">
+              <i class="bi bi-tags"></i>
+              <span>Ver Planes y Precios</span>
+              <i class="bi bi-arrow-right"></i>
             </a>
           </div>
         </div>
 
-        <!-- Columna Derecha: Showcase Vectorial Nítido del Sistema FICONTI -->
-        <div class="col-lg-6 position-relative">
-          <div class="hero-visual-container mx-auto">
-            <div class="hero-ambient-glow"></div>
-
-            <!-- Tarjeta Principal: Planificación Fiscal (HTML/SVG Nítido) -->
-            <div class="hero-ui-window">
-              <div class="hero-ui-topbar">
-                <div class="d-flex align-items-center gap-2">
-                  <span class="hero-ui-dot bg-primary"></span>
-                  <span class="fw-bold landing-ink" style="font-size: 0.82rem;">Planificación fiscal</span>
-                </div>
-                <span class="badge-emerald-soft"><i class="bi bi-shield-check me-1"></i>SENIAT Al Día</span>
-              </div>
-
-              <div class="p-3 p-sm-4">
-                <div class="d-flex align-items-center justify-content-between mb-3">
-                  <div>
-                    <div class="landing-muted text-uppercase fw-semibold" style="font-size: 0.65rem; letter-spacing: 0.05em;">Empresa Activa · SPE</div>
-                    <div class="fw-bold landing-ink" style="font-size: 0.92rem;">Servicios y Suministros Caracas, C.A.</div>
-                  </div>
-                  <span class="badge-blue-soft">Terminal RIF: 9</span>
-                </div>
-
-                <!-- Mini KPIs reales del sistema -->
-                <div class="row g-2 mb-3">
-                  <div class="col-6">
-                    <div class="hero-mini-kpi">
-                      <span class="landing-muted" style="font-size: 0.68rem;">Avance obligaciones</span>
-                      <div class="d-flex align-items-center justify-content-between mt-1">
-                        <strong class="landing-ink" style="font-size: 1.05rem; font-variant-numeric: tabular-nums;">92%</strong>
-                        <i class="bi bi-check-circle-fill text-emerald-accent"></i>
-                      </div>
-                    </div>
-                  </div>
-                  <div class="col-6">
-                    <div class="hero-mini-kpi kpi-tone-sky">
-                      <span class="landing-muted" style="font-size: 0.68rem;">ISLR proyectado</span>
-                      <div class="d-flex align-items-center justify-content-between mt-1">
-                        <strong class="landing-ink" style="font-size: 1.05rem; font-variant-numeric: tabular-nums;">Bs. 710.445</strong>
-                        <i class="bi bi-graph-up-arrow text-accent-cyan"></i>
-                      </div>
-                    </div>
-                  </div>
-                  <div class="col-6">
-                    <div class="hero-mini-kpi kpi-tone-emerald">
-                      <span class="landing-muted" style="font-size: 0.68rem;">Retenciones IVA</span>
-                      <div class="d-flex align-items-center justify-content-between mt-1">
-                        <strong class="landing-ink" style="font-size: 0.92rem;">100% Declarado</strong>
-                        <i class="bi bi-receipt text-emerald-accent"></i>
-                      </div>
-                    </div>
-                  </div>
-                  <div class="col-6">
-                    <div class="hero-mini-kpi kpi-tone-amber">
-                      <span class="landing-muted" style="font-size: 0.68rem;">Tasa Oficial BCV</span>
-                      <div class="d-flex align-items-center justify-content-between mt-1">
-                        <strong class="landing-ink" style="font-size: 0.92rem; font-variant-numeric: tabular-nums;">Bs. 919,82</strong>
-                        <i class="bi bi-bank2 text-amber-accent"></i>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Gráfica SVG Vectorial Nítida -->
-                <div class="hero-mini-chart-box">
-                  <div class="d-flex justify-content-between align-items-center mb-1">
-                    <span class="landing-muted fw-semibold" style="font-size: 0.68rem;">Flujo Tributario Mensual</span>
-                    <span class="fw-bold text-emerald-accent" style="font-size: 0.7rem;">+18.4% eficiencia</span>
-                  </div>
-                  <svg viewBox="0 0 320 76" class="w-100" style="height: 76px; display: block;" aria-hidden="true">
-                    <defs>
-                      <linearGradient id="heroAreaGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-                        <stop offset="0%" stop-color="rgba(37, 99, 235, 0.22)" />
-                        <stop offset="100%" stop-color="rgba(16, 185, 129, 0.0)" />
-                      </linearGradient>
-                      <linearGradient id="heroLineGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                        <stop offset="0%" stop-color="#0D1188" />
-                        <stop offset="55%" stop-color="#2563EB" />
-                        <stop offset="100%" stop-color="#10B981" />
-                      </linearGradient>
-                    </defs>
-                    <path d="M 0,62 Q 45,54 85,38 T 170,44 T 245,18 T 320,10 L 320,76 L 0,76 Z" fill="url(#heroAreaGrad)"></path>
-                    <path d="M 0,62 Q 45,54 85,38 T 170,44 T 245,18 T 320,10" fill="none" stroke="url(#heroLineGrad)" stroke-width="3" stroke-linecap="round"></path>
-                    <circle cx="85" cy="38" r="4.5" fill="#0D1188" stroke="#FFFFFF" stroke-width="2"></circle>
-                    <circle cx="170" cy="44" r="4.5" fill="#2563EB" stroke="#FFFFFF" stroke-width="2"></circle>
-                    <circle cx="245" cy="18" r="4.5" fill="#F59E0B" stroke="#FFFFFF" stroke-width="2"></circle>
-                    <circle cx="316" cy="11" r="5" fill="#10B981" stroke="#FFFFFF" stroke-width="2"></circle>
-                  </svg>
-                </div>
-              </div>
-            </div>
-
-            <!-- Tarjeta Flotante: Calendario Fiscal SENIAT -->
-            <div class="hero-ui-float-card">
-              <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
-                <span class="badge-blue-soft"><i class="bi bi-calendar-event me-1"></i>Calendario Fiscal</span>
-                <span class="fw-bold text-amber-accent" style="font-size: 0.72rem;">En 4 días</span>
-              </div>
-              <div class="fw-bold landing-ink" style="font-size: 0.88rem;">Lun 30 de noviembre</div>
-              <div class="landing-muted" style="font-size: 0.7rem;">IVA · Anticipos ISLR · IGTF · 1.ª quincena</div>
-            </div>
-
+        <!-- Columna Derecha: Retrato Recortado Centrado y Proporcionado -->
+        <div class="col-lg-5 align-self-end">
+          <div class="hero-portrait-wrap">
+            <img
+              src="{% static 'img/brand/hero-contadora-crop.jpg' %}"
+              alt="Contadora ejecutiva usando FICONTI"
+              class="hero-portrait-img"
+              decoding="async"
+            >
           </div>
         </div>
 
@@ -214,76 +128,93 @@
   </section>
 
   <!-- ========================================================================
-       SECCIÓN 2: PROPUESTA DE VALOR & 3 TARJETAS
+       SECCIÓN 2: GRILLA BENTO DE 4 TARJETAS (3 CLARAS + 1 DESTACADA NAVY)
        ======================================================================== -->
-  <section class="landing-section-white py-5 position-relative" id="solucion">
-    <div class="container py-3">
+  <section class="landing-section-white py-4 py-lg-5" id="solucion">
+    <div class="container">
+      <div class="row g-3 g-lg-4 align-items-stretch">
 
-      <!-- Título de la sección en 2 columnas -->
-      <div class="row align-items-end g-4 mb-5">
-        <div class="col-lg-7">
-          <span class="section-pill pill-sky mb-3">SOLUCIÓN INTEGRAL</span>
-          <h2 class="section-title mb-0">
-            Tu aliado de confianza en <span class="text-gradient-blue">gestión tributaria y fiscal</span>.
-          </h2>
-        </div>
-        <div class="col-lg-5">
-          <p class="section-desc mb-0">
-            FICONTI centraliza la normativa venezolana, automatiza cálculos complejos de retención y asegura cumplimiento sin estrés frente al SENIAT y entes recaudadores.
-          </p>
-        </div>
-      </div>
-
-      <!-- Fila de 3 Tarjetas con Bordes Azules y Tonos Distintivos -->
-      <div class="row g-4 align-items-stretch">
-
-        <!-- Tarjeta 01: Tono Azul Cielo -->
-        <div class="col-md-4">
-          <div class="feature-card-light feature-tone-sky h-100">
-            <div class="d-flex align-items-center justify-content-between mb-4">
-              <span class="card-step-num mb-0">01.</span>
-              <span class="step-icon-badge tone-sky"><i class="bi bi-building-check"></i></span>
-            </div>
-            <h4 class="card-step-title">Servicio para cualquier nivel de empresa.</h4>
-            <p class="card-step-text">
-              Desde personas naturales residentes y firmas contables independientes, hasta corporaciones catalogadas como Sujetos Pasivos Especiales.
-            </p>
-          </div>
-        </div>
-
-        <!-- Tarjeta 02: Destacada Tono Cobalto/Índigo -->
-        <div class="col-md-4">
-          <div class="feature-card-highlight h-100 d-flex flex-column justify-content-between">
+        <!-- Tarjeta 1 -->
+        <div class="col-sm-6 col-xl-3">
+          <div class="bento-card h-100">
             <div>
-              <div class="d-flex align-items-center justify-content-between mb-4">
-                <span class="card-step-num-highlight mb-0">02.</span>
-                <span class="step-icon-badge tone-cobalt"><i class="bi bi-award-fill"></i></span>
+              <div class="d-flex align-items-center justify-content-between mb-3">
+                <span class="bento-icon"><i class="bi bi-receipt-cutoff"></i></span>
+                <span class="bento-dot-badge" aria-hidden="true"></span>
               </div>
-              <h4 class="card-step-title">Mejores prácticas de la industria.</h4>
-              <p class="card-step-text">
-                Algoritmos actualizados con la Gaceta Oficial N.° 43.140, factores del Decreto 1.808, Unidad Tributaria oficial y cronograma fiscal 2026/27.
+              <div class="bento-eyebrow">Decreto 1.808 &amp; IVA</div>
+              <h3 class="bento-title">Retenciones al Instante</h3>
+              <p class="bento-desc">
+                Cálculo automático de sustraendo, porcentajes de retención y exportación lista para el portal del SENIAT.
               </p>
             </div>
-            <div class="mt-4 pt-2">
-              <a href="#modulos" class="highlight-card-link">
-                <span>Ver Módulos</span>
-                <i class="bi bi-arrow-right"></i>
-              </a>
+            <div class="bento-actions">
+              <a href="{% url 'usuarios:login' %}" class="bento-btn-dark">Probar</a>
+              <a href="#modulos" class="bento-chip-soft">ISLR / IVA</a>
             </div>
           </div>
         </div>
 
-        <!-- Tarjeta 03: Tono Esmeralda / Teal -->
-        <div class="col-md-4">
-          <div class="feature-card-light feature-tone-emerald h-100">
-            <div class="d-flex align-items-center justify-content-between mb-4">
-              <span class="card-step-num text-emerald-accent mb-0">03.</span>
-              <span class="step-icon-badge tone-emerald"><i class="bi bi-shield-fill-check"></i></span>
+        <!-- Tarjeta 2 -->
+        <div class="col-sm-6 col-xl-3">
+          <div class="bento-card h-100">
+            <div>
+              <div class="d-flex align-items-center justify-content-between mb-3">
+                <span class="bento-icon"><i class="bi bi-calendar2-check"></i></span>
+                <span class="bento-dot-badge" aria-hidden="true"></span>
+              </div>
+              <div class="bento-eyebrow">Sujetos Pasivos Especiales</div>
+              <h3 class="bento-title">Calendario Fiscal SPE</h3>
+              <p class="bento-desc">
+                Vencimientos quincenales exactos por terminal de RIF para IVA, anticipos de ISLR e IGTF sin retrasos.
+              </p>
             </div>
-            <h4 class="card-step-title">Protección y blindaje fiscal.</h4>
-            <p class="card-step-text">
-              Validación y conciliación de extractos bancarios contra libros tributarios para generar cédulas de trabajo transparentes y 100% auditables.
-            </p>
+            <div class="bento-actions">
+              <a href="#garantia" class="bento-btn-light">Ver Vista</a>
+              <span class="bento-chip-soft">Terminal RIF</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tarjeta 3 -->
+        <div class="col-sm-6 col-xl-3">
+          <div class="bento-card h-100">
+            <div>
+              <div class="d-flex align-items-center justify-content-between mb-3">
+                <span class="bento-icon"><i class="bi bi-bank2"></i></span>
+                <span class="bento-dot-badge is-blue" aria-hidden="true"></span>
+              </div>
+              <div class="bento-eyebrow">Multi-Empresa &amp; Auditoría</div>
+              <h3 class="bento-title">Tasa BCV y Conciliación</h3>
+              <p class="bento-desc">
+                Tasa oficial BCV sincronizada al día y cruce bancario contra libros tributarios en cédulas auditables.
+              </p>
+            </div>
+            <div class="bento-actions">
+              <a href="#garantia" class="bento-btn-light">Explorar</a>
+              <span class="bento-chip-soft">BCV en Vivo</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tarjeta 4: Destacada Dark Navy -->
+        <div class="col-sm-6 col-xl-3">
+          <div class="bento-card bento-card-navy h-100">
+            <div>
+              <div class="d-flex align-items-center justify-content-between mb-3">
+                <span class="bento-icon is-navy"><i class="bi bi-grid-1x2-fill"></i></span>
+                <span class="bento-dot-badge is-white" aria-hidden="true"></span>
+              </div>
+              <div class="bento-eyebrow is-navy">Suite Tributaria 2026/27</div>
+              <h3 class="bento-title is-navy">9 Módulos Integrados</h3>
+              <p class="bento-desc is-navy">
+                Desde Ajuste por Inflación e Impuesto Diferido hasta Sanciones COT e IGTF en una sola suscripción.
+              </p>
+            </div>
+            <div class="bento-actions">
+              <a href="#planes" class="bento-btn-white">Ver Planes</a>
+              <a href="#modulos" class="bento-chip-navy">9 Módulos</a>
+            </div>
           </div>
         </div>
 
@@ -298,9 +229,9 @@
     <div class="container py-3">
       <div class="row align-items-center g-5">
 
-        <!-- Columna Izquierda: Mockups Reales en Laptop del Sistema FICONTI -->
-        <div class="col-lg-6">
-          <div class="device-showcase-stage">
+        <!-- Columna Izquierda: Mockups Reales en Laptop del Sistema FICONTI (Sin borde azul, más grande) -->
+        <div class="col-lg-7">
+          <div class="device-showcase-stage" id="deviceShowcaseStage">
             <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
               <span class="badge-blue-soft"><i class="bi bi-laptop me-1"></i>Vista del Sistema</span>
               <div class="d-inline-flex flex-wrap gap-1" role="group" aria-label="Vistas del sistema">
@@ -331,7 +262,7 @@
         </div>
 
         <!-- Columna Derecha: Copy -->
-        <div class="col-lg-6 ps-lg-5">
+        <div class="col-lg-5 ps-lg-4">
           <div class="rating-stars mb-2">
             <i class="bi bi-star-fill text-warning"></i>
             <i class="bi bi-star-fill text-warning"></i>
@@ -346,7 +277,7 @@
           </h2>
 
           <p class="section-desc mb-4">
-            FICONTI fue diseñado desde cero para la realidad venezolana. Funciona desde tu computadora, tablet o teléfono sin instalar programas complejos, permitiéndote consultar retenciones y plazos en segundos.
+            FICONTI fue diseñado desde cero para simplificar la operación fiscal diaria. Funciona desde tu computadora, tablet o teléfono sin instalar programas complejos, permitiéndote consultar retenciones y plazos en segundos.
           </p>
 
           <p class="landing-muted small mb-4">
@@ -374,95 +305,258 @@
        ======================================================================== -->
   <section class="landing-section-white py-5" id="modulos">
     <div class="container py-3">
-      <div class="text-center max-w-700 mx-auto mb-5">
-        <span class="section-pill pill-indigo mb-3">
-          SUITE CONTABLE INTEGRAL
-        </span>
-        <h2 class="section-title mb-3">9 Módulos diseñados para la normativa venezolana</h2>
-        <p class="section-desc mb-0">Todo lo que tu despacho necesita para blindar la contabilidad de tus empresas cliente.</p>
+      <div class="row align-items-end g-4 mb-4">
+        <div class="col-lg-7">
+          <span class="section-pill pill-indigo mb-3">SUITE CONTABLE INTEGRAL</span>
+          <h2 class="section-title mb-2">9 Módulos para un cumplimiento fiscal sin fisuras</h2>
+          <p class="section-desc mb-0">Cada herramienta está conectada bajo un mismo flujo de trabajo para que tu firma cierre a tiempo y con respaldo auditable.</p>
+        </div>
+        <div class="col-lg-5 text-lg-end">
+          <div class="modules-filter-bar" role="tablist" aria-label="Filtrar módulos por categoría">
+            <button type="button" class="module-filter-btn active" data-mod-filter="all" role="tab" aria-selected="true">Todos (9)</button>
+            <button type="button" class="module-filter-btn" data-mod-filter="cumplimiento" role="tab" aria-selected="false">Retenciones y SPE</button>
+            <button type="button" class="module-filter-btn" data-mod-filter="contabilidad" role="tab" aria-selected="false">Contabilidad Fiscal</button>
+            <button type="button" class="module-filter-btn" data-mod-filter="control" role="tab" aria-selected="false">Control y Proyección</button>
+          </div>
+        </div>
       </div>
 
-      <div class="row g-4">
+      <div class="row g-3 g-lg-4" id="modulesGrid">
         <!-- 1. Planificación Fiscal SPE -->
-        <div class="col-md-6 col-lg-4">
-          <div class="module-feature-card tone-card-cobalt h-100">
-            <div class="module-icon-box tone-cobalt"><i class="bi bi-graph-up-arrow"></i></div>
-            <h5 class="landing-ink fw-bold mb-2">Planificación Fiscal SPE</h5>
-            <p class="landing-muted small mb-0">Anticipa compromisos fiscales para Contribuyentes Especiales con simulación en tiempo real.</p>
+        <div class="col-md-6 col-lg-4" data-mod-cat="control">
+          <div class="module-bento-card h-100">
+            <div>
+              <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+                <div class="module-icon-box tone-cobalt mb-0"><i class="bi bi-graph-up-arrow"></i></div>
+                <span class="module-norm-tag">Simulador SPE</span>
+              </div>
+              <h5 class="landing-ink fw-bold mb-2">Planificación Fiscal SPE</h5>
+              <p class="landing-muted small mb-0">Anticipa compromisos de Contribuyentes Especiales y proyecta tu carga tributaria en tiempo real.</p>
+            </div>
+            <div class="module-card-foot">
+              <span class="module-index">01</span>
+              <a href="{% url 'usuarios:login' %}" class="module-foot-link">Usar módulo <i class="bi bi-arrow-right"></i></a>
+            </div>
           </div>
         </div>
 
         <!-- 2. Retenciones ISLR -->
-        <div class="col-md-6 col-lg-4">
-          <div class="module-feature-card tone-card-sky h-100">
-            <div class="module-icon-box tone-sky"><i class="bi bi-percent"></i></div>
-            <h5 class="landing-ink fw-bold mb-2">Retenciones ISLR</h5>
-            <p class="landing-muted small mb-0">Consultor completo de tarifas y sustraendos conforme al Decreto 1.808 para personas y empresas.</p>
+        <div class="col-md-6 col-lg-4" data-mod-cat="cumplimiento">
+          <div class="module-bento-card h-100">
+            <div>
+              <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+                <div class="module-icon-box tone-sky mb-0"><i class="bi bi-percent"></i></div>
+                <span class="module-norm-tag">Decreto 1.808</span>
+              </div>
+              <h5 class="landing-ink fw-bold mb-2">Retenciones ISLR</h5>
+              <p class="landing-muted small mb-0">Cálculo exacto de tarifas y sustraendos para personas naturales y jurídicas, con comprobantes listos.</p>
+            </div>
+            <div class="module-card-foot">
+              <span class="module-index">02</span>
+              <a href="{% url 'usuarios:login' %}" class="module-foot-link">Usar módulo <i class="bi bi-arrow-right"></i></a>
+            </div>
           </div>
         </div>
 
         <!-- 3. Retenciones IVA -->
-        <div class="col-md-6 col-lg-4">
-          <div class="module-feature-card tone-card-emerald h-100">
-            <div class="module-icon-box tone-emerald"><i class="bi bi-receipt"></i></div>
-            <h5 class="landing-ink fw-bold mb-2">Retenciones IVA</h5>
-            <p class="landing-muted small mb-0">Cálculo de alícuotas del 75% o 100% para compras, servicios y emisión de comprobantes digitales.</p>
+        <div class="col-md-6 col-lg-4" data-mod-cat="cumplimiento">
+          <div class="module-bento-card h-100">
+            <div>
+              <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+                <div class="module-icon-box tone-emerald mb-0"><i class="bi bi-receipt"></i></div>
+                <span class="module-norm-tag">Alícuota 75% / 100%</span>
+              </div>
+              <h5 class="landing-ink fw-bold mb-2">Retenciones IVA</h5>
+              <p class="landing-muted small mb-0">Determinación rápida de retenciones en compras y servicios con emisión inmediata de comprobantes.</p>
+            </div>
+            <div class="module-card-foot">
+              <span class="module-index">03</span>
+              <a href="{% url 'usuarios:login' %}" class="module-foot-link">Usar módulo <i class="bi bi-arrow-right"></i></a>
+            </div>
           </div>
         </div>
 
         <!-- 4. Calendario Fiscal -->
-        <div class="col-md-6 col-lg-4">
-          <div class="module-feature-card tone-card-amber h-100">
-            <div class="module-icon-box tone-amber"><i class="bi bi-calendar-check"></i></div>
-            <h5 class="landing-ink fw-bold mb-2">Calendario Fiscal SENIAT</h5>
-            <p class="landing-muted small mb-0">Cronograma oficial por terminal de RIF para quincenas de IVA, anticipos e impuestos municipales.</p>
+        <div class="col-md-6 col-lg-4" data-mod-cat="cumplimiento">
+          <div class="module-bento-card h-100">
+            <div>
+              <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+                <div class="module-icon-box tone-amber mb-0"><i class="bi bi-calendar-check"></i></div>
+                <span class="module-norm-tag">Terminal RIF</span>
+              </div>
+              <h5 class="landing-ink fw-bold mb-2">Calendario Fiscal SENIAT</h5>
+              <p class="landing-muted small mb-0">Cronograma oficial por terminal de RIF para quincenas de IVA, anticipos de ISLR e IGTF sin atrasos.</p>
+            </div>
+            <div class="module-card-foot">
+              <span class="module-index">04</span>
+              <a href="{% url 'usuarios:login' %}" class="module-foot-link">Usar módulo <i class="bi bi-arrow-right"></i></a>
+            </div>
           </div>
         </div>
 
         <!-- 5. Impuesto Diferido -->
-        <div class="col-md-6 col-lg-4">
-          <div class="module-feature-card tone-card-violet h-100">
-            <div class="module-icon-box tone-violet"><i class="bi bi-hourglass-split"></i></div>
-            <h5 class="landing-ink fw-bold mb-2">Impuesto Diferido (NIC 12)</h5>
-            <p class="landing-muted small mb-0">Conciliación de diferencias temporales entre normas financieras VEN-NIF y leyes fiscales.</p>
+        <div class="col-md-6 col-lg-4" data-mod-cat="contabilidad">
+          <div class="module-bento-card h-100">
+            <div>
+              <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+                <div class="module-icon-box tone-violet mb-0"><i class="bi bi-hourglass-split"></i></div>
+                <span class="module-norm-tag">NIC 12 · NIIF</span>
+              </div>
+              <h5 class="landing-ink fw-bold mb-2">Impuesto Diferido</h5>
+              <p class="landing-muted small mb-0">Conciliación estructurada de diferencias temporarias entre bases financieras y criterios fiscales.</p>
+            </div>
+            <div class="module-card-foot">
+              <span class="module-index">05</span>
+              <a href="{% url 'usuarios:login' %}" class="module-foot-link">Usar módulo <i class="bi bi-arrow-right"></i></a>
+            </div>
           </div>
         </div>
 
         <!-- 6. Grandes Patrimonios -->
-        <div class="col-md-6 col-lg-4">
-          <div class="module-feature-card tone-card-teal h-100">
-            <div class="module-icon-box tone-teal"><i class="bi bi-bank2"></i></div>
-            <h5 class="landing-ink fw-bold mb-2">Grandes Patrimonios (INP)</h5>
-            <p class="landing-muted small mb-0">Determinación de base gravable y alícuota sobre activos netos de contribuyentes calificados.</p>
+        <div class="col-md-6 col-lg-4" data-mod-cat="contabilidad">
+          <div class="module-bento-card h-100">
+            <div>
+              <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+                <div class="module-icon-box tone-teal mb-0"><i class="bi bi-bank2"></i></div>
+                <span class="module-norm-tag">Ley IGP</span>
+              </div>
+              <h5 class="landing-ink fw-bold mb-2">Grandes Patrimonios</h5>
+              <p class="landing-muted small mb-0">Determinación precisa de base gravable y alícuota sobre activos netos de contribuyentes calificados.</p>
+            </div>
+            <div class="module-card-foot">
+              <span class="module-index">06</span>
+              <a href="{% url 'usuarios:login' %}" class="module-foot-link">Usar módulo <i class="bi bi-arrow-right"></i></a>
+            </div>
           </div>
         </div>
 
         <!-- 7. Conciliación Bancaria -->
-        <div class="col-md-6 col-lg-4">
-          <div class="module-feature-card tone-card-sky h-100">
-            <div class="module-icon-box tone-sky"><i class="bi bi-arrow-left-right"></i></div>
-            <h5 class="landing-ink fw-bold mb-2">Conciliación Bancaria</h5>
-            <p class="landing-muted small mb-0">Cruce inteligente de movimientos de banco contra libros contables en Bs y divisas.</p>
+        <div class="col-md-6 col-lg-4" data-mod-cat="control">
+          <div class="module-bento-card h-100">
+            <div>
+              <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+                <div class="module-icon-box tone-sky mb-0"><i class="bi bi-arrow-left-right"></i></div>
+                <span class="module-norm-tag">Multimoneda</span>
+              </div>
+              <h5 class="landing-ink fw-bold mb-2">Conciliación Bancaria</h5>
+              <p class="landing-muted small mb-0">Cruce inteligente de movimientos bancarios contra libros contables en bolívares y divisas.</p>
+            </div>
+            <div class="module-card-foot">
+              <span class="module-index">07</span>
+              <a href="{% url 'usuarios:login' %}" class="module-foot-link">Usar módulo <i class="bi bi-arrow-right"></i></a>
+            </div>
           </div>
         </div>
 
         <!-- 8. Ajuste Inicial Fiscal -->
-        <div class="col-md-6 col-lg-4">
-          <div class="module-feature-card tone-card-emerald h-100">
-            <div class="module-icon-box tone-emerald"><i class="bi bi-calculator"></i></div>
-            <h5 class="landing-ink fw-bold mb-2">Ajuste Inicial por Inflación</h5>
-            <p class="landing-muted small mb-0">Actualización del costo de activos fijos según índices INPC del BCV y registro tributario 3%.</p>
+        <div class="col-md-6 col-lg-4" data-mod-cat="contabilidad">
+          <div class="module-bento-card h-100">
+            <div>
+              <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+                <div class="module-icon-box tone-emerald mb-0"><i class="bi bi-calculator"></i></div>
+                <span class="module-norm-tag">Índices INPC</span>
+              </div>
+              <h5 class="landing-ink fw-bold mb-2">Ajuste Inicial por Inflación</h5>
+              <p class="landing-muted small mb-0">Actualización del costo de activos fijos según índices oficiales y registro tributario del 3%.</p>
+            </div>
+            <div class="module-card-foot">
+              <span class="module-index">08</span>
+              <a href="{% url 'usuarios:login' %}" class="module-foot-link">Usar módulo <i class="bi bi-arrow-right"></i></a>
+            </div>
           </div>
         </div>
 
         <!-- 9. Cédula Fiscal ISLR -->
-        <div class="col-md-6 col-lg-4">
-          <div class="module-feature-card tone-card-cobalt h-100">
-            <div class="module-icon-box tone-cobalt"><i class="bi bi-file-earmark-spreadsheet"></i></div>
-            <h5 class="landing-ink fw-bold mb-2">Cédula Fiscal ISLR</h5>
-            <p class="landing-muted small mb-0">Papel de trabajo definitivo con conciliación de renta neta y rebajas de ley para la declaración final.</p>
+        <div class="col-md-6 col-lg-4" data-mod-cat="control">
+          <div class="module-bento-card h-100">
+            <div>
+              <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+                <div class="module-icon-box tone-cobalt mb-0"><i class="bi bi-file-earmark-spreadsheet"></i></div>
+                <span class="module-norm-tag">Papel de Trabajo</span>
+              </div>
+              <h5 class="landing-ink fw-bold mb-2">Cédula Fiscal ISLR</h5>
+              <p class="landing-muted small mb-0">Conciliación de renta neta y rebajas de ley en un papel de trabajo listo para la declaración final.</p>
+            </div>
+            <div class="module-card-foot">
+              <span class="module-index">09</span>
+              <a href="{% url 'usuarios:login' %}" class="module-foot-link">Usar módulo <i class="bi bi-arrow-right"></i></a>
+            </div>
           </div>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       SECCIÓN 4.5: CÓMO INSTALAR FICONTI EN TU TELÉFONO O COMPUTADORA
+       ======================================================================== -->
+  <section class="landing-section-ice py-5" id="instalar">
+    <div class="container py-3">
+      <div class="text-center max-w-700 mx-auto mb-5">
+        <span class="section-pill pill-sky mb-3">
+          APP EN TU DISPOSITIVO
+        </span>
+        <h2 class="section-title mb-3">Instala FICONTI en segundos</h2>
+        <p class="section-desc mb-0">
+          Lleva el sistema como una aplicación en tu pantalla de inicio sin descargar archivos pesados. Al abrirla irás directo al inicio de sesión.
+        </p>
+      </div>
+
+      <div class="row g-4 align-items-stretch">
+        <!-- Android -->
+        <div class="col-md-4">
+          <div class="feature-card-light feature-tone-emerald h-100">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+              <span class="step-icon-badge tone-emerald"><i class="bi bi-android2"></i></span>
+              <span class="badge-emerald-soft">Android</span>
+            </div>
+            <h4 class="card-step-title">En teléfono Android</h4>
+            <ol class="card-step-text ps-3 mb-0 d-flex flex-column gap-2">
+              <li>Abre esta página en <strong>Google Chrome</strong>.</li>
+              <li>Toca el menú <strong>⋮</strong> en la esquina superior derecha.</li>
+              <li>Elige <strong>“Instalar aplicación”</strong> o <strong>“Agregar a la pantalla principal”</strong>.</li>
+            </ol>
+          </div>
+        </div>
+
+        <!-- iPhone / iPad -->
+        <div class="col-md-4">
+          <div class="feature-card-light feature-tone-sky h-100">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+              <span class="step-icon-badge tone-sky"><i class="bi bi-apple"></i></span>
+              <span class="badge-blue-soft">iPhone / iPad</span>
+            </div>
+            <h4 class="card-step-title">En iPhone o iPad</h4>
+            <ol class="card-step-text ps-3 mb-0 d-flex flex-column gap-2">
+              <li>Abre esta página en el navegador <strong>Safari</strong>.</li>
+              <li>Toca el botón <strong>Compartir</strong> <i class="bi bi-box-arrow-up"></i> en la barra inferior.</li>
+              <li>Selecciona <strong>“Agregar a inicio”</strong> y pulsa <strong>Agregar</strong>.</li>
+            </ol>
+          </div>
+        </div>
+
+        <!-- Computadora -->
+        <div class="col-md-4">
+          <div class="feature-card-light h-100">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+              <span class="step-icon-badge tone-cobalt"><i class="bi bi-laptop"></i></span>
+              <span class="badge-blue-soft">Windows / Mac</span>
+            </div>
+            <h4 class="card-step-title">En tu computadora</h4>
+            <ol class="card-step-text ps-3 mb-0 d-flex flex-column gap-2">
+              <li>Abre FICONTI en <strong>Chrome</strong> o <strong>Edge</strong>.</li>
+              <li>Haz clic en el ícono de <strong>Instalar</strong> en la barra de direcciones.</li>
+              <li>Confirma y ábrela directo desde tu escritorio o menú de inicio.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-center mt-4 pt-2">
+        <button type="button" id="landingPwaInstallBtn" class="btn btn-landing-explore px-4 py-2 d-none">
+          <i class="bi bi-download me-1"></i>
+          <span>Instalar FICONTI Ahora</span>
+        </button>
       </div>
     </div>
   </section>
@@ -558,6 +652,38 @@
   </section>
 
   <!-- ========================================================================
+       BANNER FINAL DE CONVERSIÓN
+       ======================================================================== -->
+  <section class="landing-cta-band py-5">
+    <div class="container">
+      <div class="landing-cta-card">
+        <div class="row align-items-center g-4">
+          <div class="col-lg-8">
+            <span class="landing-cta-pill mb-3">EMPIEZA HOY · ACTIVACIÓN INMEDIATA</span>
+            <h2 class="landing-cta-title mb-2">
+              ¿Listo para blindar tu gestión fiscal frente al SENIAT?
+            </h2>
+            <p class="landing-cta-desc mb-0">
+              Deja atrás las hojas de cálculo manuales y centraliza retenciones, calendarios SPE, conciliaciones y proyecciones en una sola plataforma.
+            </p>
+          </div>
+          <div class="col-lg-4 text-lg-end">
+            <div class="d-flex flex-wrap gap-2 justify-content-lg-end">
+              <a href="{% url 'usuarios:login' %}" class="btn btn-cta-white">
+                <span>Comenzar Ahora</span>
+                <i class="bi bi-arrow-right ms-1"></i>
+              </a>
+              <a href="#modulos" class="btn btn-cta-glass">
+                <span>Ver Módulos</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
        FOOTER INFERIOR
        ======================================================================== -->
   <footer class="landing-footer py-5">
@@ -565,15 +691,15 @@
       <div class="row g-4 align-items-center justify-content-between mb-4 pb-4 landing-footer-divider">
         <div class="col-md-6">
           <a href="{% url 'core:landing' %}" class="d-inline-flex align-items-center text-decoration-none mb-2">
-            <span class="landing-brand-name">FICONTI<span class="text-accent-cyan">.</span></span>
+            <img src="{% static 'img/brand/ficonti-logo-horizontal-dark.png' %}" alt="FICONTI · Calcula. Anticipa. Decide." height="34" style="width: auto; max-width: 160px; object-fit: contain; display: block;">
           </a>
-          <p class="landing-muted small mb-0" style="max-width: 420px;">
-            Plataforma integral de control tributario, retenciones ISLR/IVA y contabilidad fiscal para profesionales y empresas en Venezuela.
+          <p class="landing-footer-desc small mb-0" style="max-width: 440px;">
+            Plataforma integral de control tributario, retenciones ISLR/IVA y contabilidad fiscal para profesionales y empresas.
           </p>
         </div>
 
         <div class="col-md-6 text-md-end">
-          <div class="d-flex flex-wrap justify-content-md-end gap-3 small">
+          <div class="d-flex flex-wrap justify-content-md-end gap-3 gap-md-4 small">
             <a href="{% url 'usuarios:login' %}" class="landing-footer-link">Portal Contadores</a>
             <a href="{% url 'superadmin:login' %}" class="landing-footer-link">Panel SuperAdmin</a>
             <a href="#modulos" class="landing-footer-link">Módulos</a>
@@ -582,16 +708,21 @@
         </div>
       </div>
 
-      <div class="d-flex flex-column flex-sm-row align-items-center justify-content-between gap-3 landing-muted small">
+      <div class="d-flex flex-column flex-sm-row align-items-center justify-content-between gap-3 landing-footer-meta small">
         <div>© 2026/27 FICONTI. Todos los derechos reservados.</div>
         <div class="d-flex align-items-center gap-2">
-          <span>Actualizado con la normativa SENIAT 2026</span>
-          <span class="text-emerald-accent">●</span>
-          <span>Venezuela</span>
+          <span>Normativa fiscal vigente</span>
+          <span style="color: #34D399;">●</span>
+          <span>Plataforma Cloud</span>
         </div>
       </div>
     </div>
   </footer>
+
+  <!-- Botón Flotante Volver Arriba -->
+  <button type="button" id="backToTopBtn" class="landing-back-top" aria-label="Volver arriba" title="Volver arriba">
+    <i class="bi bi-arrow-up"></i>
+  </button>
 
 </div>
 
@@ -646,36 +777,110 @@
     color: transparent;
   }
 
-  /* Header */
+  /* Header Ejecutivo Azul Real (Color Principal del Cliente) */
   .landing-header {
     position: sticky;
     top: 0;
     z-index: 1020;
-    background: rgba(255, 255, 255, 0.92);
-    backdrop-filter: blur(14px);
-    border-bottom: 2px solid var(--fc-border-blue);
-    box-shadow: 0 4px 20px -10px rgba(37, 99, 235, 0.18);
+    background: linear-gradient(135deg, #090D6E 0%, #0D1188 48%, #1D4ED8 100%);
+    border-bottom: 1px solid rgba(147, 197, 253, 0.28);
+    box-shadow: 0 10px 30px -12px rgba(9, 13, 110, 0.55);
+  }
+  html:root:root body .landing-wrapper .landing-logo-badge {
+    background: #FFFFFF;
+    padding: 2px;
+    border-radius: 10px !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+    flex-shrink: 0;
   }
   .landing-brand-name {
-    font-size: 1.28rem;
+    font-size: 1.24rem;
     font-weight: 800;
     letter-spacing: -0.02em;
-    color: var(--fc-ink);
+    color: #FFFFFF;
+  }
+  .landing-brand-tagline {
+    font-size: 0.67rem;
+    font-weight: 600;
+    color: rgba(219, 234, 254, 0.85);
+    letter-spacing: 0.03em;
   }
 
-  .landing-nav-links .landing-nav-link {
-    color: var(--fc-muted);
+  html:root:root body .landing-wrapper .landing-nav-links .landing-nav-link {
+    color: rgba(226, 232, 240, 0.88);
     text-decoration: none;
-    font-size: 0.9rem;
+    font-size: 0.86rem;
     font-weight: 600;
-    padding: 0.3rem 0;
-    border-bottom: 2px solid transparent;
-    transition: color 0.15s ease, border-color 0.15s ease;
+    padding: 0.38rem 0.78rem;
+    border-radius: 999px !important;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, color 0.15s ease;
   }
-  .landing-nav-links .landing-nav-link:hover,
-  .landing-nav-links .landing-nav-link.active {
+  html:root:root body .landing-wrapper .landing-nav-links .landing-nav-link:hover,
+  html:root:root body .landing-wrapper .landing-nav-links .landing-nav-link.active {
+    color: #FFFFFF;
+    background: rgba(255, 255, 255, 0.16);
+  }
+
+  html:root:root body .landing-wrapper .btn-nav-cta {
+    background: #FFFFFF !important;
+    color: #0D1188 !important;
+    font-weight: 700 !important;
+    font-size: 0.84rem !important;
+    line-height: 1.25 !important;
+    border-radius: 999px !important;
+    padding: 0.48rem 1.15rem !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 0.4rem !important;
+    white-space: nowrap !important;
+    text-decoration: none !important;
+    border: 1px solid #FFFFFF !important;
+    box-shadow: 0 6px 18px -4px rgba(0, 0, 0, 0.25) !important;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease !important;
+  }
+  html:root:root body .landing-wrapper .btn-nav-cta:hover {
+    background: #EFF6FF !important;
+    transform: translateY(-1px);
+    box-shadow: 0 10px 22px -4px rgba(0, 0, 0, 0.32) !important;
+  }
+  html:root:root body .landing-wrapper .btn-nav-menu {
+    color: #FFFFFF !important;
+    background: rgba(255, 255, 255, 0.12) !important;
+    border: 1px solid rgba(255, 255, 255, 0.28) !important;
+    border-radius: 10px !important;
+    padding: 0.36rem 0.55rem !important;
+    align-items: center;
+    justify-content: center;
+  }
+  @media (max-width: 991.98px) {
+    html:root:root body .landing-wrapper .btn-nav-menu {
+      display: inline-flex !important;
+    }
+  }
+  .landing-mobile-popover {
+    position: fixed;
+    inset: 4.35rem 1rem auto auto;
+    inline-size: min(85dvw, 18rem);
+    background: #FFFFFF;
+    border: 1.5px solid var(--fc-border-blue);
+    border-radius: 14px;
+    padding: 0.65rem;
+    box-shadow: 0 20px 40px -12px rgba(13, 17, 136, 0.3);
+    margin: 0;
+  }
+  .landing-mobile-link {
+    display: block;
+    padding: 0.58rem 0.85rem;
+    border-radius: 9px;
+    color: var(--fc-ink);
+    font-weight: 600;
+    font-size: 0.9rem;
+    text-decoration: none;
+  }
+  .landing-mobile-link:hover {
+    background: #EFF6FF;
     color: var(--fc-blue-royal);
-    border-bottom-color: var(--fc-blue-royal);
   }
 
   /* Botones de acción (superando regla global de tributove.css) */
@@ -750,19 +955,242 @@
     border-radius: 8px !important;
   }
 
-  /* Hero Section */
+  /* Hero Editorial Full-Bleed + Contadora Recortada (Tono exacto #D4DDE4) */
   .landing-hero-section {
-    padding-top: 3.2rem;
-    padding-bottom: 4.5rem;
-    background-color: var(--fc-bg-hero);
-    background-image:
-      radial-gradient(circle at 82% 18%, rgba(56, 189, 248, 0.16) 0%, transparent 42%),
-      radial-gradient(circle at 18% 75%, rgba(16, 185, 129, 0.1) 0%, transparent 40%),
-      radial-gradient(circle at 50% 40%, rgba(99, 102, 241, 0.08) 0%, transparent 55%),
-      linear-gradient(rgba(37, 99, 235, 0.045) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(37, 99, 235, 0.045) 1px, transparent 1px);
-    background-size: 100% 100%, 100% 100%, 100% 100%, 44px 44px, 44px 44px;
-    border-bottom: 1.5px solid var(--fc-border-soft);
+    width: 100%;
+    padding: 0;
+    background: linear-gradient(90deg, #F3F6FA 0%, #E5EBF2 46%, #D5DEE5 74%, #D3DCE3 100%);
+    border-bottom: 1px solid #DBEAFE;
+    overflow: hidden;
+  }
+  .hero-heading {
+    font-size: clamp(2.15rem, 3.8vw, 3.25rem);
+    font-weight: 600;
+    line-height: 1.12;
+    letter-spacing: -0.025em;
+    color: #0B122E;
+  }
+  .hero-subtext {
+    color: #475569;
+    font-size: 0.96rem;
+    line-height: 1.6;
+    max-width: 46ch;
+  }
+  .hero-portrait-wrap {
+    position: relative;
+    width: 100%;
+    height: 540px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .hero-portrait-img {
+    width: auto;
+    max-width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: bottom center;
+    display: block;
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 12%, #000 88%, transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0%, #000 12%, #000 88%, transparent 100%);
+  }
+  @media (max-width: 991.98px) {
+    .hero-portrait-wrap {
+      height: 360px;
+    }
+  }
+  html:root:root body .landing-wrapper .btn-hero-primary {
+    background: linear-gradient(135deg, #0D1188 0%, #2563EB 100%) !important;
+    color: #FFFFFF !important;
+    font-weight: 700 !important;
+    font-size: 0.88rem !important;
+    border-radius: 999px !important;
+    padding: 0.72rem 1.55rem !important;
+    border: 1px solid #1E40AF !important;
+    text-decoration: none !important;
+    box-shadow: 0 10px 22px -8px rgba(13, 17, 136, 0.5) !important;
+    transition: transform 0.18s ease, filter 0.18s ease !important;
+  }
+  html:root:root body .landing-wrapper .btn-hero-primary:hover {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+  }
+  html:root:root body .landing-wrapper .btn-hero-secondary {
+    background: #FFFFFF !important;
+    color: #0B122E !important;
+    font-weight: 600 !important;
+    font-size: 0.88rem !important;
+    border-radius: 999px !important;
+    padding: 0.72rem 1.35rem !important;
+    border: 1px solid #CBD5E1 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 0.45rem !important;
+    text-decoration: none !important;
+    transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease !important;
+  }
+  html:root:root body .landing-wrapper .btn-hero-secondary:hover {
+    background: #F8FAFC !important;
+    border-color: #94A3B8 !important;
+    transform: translateY(-1px);
+  }
+  html:root:root body .landing-wrapper .btn-hero-circle {
+    width: 42px !important;
+    height: 42px !important;
+    border-radius: 50% !important;
+    background: #FFFFFF !important;
+    color: #0B122E !important;
+    border: 1px solid #CBD5E1 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 0 !important;
+    text-decoration: none !important;
+    transition: background-color 0.18s ease, transform 0.18s ease !important;
+  }
+  html:root:root body .landing-wrapper .btn-hero-circle:hover {
+    background: #0D1188 !important;
+    color: #FFFFFF !important;
+    border-color: #0D1188 !important;
+  }
+
+  /* Grilla Bento de 4 Tarjetas */
+  html:root:root body .landing-wrapper .bento-card {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 22px !important;
+    padding: 1.85rem 1.65rem;
+    min-height: 310px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.75rem;
+    box-shadow: 0 10px 24px -16px rgba(15, 23, 42, 0.12);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  }
+  html:root:root body .landing-wrapper .bento-card:hover {
+    transform: translateY(-3px);
+    border-color: #BFDBFE;
+    box-shadow: 0 18px 34px -16px rgba(37, 99, 235, 0.18);
+  }
+  html:root:root body .landing-wrapper .bento-card-navy {
+    background: linear-gradient(160deg, #0B122E 0%, #111C44 100%) !important;
+    border-color: #0B122E !important;
+    box-shadow: 0 18px 36px -14px rgba(11, 18, 46, 0.45) !important;
+  }
+  html:root:root body .landing-wrapper .bento-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px !important;
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    color: #0B122E;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.05rem;
+  }
+  html:root:root body .landing-wrapper .bento-icon.is-navy {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.2);
+    color: #FFFFFF;
+  }
+  html:root:root body .landing-wrapper .bento-dot-badge {
+    width: 24px;
+    height: 24px;
+    border-radius: 50% !important;
+    background: #0B122E;
+    position: relative;
+  }
+  html:root:root body .landing-wrapper .bento-dot-badge::after {
+    content: "";
+    position: absolute;
+    inset: 9px;
+    border-radius: 50% !important;
+    background: #FFFFFF;
+  }
+  html:root:root body .landing-wrapper .bento-dot-badge.is-blue {
+    background: #2563EB;
+  }
+  html:root:root body .landing-wrapper .bento-dot-badge.is-white {
+    background: #FFFFFF;
+  }
+  html:root:root body .landing-wrapper .bento-dot-badge.is-white::after {
+    background: #0B122E;
+  }
+  .bento-eyebrow {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: #64748B;
+    margin-bottom: 0.35rem;
+  }
+  .bento-eyebrow.is-navy { color: rgba(226, 232, 240, 0.75); }
+  .bento-title {
+    font-size: 1.08rem;
+    font-weight: 700;
+    color: #0B122E;
+    margin-bottom: 0.5rem;
+    letter-spacing: -0.015em;
+  }
+  .bento-title.is-navy { color: #FFFFFF; }
+  .bento-desc {
+    font-size: 0.83rem;
+    line-height: 1.5;
+    color: #64748B;
+    margin-bottom: 0;
+  }
+  .bento-desc.is-navy { color: rgba(226, 232, 240, 0.84); }
+  .bento-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+  html:root:root body .landing-wrapper .bento-btn-dark {
+    background: #0B122E !important;
+    color: #FFFFFF !important;
+    font-size: 0.76rem !important;
+    font-weight: 600 !important;
+    padding: 0.42rem 0.95rem !important;
+    border-radius: 999px !important;
+    text-decoration: none !important;
+  }
+  html:root:root body .landing-wrapper .bento-btn-light {
+    background: #FFFFFF !important;
+    color: #0B122E !important;
+    border: 1px solid #CBD5E1 !important;
+    font-size: 0.76rem !important;
+    font-weight: 600 !important;
+    padding: 0.42rem 0.95rem !important;
+    border-radius: 999px !important;
+    text-decoration: none !important;
+  }
+  html:root:root body .landing-wrapper .bento-btn-white {
+    background: #FFFFFF !important;
+    color: #0B122E !important;
+    font-size: 0.76rem !important;
+    font-weight: 700 !important;
+    padding: 0.42rem 0.95rem !important;
+    border-radius: 999px !important;
+    text-decoration: none !important;
+  }
+  html:root:root body .landing-wrapper .bento-chip-soft {
+    background: #F1F5F9;
+    color: #475569;
+    font-size: 0.74rem;
+    font-weight: 600;
+    padding: 0.4rem 0.8rem;
+    border-radius: 999px !important;
+    text-decoration: none;
+  }
+  html:root:root body .landing-wrapper .bento-chip-navy {
+    background: rgba(255, 255, 255, 0.14);
+    color: #FFFFFF;
+    font-size: 0.74rem;
+    font-weight: 600;
+    padding: 0.4rem 0.8rem;
+    border-radius: 999px !important;
+    text-decoration: none;
   }
 
   /* Bandas de Secciones Alternadas */
@@ -806,60 +1234,95 @@
     border-radius: 50%;
     box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
   }
-  .hero-heading {
-    font-size: clamp(2.1rem, 4.2vw, 3.6rem);
-    font-weight: 800;
-    line-height: 1.1;
-    letter-spacing: -0.03em;
-    color: var(--fc-ink);
-    text-wrap: balance;
-  }
 
-  /* Botón flecha diagonal */
-  .hero-arrow-btn {
-    width: 52px;
-    height: 52px;
-    border-radius: 14px;
-    background: #FFFFFF;
-    color: var(--fc-blue-royal) !important;
-    border: 1.5px solid var(--fc-border-blue);
+  /* Beneficios comerciales con viñetas */
+  .hero-sales-bullets {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+  .hero-sales-bullets li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+    font-size: 0.9rem;
+    line-height: 1.45;
+    color: var(--fc-ink);
+  }
+  html:root:root body .landing-wrapper .hero-bullet-icon {
+    width: 22px;
+    height: 22px;
+    border-radius: 50% !important;
+    background: #ECFDF5;
+    color: #059669;
+    border: 1px solid #6EE7B7;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.35rem;
-    text-decoration: none;
+    font-size: 0.78rem;
     flex-shrink: 0;
-    box-shadow: 0 6px 14px -6px rgba(37, 99, 235, 0.25);
-    transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+    margin-top: 0.12rem;
   }
-  .hero-arrow-btn:hover {
-    background: var(--fc-blue-royal);
-    color: #FFFFFF !important;
-    transform: translateY(-2px);
-  }
-  .hero-subtext {
-    color: var(--fc-muted);
-    font-size: 0.92rem;
-    line-height: 1.6;
-    max-width: 58ch;
+  html:root:root body .landing-wrapper .btn-hero-cta {
+    padding: 0.78rem 1.65rem !important;
+    font-size: 0.94rem !important;
   }
 
-  /* Showcase Vectorial Nítido del Hero */
+  .hero-cta-microcopy {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--fc-muted);
+  }
+
+  /* Barra de Confianza / Métricas */
+  .hero-trust-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.15rem 1.5rem;
+    border-top: 1px solid var(--fc-border-subtle);
+  }
+  .hero-trust-item {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+  }
+  .hero-trust-value {
+    font-size: 1rem;
+    font-weight: 800;
+    color: var(--fc-blue);
+    letter-spacing: -0.01em;
+  }
+  .hero-trust-label {
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--fc-muted);
+  }
+  .hero-trust-divider {
+    width: 1px;
+    height: 28px;
+    background: var(--fc-border-soft);
+  }
+
+  /* Showcase Vectorial Interactivo del Hero */
   .hero-visual-container {
     position: relative;
-    max-width: 500px;
-    padding-bottom: 2.75rem;
+    max-width: 530px;
+    padding-bottom: 2.65rem;
   }
   .hero-ambient-glow {
     position: absolute;
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    width: 360px;
-    height: 360px;
-    background: radial-gradient(circle, rgba(37, 99, 235, 0.2) 0%, rgba(16, 185, 129, 0.08) 55%, transparent 75%);
+    width: 390px;
+    height: 390px;
+    background: radial-gradient(circle, rgba(37, 99, 235, 0.24) 0%, rgba(16, 185, 129, 0.1) 55%, transparent 75%);
     border-radius: 50%;
-    filter: blur(40px);
+    filter: blur(42px);
     pointer-events: none;
   }
   html:root:root body .landing-wrapper .hero-ui-window {
@@ -869,22 +1332,99 @@
     border: 2px solid var(--fc-border-blue);
     border-top: 5px solid var(--fc-blue);
     border-radius: 18px !important;
-    box-shadow: 0 24px 48px -14px rgba(13, 17, 136, 0.2) !important;
+    box-shadow: 0 26px 52px -14px rgba(13, 17, 136, 0.22) !important;
     overflow: hidden;
   }
   .hero-ui-topbar {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0.75rem 1.15rem;
+    padding: 0.78rem 1.15rem;
     background: #F8FAFF;
     border-bottom: 1px solid var(--fc-border-subtle);
   }
-  html:root:root body .landing-wrapper .hero-ui-dot {
-    width: 9px;
-    height: 9px;
-    border-radius: 50% !important;
-    display: inline-block;
+  .hero-window-tabs {
+    display: flex;
+    gap: 0.35rem;
+    padding: 0.55rem 1rem;
+    background: #F1F5FF;
+    border-bottom: 1px solid var(--fc-border-subtle);
+    overflow-x: auto;
+  }
+  html:root:root body .landing-wrapper .hero-window-tab {
+    border: 1px solid transparent !important;
+    background: transparent !important;
+    color: var(--fc-muted) !important;
+    font-size: 0.74rem !important;
+    font-weight: 700 !important;
+    padding: 0.36rem 0.72rem !important;
+    border-radius: 999px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 0.35rem !important;
+    white-space: nowrap !important;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+  html:root:root body .landing-wrapper .hero-window-tab:hover {
+    color: var(--fc-blue) !important;
+    background: rgba(255, 255, 255, 0.7) !important;
+  }
+  html:root:root body .landing-wrapper .hero-window-tab.active {
+    background: #FFFFFF !important;
+    color: var(--fc-blue) !important;
+    border-color: var(--fc-border-soft) !important;
+    box-shadow: 0 3px 10px -4px rgba(37, 99, 235, 0.28) !important;
+  }
+  .hero-tab-pane {
+    display: none;
+  }
+  .hero-tab-pane.active {
+    display: block;
+  }
+  html:root:root body .landing-wrapper .hero-progress-track {
+    height: 6px;
+    background: #DBEAFE;
+    border-radius: 999px !important;
+    overflow: hidden;
+  }
+  html:root:root body .landing-wrapper .hero-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #0D1188 0%, #2563EB 60%, #10B981 100%);
+    border-radius: 999px !important;
+  }
+  .hero-window-dots {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .hero-window-dots span {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #CBD5E1;
+  }
+  .hero-window-dots span:first-child { background: #2563EB; }
+  .hero-window-dots span:nth-child(2) { background: #38BDF8; }
+  .hero-window-dots span:nth-child(3) { background: #10B981; }
+  .hero-company-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px dashed var(--fc-border-subtle);
+  }
+  .hero-kpi-pill {
+    font-size: 0.66rem;
+    font-weight: 700;
+    padding: 0.14rem 0.48rem;
+    border-radius: 999px;
+  }
+  .hero-kpi-pill.pill-ok {
+    background: #ECFDF5;
+    color: #047857;
+    border: 1px solid #6EE7B7;
   }
   html:root:root body .landing-wrapper .hero-mini-kpi {
     background: #F8FAFF;
@@ -1066,32 +1606,38 @@
     gap: 0.7rem;
   }
 
-  /* Sección 3: Escenario Laptop + Móvil */
+  /* Sección 3: Escenario Laptop sin recuadro azul + animaciones suaves */
   html:root:root body .landing-wrapper .device-showcase-stage {
-    background: linear-gradient(155deg, #EFF6FF 0%, #DBEAFE 100%);
-    border: 2px solid var(--fc-border-soft);
-    border-radius: 20px !important;
-    padding: 1.25rem 1.25rem 1.75rem;
-    box-shadow: 0 20px 44px -16px rgba(13, 17, 136, 0.18) !important;
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
   }
   html:root:root body .landing-wrapper .stage-phone-tab {
     background: #FFFFFF;
     color: var(--fc-muted);
-    border: 1px solid var(--fc-border-soft);
+    border: 1px solid #CBD5E1;
     border-radius: 999px !important;
-    font-size: 0.7rem;
+    font-size: 0.74rem;
     font-weight: 700;
-    padding: 0.22rem 0.65rem;
+    padding: 0.32rem 0.85rem;
     cursor: pointer;
-    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+  }
+  html:root:root body .landing-wrapper .stage-phone-tab:hover {
+    transform: translateY(-1px);
+    border-color: var(--fc-blue-royal);
   }
   html:root:root body .landing-wrapper .stage-phone-tab.active {
     background: var(--fc-blue);
     color: #FFFFFF;
     border-color: var(--fc-blue);
+    box-shadow: 0 6px 16px -6px rgba(13, 17, 136, 0.45);
   }
   .device-stage-canvas {
     display: block;
+    overflow: visible;
   }
 
   .stage-laptop-wrap {
@@ -1102,7 +1648,14 @@
     width: 100%;
     height: auto;
     display: block;
-    filter: drop-shadow(0 20px 32px rgba(13, 17, 136, 0.2));
+    filter: drop-shadow(0 24px 38px rgba(13, 17, 136, 0.22));
+    transition: opacity 0.32s ease, transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    transform: scale(1.03);
+    transform-origin: center center;
+  }
+  .stage-laptop-img.is-switching {
+    opacity: 0;
+    transform: scale(0.97) translateY(10px);
   }
 
   .landing-text-link {
@@ -1119,40 +1672,103 @@
     text-decoration: underline;
   }
 
-  /* Módulos Cards */
-  .module-feature-card {
-    background: var(--fc-surface);
-    border: 1.5px solid var(--fc-border-soft);
-    border-radius: 14px;
-    padding: 1.75rem 1.5rem;
-    box-shadow: 0 8px 22px -12px rgba(37, 99, 235, 0.1);
-    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  /* Módulos Bento con Filtro Interactivo */
+  .modules-filter-bar {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    background: #F1F5F9;
+    padding: 0.35rem;
+    border-radius: 999px;
+    border: 1px solid #E2E8F0;
   }
-  .module-feature-card:hover {
-    border-color: var(--fc-border-blue);
-    box-shadow: 0 16px 32px -12px rgba(37, 99, 235, 0.22);
+  html:root:root body .landing-wrapper .module-filter-btn {
+    border: none !important;
+    background: transparent !important;
+    color: #475569 !important;
+    font-size: 0.78rem !important;
+    font-weight: 700 !important;
+    padding: 0.42rem 0.9rem !important;
+    border-radius: 999px !important;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+  }
+  html:root:root body .landing-wrapper .module-filter-btn:hover {
+    color: #0B122E !important;
+  }
+  html:root:root body .landing-wrapper .module-filter-btn.active {
+    background: #0B122E !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 6px 14px -6px rgba(11, 18, 46, 0.45) !important;
+  }
+  html:root:root body .landing-wrapper .module-bento-card {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 20px !important;
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.25rem;
+    box-shadow: 0 10px 24px -18px rgba(15, 23, 42, 0.14);
+    transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+  }
+  html:root:root body .landing-wrapper .module-bento-card:hover {
     transform: translateY(-4px);
+    border-color: #93C5FD;
+    box-shadow: 0 20px 36px -18px rgba(37, 99, 235, 0.24);
   }
-  .tone-card-cobalt { border-top: 3.5px solid #0D1188; }
-  .tone-card-sky { border-top: 3.5px solid #0284C7; }
-  .tone-card-emerald { border-top: 3.5px solid #059669; }
-  .tone-card-amber { border-top: 3.5px solid #D97706; }
-  .tone-card-violet { border-top: 3.5px solid #6D28D9; }
-  .tone-card-teal { border-top: 3.5px solid #0D9488; }
+  html:root:root body .landing-wrapper .module-norm-tag {
+    background: #F8FAFC;
+    color: #334155;
+    border: 1px solid #E2E8F0;
+    border-radius: 999px !important;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 0.24rem 0.65rem;
+    white-space: nowrap;
+  }
+  .module-card-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 0.85rem;
+    border-top: 1px solid #F1F5F9;
+  }
+  .module-index {
+    font-size: 0.76rem;
+    font-weight: 800;
+    color: #94A3B8;
+    font-variant-numeric: tabular-nums;
+  }
+  .module-foot-link {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #2563EB;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    transition: gap 0.18s ease, color 0.18s ease;
+  }
+  .module-bento-card:hover .module-foot-link {
+    gap: 0.5rem;
+    color: #0D1188;
+  }
 
   .module-icon-box {
-    width: 48px;
-    height: 48px;
+    width: 44px;
+    height: 44px;
     border: 1.5px solid;
     border-radius: 12px;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.25rem;
-    margin-bottom: 1.2rem;
+    font-size: 1.18rem;
     transition: transform 0.2s ease;
   }
-  .module-feature-card:hover .module-icon-box {
+  .module-bento-card:hover .module-icon-box {
     transform: scale(1.06);
   }
 
@@ -1188,22 +1804,90 @@
     padding: 3px 8px;
   }
 
-  /* Footer */
+  /* Banner Final de Conversión */
+  .landing-cta-band {
+    background: var(--fc-bg-plans);
+  }
+  html:root:root body .landing-wrapper .landing-cta-card {
+    background: linear-gradient(135deg, #090D6E 0%, #0D1188 45%, #1D4ED8 100%);
+    border: 1.5px solid rgba(147, 197, 253, 0.35);
+    border-radius: 22px !important;
+    padding: clamp(1.75rem, 4vw, 3rem);
+    box-shadow: 0 24px 48px -14px rgba(13, 17, 136, 0.35);
+  }
+  .landing-cta-pill {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.14);
+    color: #E0F2FE;
+    border: 1px solid rgba(186, 230, 253, 0.35);
+    border-radius: 999px;
+    padding: 0.3rem 0.85rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+  }
+  .landing-cta-title {
+    color: #FFFFFF;
+    font-size: clamp(1.45rem, 2.8vw, 2.15rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+  .landing-cta-desc {
+    color: rgba(226, 232, 240, 0.9);
+    font-size: 0.95rem;
+    max-width: 58ch;
+  }
+  html:root:root body .landing-wrapper .btn-cta-white {
+    background: #FFFFFF !important;
+    color: #0D1188 !important;
+    font-weight: 700 !important;
+    font-size: 0.92rem !important;
+    border-radius: 999px !important;
+    padding: 0.72rem 1.5rem !important;
+    text-decoration: none !important;
+    box-shadow: 0 10px 22px -6px rgba(0, 0, 0, 0.28) !important;
+    transition: transform 0.18s ease, background-color 0.18s ease !important;
+  }
+  html:root:root body .landing-wrapper .btn-cta-white:hover {
+    background: #EFF6FF !important;
+    transform: translateY(-2px);
+  }
+  html:root:root body .landing-wrapper .btn-cta-glass {
+    background: rgba(255, 255, 255, 0.12) !important;
+    color: #FFFFFF !important;
+    font-weight: 600 !important;
+    font-size: 0.92rem !important;
+    border-radius: 999px !important;
+    border: 1px solid rgba(255, 255, 255, 0.35) !important;
+    padding: 0.72rem 1.35rem !important;
+    text-decoration: none !important;
+    transition: background-color 0.18s ease !important;
+  }
+  html:root:root body .landing-wrapper .btn-cta-glass:hover {
+    background: rgba(255, 255, 255, 0.22) !important;
+  }
+
+  /* Footer Ejecutivo */
   .landing-footer {
-    background: var(--fc-surface);
-    border-top: 3px solid var(--fc-border-blue);
+    background: #080B54;
+    border-top: 1px solid rgba(147, 197, 253, 0.22);
   }
   .landing-footer-divider {
-    border-bottom: 1px solid var(--fc-border-subtle);
+    border-bottom: 1px solid rgba(147, 197, 253, 0.18);
+  }
+  .landing-footer-desc,
+  .landing-footer-meta {
+    color: rgba(203, 213, 225, 0.82);
   }
   .landing-footer-link {
-    color: var(--fc-muted);
+    color: rgba(226, 232, 240, 0.88);
     text-decoration: none;
     font-weight: 600;
     transition: color 0.15s ease;
   }
   .landing-footer-link:hover {
-    color: var(--fc-blue-royal);
+    color: #FFFFFF;
   }
 
   /* Helpers */
@@ -1219,28 +1903,139 @@
 
   @media (max-width: 575.98px) {
     .hero-visual-container {
+      padding-top: 0;
       padding-bottom: 0;
       display: flex;
       flex-direction: column;
       gap: 0.85rem;
     }
+    html:root:root body .landing-wrapper .hero-float-top,
     html:root:root body .landing-wrapper .hero-ui-float-card {
       position: static;
       width: 100%;
     }
+    .hero-trust-divider {
+      display: none;
+    }
+  }
+
+  /* Header con elevación al hacer scroll */
+  .landing-header {
+    transition: box-shadow 0.25s ease;
+  }
+  .landing-header.is-scrolled {
+    box-shadow: 0 14px 36px -10px rgba(9, 13, 110, 0.7);
+  }
+
+  /* Secuencia de entrada del Hero */
+  .landing-hero-section .hero-heading {
+    animation: heroFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.05s both;
+  }
+  .landing-hero-section .hero-subtext {
+    animation: heroFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.16s both;
+  }
+  .landing-hero-section .btn-hero-primary,
+  .landing-hero-section .btn-hero-secondary {
+    animation: heroFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.26s both;
+  }
+  .landing-hero-section .hero-portrait-img {
+    animation: heroPortraitIn 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
+  }
+  @keyframes heroFadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes heroPortraitIn {
+    from { opacity: 0; transform: translateY(24px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  /* Revelado progresivo al hacer scroll (IntersectionObserver) */
+  .tv-reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .tv-reveal.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .module-pop-in {
+    animation: modulePop 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  @keyframes modulePop {
+    from { opacity: 0; transform: translateY(10px) scale(0.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  /* Botón Flotante Volver Arriba */
+  html:root:root body .landing-wrapper .landing-back-top {
+    position: fixed;
+    right: 1.35rem;
+    bottom: 1.35rem;
+    z-index: 1030;
+    width: 44px;
+    height: 44px;
+    border-radius: 50% !important;
+    background: #0B122E !important;
+    color: #FFFFFF !important;
+    border: 1px solid rgba(147, 197, 253, 0.35) !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.05rem;
+    box-shadow: 0 12px 26px -8px rgba(11, 18, 46, 0.45) !important;
+    opacity: 0;
+    transform: translateY(14px);
+    pointer-events: none;
+    cursor: pointer;
+    transition: opacity 0.25s ease, transform 0.25s ease, background-color 0.2s ease;
+  }
+  html:root:root body .landing-wrapper .landing-back-top.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+  html:root:root body .landing-wrapper .landing-back-top:hover {
+    background: #2563EB !important;
+    transform: translateY(-2px);
+  }
+
+  /* Accesibilidad de foco con teclado */
+  .landing-wrapper a:focus-visible,
+  .landing-wrapper button:focus-visible {
+    outline: 2px solid #2563EB;
+    outline-offset: 2px;
   }
 
   @media (prefers-reduced-motion: reduce) {
     html {
       scroll-behavior: auto;
     }
+    .tv-reveal,
+    .landing-hero-section .hero-heading,
+    .landing-hero-section .hero-subtext,
+    .landing-hero-section .btn-hero-primary,
+    .landing-hero-section .btn-hero-secondary,
+    .landing-hero-section .hero-portrait-img,
+    .module-pop-in {
+      animation: none !important;
+      opacity: 1 !important;
+      transform: none !important;
+      transition: none !important;
+    }
     .btn-landing-explore,
     .btn-landing-outline,
-    .hero-arrow-btn,
+    .btn-nav-cta,
+    .btn-nav-ghost,
+    .btn-cta-white,
+    .btn-cta-glass,
     .real-mockup-frame,
     .feature-card-light,
     .feature-card-highlight,
     .module-feature-card,
+    .module-bento-card,
+    .bento-card,
     .landing-pricing-card {
       transition: none !important;
       transform: none !important;
@@ -1249,18 +2044,178 @@
 </style>
 
 <script>
+  // Si se abre desde la app instalada (modo independiente), ir directo al inicio de sesión o panel
+  (function() {
+    var isStandalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+    if (isStandalone) {
+      window.location.replace("{% if user.is_authenticated %}{% url 'empresas:resumen' %}{% elif superadmin_actual %}{% url 'superadmin:panel' %}{% else %}{% url 'usuarios:login' %}{% endif %}");
+    }
+  })();
+
   document.addEventListener('DOMContentLoaded', function() {
+    var prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // 1. Menú móvil nativo: cerrar al hacer clic en cualquier enlace
+    var mobileMenu = document.getElementById('landing-mobile-menu');
+    if (mobileMenu) {
+      mobileMenu.querySelectorAll('a').forEach(function(link) {
+        link.addEventListener('click', function() {
+          if (typeof mobileMenu.hidePopover === 'function') {
+            mobileMenu.hidePopover();
+          }
+        });
+      });
+    }
+
+    // 2. Sombra del header, scroll-spy y botón Volver Arriba
+    var header = document.querySelector('.landing-header');
+    var backTopBtn = document.getElementById('backToTopBtn');
+    var navLinks = document.querySelectorAll('.landing-nav-links .landing-nav-link');
+    var sections = Array.prototype.slice.call(document.querySelectorAll('section[id]'));
+    var ticking = false;
+
+    function updateScrollUI() {
+      var scrollY = window.scrollY || window.pageYOffset || 0;
+
+      if (header) header.classList.toggle('is-scrolled', scrollY > 36);
+      if (backTopBtn) backTopBtn.classList.toggle('is-visible', scrollY > 420);
+
+      // Scroll-spy para resaltar la sección activa en el navbar
+      if (sections.length && navLinks.length) {
+        var currentId = sections[0].id;
+        for (var i = 0; i < sections.length; i++) {
+          var rect = sections[i].getBoundingClientRect();
+          if (rect.top <= 140) currentId = sections[i].id;
+        }
+        navLinks.forEach(function(link) {
+          var isMatch = link.getAttribute('href') === '#' + currentId;
+          link.classList.toggle('active', isMatch);
+        });
+      }
+      ticking = false;
+    }
+
+    window.addEventListener('scroll', function() {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(updateScrollUI);
+      }
+    }, { passive: true });
+    updateScrollUI();
+
+    if (backTopBtn) {
+      backTopBtn.addEventListener('click', function() {
+        window.scrollTo({ top: 0, behavior: prefersReduced ? 'auto' : 'smooth' });
+      });
+    }
+
+    // 3. Animaciones escalonadas al entrar en pantalla (IntersectionObserver)
+    if (!prefersReduced && 'IntersectionObserver' in window) {
+      var revealTargets = document.querySelectorAll(
+        '.bento-card, .device-showcase-stage, .module-bento-card, .landing-pricing-card, .landing-cta-card, .section-title'
+      );
+      revealTargets.forEach(function(el) {
+        el.classList.add('tv-reveal');
+      });
+
+      var io = new IntersectionObserver(function(entries) {
+        var batchIdx = 0;
+        entries.forEach(function(entry) {
+          if (entry.isIntersecting) {
+            entry.target.style.transitionDelay = (batchIdx * 70) + 'ms';
+            entry.target.classList.add('is-visible');
+            io.unobserve(entry.target);
+            batchIdx++;
+          }
+        });
+      }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+      revealTargets.forEach(function(el) { io.observe(el); });
+    }
+
+    // 4. Showcase de Laptop con transición y rotación automática
     var tabs = document.querySelectorAll('.stage-phone-tab');
     var laptopImg = document.getElementById('stageLaptopImg');
-    if (!tabs.length || !laptopImg) return;
-    tabs.forEach(function(tab) {
-      tab.addEventListener('click', function() {
+    var stage = document.getElementById('deviceShowcaseStage');
+    if (tabs.length && laptopImg) {
+      var currentIdx = 0;
+      var switchTimer = null;
+      var autoCycle = null;
+
+      function activateTab(idx) {
+        var tab = tabs[idx];
+        if (!tab) return;
+        currentIdx = idx;
         tabs.forEach(function(t) { t.classList.remove('active'); });
         tab.classList.add('active');
-        laptopImg.src = tab.getAttribute('data-laptop-src');
-        laptopImg.alt = tab.getAttribute('data-laptop-alt');
+
+        var nextSrc = tab.getAttribute('data-laptop-src');
+        var nextAlt = tab.getAttribute('data-laptop-alt');
+        if (laptopImg.getAttribute('src') === nextSrc) return;
+
+        clearTimeout(switchTimer);
+        laptopImg.classList.add('is-switching');
+        switchTimer = setTimeout(function() {
+          laptopImg.src = nextSrc;
+          laptopImg.alt = nextAlt;
+          requestAnimationFrame(function() {
+            laptopImg.classList.remove('is-switching');
+          });
+        }, 190);
+      }
+
+      tabs.forEach(function(tab, idx) {
+        tab.addEventListener('click', function() {
+          activateTab(idx);
+          if (autoCycle) {
+            clearInterval(autoCycle);
+            autoCycle = null;
+          }
+        });
       });
-    });
+
+      if (!prefersReduced) {
+        autoCycle = setInterval(function() {
+          activateTab((currentIdx + 1) % tabs.length);
+        }, 4500);
+
+        if (stage) {
+          stage.addEventListener('mouseenter', function() {
+            if (autoCycle) { clearInterval(autoCycle); autoCycle = null; }
+          });
+        }
+      }
+    }
+
+    // 5. Filtro animado de los 9 Módulos Fiscales
+    var filterBtns = document.querySelectorAll('[data-mod-filter]');
+    var modCards = document.querySelectorAll('#modulesGrid [data-mod-cat]');
+    if (filterBtns.length && modCards.length) {
+      filterBtns.forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          var filter = btn.getAttribute('data-mod-filter');
+          filterBtns.forEach(function(b) {
+            b.classList.remove('active');
+            b.setAttribute('aria-selected', 'false');
+          });
+          btn.classList.add('active');
+          btn.setAttribute('aria-selected', 'true');
+          modCards.forEach(function(card, idx) {
+            var show = filter === 'all' || card.getAttribute('data-mod-cat') === filter;
+            card.style.display = show ? '' : 'none';
+            if (show && !prefersReduced) {
+              var inner = card.querySelector('.module-bento-card');
+              if (inner) {
+                inner.classList.remove('module-pop-in');
+                void inner.offsetWidth;
+                inner.style.animationDelay = (idx * 35) + 'ms';
+                inner.classList.add('module-pop-in');
+              }
+            }
+          });
+        });
+      });
+    }
   });
 </script>
 {% endblock %}

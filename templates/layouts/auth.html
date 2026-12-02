@@ -46,84 +46,88 @@ html:root:root body .auth-split-wrapper .action-circle-btn {
 /* Tarjeta Principal Dividida */
 html:root:root body .auth-split-card {
   width: 100%;
-  max-width: 1020px;
+  max-width: 1000px;
   min-height: 620px;
   background: #FFFFFF;
-  border: 2px solid #93C5FD;
+  border: 1px solid #DBEAFE;
   border-radius: 24px !important;
-  box-shadow: 0 28px 65px -18px rgba(13, 17, 136, 0.22) !important;
+  box-shadow: 0 28px 65px -20px rgba(13, 17, 136, 0.22) !important;
   display: flex !important;
   flex-direction: row !important;
   overflow: hidden;
   box-sizing: border-box;
+  animation: authCardIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes authCardIn {
+  from { opacity: 0; transform: translateY(16px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 [data-bs-theme="dark"] html:root:root body .auth-split-card {
   background: #0F172A !important;
-  border: 1.5px solid #2563EB !important;
+  border: 1px solid rgba(59, 130, 246, 0.4) !important;
   box-shadow: 0 26px 70px -15px rgba(0, 0, 0, 0.65) !important;
 }
 
-/* Panel Izquierdo Atmosférico (Desktop) */
+/* Panel Izquierdo con Retrato Editorial de Contadora (Desktop) */
 .auth-brand-panel {
-  width: 45%;
-  flex: 0 0 45%;
-  padding: 2.75rem 2.5rem;
-  background:
-    radial-gradient(circle at 78% 22%, rgba(56, 189, 248, 0.26) 0%, transparent 50%),
-    radial-gradient(circle at 20% 80%, rgba(37, 99, 235, 0.32) 0%, transparent 55%),
-    linear-gradient(160deg, #05045E 0%, #0D1188 55%, #172554 100%);
+  width: 46%;
+  flex: 0 0 46%;
+  padding: 0;
+  background: #E2E8F0;
   color: #FFFFFF;
   display: flex;
   flex-direction: column;
-  align-items: center;
   justify-content: flex-end;
-  text-align: center;
   position: relative;
+  overflow: hidden;
   box-sizing: border-box;
 }
-
-html:root:root body .auth-panel-emblem {
-  width: 56px;
-  height: 56px;
-  border-radius: 15px !important;
-  background: rgba(255, 255, 255, 0.12);
-  border: 1.5px solid rgba(147, 197, 253, 0.45);
-  backdrop-filter: blur(10px);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1.5rem;
-  color: #FFFFFF;
-  margin-bottom: 1.4rem;
-  box-shadow: 0 12px 26px -8px rgba(0, 0, 0, 0.35) !important;
+.auth-panel-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 18%;
+  display: block;
+}
+.auth-photo-overlay {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  padding: 4.5rem 2rem 1.75rem;
+  background: linear-gradient(
+    to top,
+    rgba(8, 12, 54, 0.92) 0%,
+    rgba(8, 12, 54, 0.62) 55%,
+    rgba(8, 12, 54, 0) 100%
+  );
+  text-align: left;
 }
 
 .auth-panel-title {
-  font-size: 1.45rem;
+  font-size: 1.22rem;
   font-weight: 700;
-  line-height: 1.3;
-  letter-spacing: -0.02em;
+  line-height: 1.28;
+  letter-spacing: -0.015em;
   color: #FFFFFF;
-  margin-bottom: 0.75rem;
-  max-width: 310px;
+  margin-bottom: 0.45rem;
   text-wrap: balance;
 }
 
 .auth-panel-desc {
-  font-size: 0.82rem;
-  line-height: 1.55;
-  color: rgba(219, 234, 254, 0.78);
-  max-width: 300px;
-  margin-bottom: 2rem;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: rgba(226, 232, 240, 0.88);
+  margin-bottom: 1.1rem;
 }
 
 .auth-panel-dots {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 7px;
-  margin-bottom: 0.5rem;
 }
 html:root:root body .auth-dot-btn {
   width: 8px;
@@ -152,9 +156,9 @@ html:root:root body .auth-dot-btn.active {
 
 /* Panel Derecho: Formulario Blanco */
 .auth-form-side {
-  width: 55%;
-  flex: 0 0 55%;
-  padding: 1.75rem 2.25rem;
+  width: 54%;
+  flex: 0 0 54%;
+  padding: 2rem 2.5rem;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -170,14 +174,23 @@ html:root:root body .auth-dot-btn.active {
 }
 
 .auth-top-brand {
-  font-size: 1.05rem;
+  font-size: 1.15rem;
   font-weight: 800;
   letter-spacing: -0.02em;
   color: #0C0B4E;
   text-decoration: none;
 }
+.auth-top-tagline {
+  font-size: 0.64rem;
+  font-weight: 600;
+  color: #64748B;
+  letter-spacing: 0.02em;
+}
 [data-bs-theme="dark"] .auth-top-brand {
   color: #FFFFFF;
+}
+[data-bs-theme="dark"] .auth-top-tagline {
+  color: #94A3B8;
 }
 
 .auth-top-link {
@@ -240,15 +253,15 @@ html:root:root body .auth-dot-btn.active {
 }
 
 html:root:root body .auth-clean-input {
-  border-radius: 10px !important;
-  height: 44px !important;
-  padding: 0 0.95rem !important;
+  border-radius: 12px !important;
+  height: 46px !important;
+  padding: 0 1rem !important;
   font-size: 0.88rem !important;
-  border: 1.5px solid #CBD5E1 !important;
-  background: #FFFFFF !important;
+  border: 1.5px solid #E2E8F0 !important;
+  background: #F8FAFC !important;
   color: #0C0B4E !important;
   outline: none !important;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease !important;
 }
 html:root:root body .auth-clean-input.has-toggle {
   padding-right: 2.75rem !important;
@@ -259,20 +272,21 @@ html:root:root body .auth-clean-input.has-toggle {
   color: #FFFFFF !important;
 }
 html:root:root body .auth-clean-input:focus {
+  background: #FFFFFF !important;
   border-color: #2563EB !important;
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15) !important;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16) !important;
 }
 
 /* Botón Principal */
 html:root:root body .btn-auth-submit {
-  border-radius: 10px !important;
-  height: 44px !important;
+  border-radius: 12px !important;
+  height: 46px !important;
   background: linear-gradient(135deg, #0D1188 0%, #2563EB 100%) !important;
   color: #FFFFFF !important;
   font-weight: 700 !important;
   font-size: 0.9rem !important;
   border: 1.5px solid #1E40AF !important;
-  box-shadow: 0 8px 20px -6px rgba(37, 99, 235, 0.42) !important;
+  box-shadow: 0 10px 22px -6px rgba(37, 99, 235, 0.45) !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -366,31 +380,37 @@ html:root:root body .auth-role-badge {
 
   <!-- Tarjeta Dividida Estilo Ejecutivo -->
   <div class="auth-split-card">
-    <!-- Panel Izquierdo Atmosférico (Desktop) -->
+    <!-- Panel Izquierdo con Retrato de Contadora (Desktop) -->
     <aside class="auth-brand-panel" id="authBrandPanel">
-      <div class="auth-slide-content d-flex flex-column align-items-center" id="authSlideContent">
-        <div class="auth-panel-emblem">
-          <i class="bi bi-shield-lock-fill" id="authSlideIcon"></i>
+      <img
+        src="{% static 'img/brand/auth-contadora.jpg' %}"
+        alt="Contadora profesional usando FICONTI"
+        class="auth-panel-photo"
+        decoding="async"
+      >
+      <div class="auth-photo-overlay">
+        <div class="auth-slide-content" id="authSlideContent">
+          <h2 class="auth-panel-title" id="authSlideTitle">
+            Una plataforma para centralizar tu control fiscal
+          </h2>
+          <p class="auth-panel-desc" id="authSlideDesc">
+            Retenciones ISLR e IVA, calendario oficial del SENIAT y conciliación bancaria en tiempo real.
+          </p>
         </div>
-        <h2 class="auth-panel-title" id="authSlideTitle">
-          Una plataforma para centralizar tu control fiscal
-        </h2>
-        <p class="auth-panel-desc" id="authSlideDesc">
-          Retenciones ISLR e IVA, calendario oficial del SENIAT y conciliación bancaria en tiempo real.
-        </p>
-      </div>
-      <div class="auth-panel-dots" role="tablist" aria-label="Características de FICONTI">
-        <button type="button" class="auth-dot-btn active" data-slide="0" aria-label="Control fiscal integral" aria-selected="true"></button>
-        <button type="button" class="auth-dot-btn" data-slide="1" aria-label="Calendario SENIAT por RIF" aria-selected="false"></button>
-        <button type="button" class="auth-dot-btn" data-slide="2" aria-label="Cédulas y multi-empresa" aria-selected="false"></button>
+        <div class="auth-panel-dots" role="tablist" aria-label="Características de FICONTI">
+          <button type="button" class="auth-dot-btn active" data-slide="0" aria-label="Control fiscal integral" aria-selected="true"></button>
+          <button type="button" class="auth-dot-btn" data-slide="1" aria-label="Calendario SENIAT por RIF" aria-selected="false"></button>
+          <button type="button" class="auth-dot-btn" data-slide="2" aria-label="Cédulas y multi-empresa" aria-selected="false"></button>
+        </div>
       </div>
     </aside>
 
     <!-- Panel Derecho: Formulario -->
     <div class="auth-form-side">
       <div class="auth-panel-topbar">
-        <a href="{% url 'core:landing' %}" class="auth-top-brand">
-          FICONTI<span style="color: #0284C7;">.</span>
+        <a href="{% url 'core:landing' %}" class="auth-top-brand d-inline-flex align-items-center text-decoration-none">
+          <img src="{% static 'img/brand/ficonti-logo-horizontal.png' %}" alt="FICONTI · Calcula. Anticipa. Decide." height="38" class="brand-icon-light" style="width: auto; max-width: 170px; object-fit: contain; display: block;">
+          <img src="{% static 'img/brand/ficonti-logo-horizontal-dark.png' %}" alt="FICONTI · Calcula. Anticipa. Decide." height="38" class="brand-icon-dark" style="width: auto; max-width: 170px; object-fit: contain; display: block;">
         </a>
         <div class="auth-top-link">
           {% block auth_top_link %}
@@ -472,7 +492,7 @@ html:root:root body .auth-role-badge {
       });
 
       if (reducedMotion) {
-        iconEl.className = slides[current].icon;
+        if (iconEl) iconEl.className = slides[current].icon;
         titleEl.textContent = slides[current].title;
         descEl.textContent = slides[current].desc;
         return;
@@ -480,7 +500,7 @@ html:root:root body .auth-role-badge {
 
       content.classList.add('is-switching');
       setTimeout(function() {
-        iconEl.className = slides[current].icon;
+        if (iconEl) iconEl.className = slides[current].icon;
         titleEl.textContent = slides[current].title;
         descEl.textContent = slides[current].desc;
         content.classList.remove('is-switching');
