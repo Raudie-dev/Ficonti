@@ -45,38 +45,40 @@ class Modulo:
 # Módulos activos del Panel de Usuario Ajustado (Menús 1, 2 y 3)
 # Se eliminaron del menú: Impuesto diferido (dif), Ajuste inicial fiscal (aif) y Cédula fiscal (ced).
 MODULOS = [
-    # 1. PLANIFICACIÓN
-    Modulo('plan', 'planificacion', 'Planificación fiscal', 'Planificación', 'Planificación',
+    # 1. CONTABILIDAD FISCAL
+    Modulo('ari', 'calculo_ari', 'Calculo ARI', 'Cálculo ARI', 'Contabilidad Fiscal',
+           'bi-person-badge', 'Determinación del porcentaje de retención ISLR sobre sueldos y salarios (Formulario AR-I).',
+           solo_bs=True),
+    Modulo('est', 'estimada_islr', 'ISLR Estimada', 'ISLR Estimada', 'Contabilidad Fiscal',
+           'bi-calculator', 'Declaración estimada de rentas personas jurídicas (Arts. 156 y 158 RLISLR).',
+           solo_bs=True),
+    Modulo('igp', 'grandes_patrimonios', 'Grandes patrimonios', 'Gr. patrimonios', 'Contabilidad Fiscal',
+           'bi-bank', 'Impuesto a los Grandes Patrimonios (IGP).'),
+    Modulo('ing', 'auditoria_ingresos', 'Conciliación de Ingresos', 'Concil. Ingresos', 'Contabilidad Fiscal',
+           'bi-funnel-fill', 'Separación y conciliación de ingresos gravables vs. abonos no gravables para auditorías bancarias.'),
+    Modulo('conc', 'conciliacion', 'Conciliación bancaria', 'Concil. Bancaria', 'Contabilidad Fiscal',
+           'bi-arrow-left-right', 'Conciliación multicuenta con retenciones IVA/ISLR y asientos.'),
+    Modulo('cislr', 'conciliacion_islr', 'Conciliacion Fiscal Pro', 'Fiscal Pro', 'Contabilidad Fiscal',
+           'bi-file-earmark-spreadsheet', 'Balance de comprobación, conciliación Art. 27, API, Dec. 1.808, dictamen y 25 reglas.'),
+    Modulo('pt', 'precios_transferencia', 'Precios de Transferencia', 'Precios Transf.', 'Contabilidad Fiscal',
+           'bi-globe-americas', 'Operaciones con partes vinculadas (OCDE / PT-99), rango intercuartil y análisis funcional.'),
+    Modulo('caja', 'fiscal_caja', 'Caja Fiscal', 'Caja Fiscal', 'Contabilidad Fiscal',
+           'bi-safe2', 'Planificación diaria de caja fiscal, apartado de IVA/ISLR/IGTF/pensiones y calendario SENIAT por RIF.'),
+
+    # 2. PLANIFICACIÓN FISCAL
+    Modulo('plan', 'planificacion', 'Planificación fiscal', 'Planificación', 'Planificación Fiscal',
            'bi-graph-up-arrow', 'Planificación fiscal para sujetos pasivos especiales.',
            solo_spe=True, solo_bs=True),
 
-    # 2. CONSULTAS
-    Modulo('ret', 'retenciones_islr', 'Retenciones (ISLR)', 'Ret. ISLR', 'Consultas',
+    # 3. CONSULTAS FISCALES
+    Modulo('ret', 'retenciones_islr', 'Retenciones (ISLR)', 'Ret. ISLR', 'Consultas Fiscales',
            'bi-search', 'Consultor de retenciones de ISLR (Decreto 1.808).', consulta=True),
-    Modulo('sanc', 'sanciones_cot', 'Simulador Sanciones', 'Sanciones', 'Consultas',
+    Modulo('sanc', 'sanciones_cot', 'Simulador Sanciones', 'Sanciones', 'Consultas Fiscales',
            'bi-shield-exclamation', 'Simulador de sanciones SENIAT (COT 2020), concurrencia e intereses moratorios.',
            consulta=True),
-    Modulo('cal', 'calendario', 'Calendario fiscal', 'Calendario', 'Consultas',
+    Modulo('cal', 'calendario', 'Calendario fiscal', 'Calendario', 'Consultas Fiscales',
            'bi-calendar-event', 'Obligaciones fiscales de contribuyentes especiales.',
            solo_spe=True, consulta=True),
-
-    # 3. CONTABILIDAD FISCAL
-    Modulo('ari', 'calculo_ari', 'Calculo ARI', 'Cálculo ARI', 'Contabilidad fiscal',
-           'bi-person-badge', 'Determinación del porcentaje de retención ISLR sobre sueldos y salarios (Formulario AR-I).',
-           solo_bs=True),
-    Modulo('est', 'estimada_islr', 'ISLR Estimada', 'ISLR Estimada', 'Contabilidad fiscal',
-           'bi-calculator', 'Declaración estimada de rentas personas jurídicas (Arts. 156 y 158 RLISLR).',
-           solo_bs=True),
-    Modulo('igp', 'grandes_patrimonios', 'Grandes patrimonios', 'Gr. patrimonios', 'Contabilidad fiscal',
-           'bi-bank', 'Impuesto a los Grandes Patrimonios (IGP).'),
-    Modulo('ing', 'auditoria_ingresos', 'Conciliación de Ingresos', 'Concil. Ingresos', 'Contabilidad fiscal',
-           'bi-funnel-fill', 'Separación y conciliación de ingresos gravables vs. abonos no gravables para auditorías bancarias.'),
-    Modulo('conc', 'conciliacion', 'Conciliación bancaria', 'Concil. Bancaria', 'Contabilidad fiscal',
-           'bi-arrow-left-right', 'Conciliación multicuenta con retenciones IVA/ISLR y asientos.'),
-    Modulo('cislr', 'conciliacion_islr', 'Conciliacion Fiscal Pro', 'Fiscal Pro', 'Contabilidad fiscal',
-           'bi-file-earmark-spreadsheet', 'Balance de comprobación, conciliación Art. 27, API, Dec. 1.808, dictamen y 25 reglas.'),
-    Modulo('pt', 'precios_transferencia', 'Precios de Transferencia', 'Precios Transf.', 'Contabilidad fiscal',
-           'bi-globe-americas', 'Operaciones con partes vinculadas (OCDE / PT-99), rango intercuartil y análisis funcional.'),
 ]
 
 # Módulos legados (mantenidos en diccionario por compatibilidad de rutas internas)
@@ -98,7 +100,7 @@ MODULOS_POR_CODIGO = {m.codigo: m for m in (_MODULOS_LEGADOS + MODULOS)}
 # Orden de las columnas del resumen de estatus (los 11 módulos del Panel Ajustado)
 ORDEN_RESUMEN = [
     'plan', 'ret', 'sanc', 'cal',
-    'ari', 'est', 'igp', 'ing', 'conc', 'cislr', 'pt',
+    'ari', 'est', 'igp', 'ing', 'conc', 'cislr', 'pt', 'caja',
 ]
 MODULOS_RESUMEN = [MODULOS_POR_CODIGO[c] for c in ORDEN_RESUMEN]
 

@@ -52,18 +52,18 @@
       </button>
 
       <div class="dropdown-menu dropdown-menu-end bcv-dropdown-card">
-        <div class="d-flex justify-content-between align-items-center mb-2">
+        <div class="bcv-card-head d-flex justify-content-between align-items-center mb-3">
           <div class="d-flex align-items-center gap-2">
-            <i class="bi bi-bank2" style="color: var(--tv-primary); font-size: 0.95rem;"></i>
-            <span class="text-uppercase fw-bold" style="font-size: 0.72rem; letter-spacing: 0.04em; color: var(--tv-text);">Tasa Oficial BCV</span>
+            <span class="bcv-head-icon" aria-hidden="true"><i class="bi bi-bank2"></i></span>
+            <span class="bcv-head-title">Tasa Oficial BCV</span>
           </div>
-          <span class="badge-dash-lime" data-bcv-fecha style="font-size: 0.7rem;">{{ tasa_bcv.fecha }}</span>
+          <span class="bcv-date-pill" data-bcv-fecha>{{ tasa_bcv.fecha }}</span>
         </div>
 
         <div class="bcv-rate-list">
           <div class="bcv-rate-item">
             <div class="bcv-rate-left">
-              <span class="bcv-currency-tag">USD</span>
+              <span class="bcv-currency-tag is-usd">USD</span>
               <div class="min-w-0 overflow-hidden">
                 <div class="bcv-rate-title">Dólar Oficial</div>
                 <div class="bcv-rate-sub">Tasa BCV</div>
@@ -74,7 +74,7 @@
 
           <div class="bcv-rate-item">
             <div class="bcv-rate-left">
-              <span class="bcv-currency-tag">EUR</span>
+              <span class="bcv-currency-tag is-eur">EUR</span>
               <div class="min-w-0 overflow-hidden">
                 <div class="bcv-rate-title">Euro Oficial</div>
                 <div class="bcv-rate-sub">Tasa TCMMV</div>
@@ -85,7 +85,7 @@
 
           <div class="bcv-rate-item">
             <div class="bcv-rate-left">
-              <span class="bcv-currency-tag">COP</span>
+              <span class="bcv-currency-tag is-cop">COP</span>
               <div class="min-w-0 overflow-hidden">
                 <div class="bcv-rate-title">Peso Colombiano</div>
                 <div class="bcv-rate-sub">1 Bs ≈ <span data-bcv-ves-cop>{{ tasa_bcv.ves_cop|floatformat:2 }}</span> COP</div>
@@ -98,50 +98,50 @@
         <!-- Conversor rápido multimoneda (USD, EUR, COP, Bs) -->
         <div
           id="bcvCurrencyConverter"
-          class="mb-2.5 p-2 rounded-3"
-          style="background: var(--tv-surface-subtle); border: 1px solid var(--tv-border);"
+          class="bcv-converter-box mb-3"
           data-rate-usd="{{ tasa_bcv.usd|stringformat:'f' }}"
           data-rate-eur="{{ tasa_bcv.eur|stringformat:'f' }}"
           data-rate-cop="{{ tasa_bcv.cop|stringformat:'f' }}"
         >
-          <div class="d-flex align-items-center justify-content-between gap-2 mb-1.5">
-            <span class="text-uppercase fw-bold text-muted" style="font-size: 0.65rem; letter-spacing: 0.04em;">Conversor de Monedas</span>
-            <span id="bcvConvRateHint" class="text-muted" style="font-size: 0.66rem; font-variant-numeric: tabular-nums;"></span>
+          <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+            <span class="bcv-conv-label">Conversor de Monedas</span>
+            <span id="bcvConvRateHint" class="bcv-conv-hint"></span>
           </div>
 
-          <div class="input-group input-group-sm mb-1.5">
-            <select id="bcvConvFrom" class="form-select form-select-sm" style="max-width: 78px; font-size: 0.72rem; font-weight: 700;" aria-label="Moneda de origen">
-              <option value="USD" selected>USD</option>
-              <option value="EUR">EUR</option>
-              <option value="COP">COP</option>
-              <option value="VES">Bs</option>
-            </select>
-            <input type="text" inputmode="decimal" autocomplete="off" id="bcvConvAmountA" class="form-control form-control-sm" style="font-variant-numeric: tabular-nums;" placeholder="100,00" aria-label="Monto origen">
-          </div>
+          <div class="bcv-conv-stack">
+            <div class="bcv-conv-row">
+              <select id="bcvConvFrom" class="form-select form-select-sm bcv-conv-select" aria-label="Moneda de origen">
+                <option value="USD" selected>USD</option>
+                <option value="EUR">EUR</option>
+                <option value="COP">COP</option>
+                <option value="VES">Bs</option>
+              </select>
+              <input type="text" inputmode="decimal" autocomplete="off" id="bcvConvAmountA" class="form-control form-control-sm bcv-conv-input" placeholder="100,00" aria-label="Monto origen">
+            </div>
 
-          <div class="d-flex align-items-center justify-content-center my-1">
-            <button type="button" id="bcvConvSwap" class="btn btn-sm btn-dash-secondary py-0 px-2 d-inline-flex align-items-center gap-1" style="font-size: 0.68rem; line-height: 1.5;" title="Invertir monedas" aria-label="Invertir monedas">
-              <i class="bi bi-arrow-down-up"></i>
-              <span>Invertir</span>
-            </button>
-          </div>
+            <div class="bcv-conv-swap-wrap">
+              <button type="button" id="bcvConvSwap" class="bcv-conv-swap-btn" title="Invertir monedas" aria-label="Invertir monedas">
+                <i class="bi bi-arrow-down-up"></i>
+              </button>
+            </div>
 
-          <div class="input-group input-group-sm">
-            <select id="bcvConvTo" class="form-select form-select-sm" style="max-width: 78px; font-size: 0.72rem; font-weight: 700;" aria-label="Moneda de destino">
-              <option value="VES" selected>Bs</option>
-              <option value="USD">USD</option>
-              <option value="EUR">EUR</option>
-              <option value="COP">COP</option>
-            </select>
-            <input type="text" inputmode="decimal" autocomplete="off" id="bcvConvAmountB" class="form-control form-control-sm" style="font-variant-numeric: tabular-nums;" placeholder="0,00" aria-label="Monto destino">
+            <div class="bcv-conv-row">
+              <select id="bcvConvTo" class="form-select form-select-sm bcv-conv-select" aria-label="Moneda de destino">
+                <option value="VES" selected>Bs</option>
+                <option value="USD">USD</option>
+                <option value="EUR">EUR</option>
+                <option value="COP">COP</option>
+              </select>
+              <input type="text" inputmode="decimal" autocomplete="off" id="bcvConvAmountB" class="form-control form-control-sm bcv-conv-input" placeholder="0,00" aria-label="Monto destino">
+            </div>
           </div>
         </div>
 
-        <div class="d-flex align-items-center justify-content-between text-muted mb-2" style="font-size: 0.7rem;">
-          <span>Fuente: <strong data-bcv-fuente class="fw-semibold">{{ tasa_bcv.fuente }}</strong></span>
+        <div class="d-flex align-items-center justify-content-between bcv-source-row mb-2">
+          <span><i class="bi bi-shield-check me-1 text-success"></i>Fuente: <strong data-bcv-fuente class="fw-semibold">{{ tasa_bcv.fuente }}</strong></span>
         </div>
 
-        <button type="button" class="btn btn-sm btn-dash-primary w-100 d-flex align-items-center justify-content-center gap-2 py-1.5" id="btnRefreshBcv" onclick="window.actualizarTasaBcv(true)">
+        <button type="button" class="btn btn-sm btn-dash-primary bcv-refresh-btn w-100 d-flex align-items-center justify-content-center gap-2" id="btnRefreshBcv" onclick="window.actualizarTasaBcv(true)">
           <i class="bi bi-arrow-clockwise" id="iconRefreshBcv"></i>
           <span>Consultar BCV en vivo</span>
         </button>

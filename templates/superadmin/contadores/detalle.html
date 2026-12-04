@@ -18,11 +18,11 @@
         <div class="d-flex align-items-center gap-2">
           <h3 class="fw-bold mb-0 text-white">{{ contador.nombre }}</h3>
           {% if contador.is_active %}
-            <span class="badge" style="background: rgba(34, 197, 94, 0.15); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.3); font-size: 0.72rem;">
+            <span class="badge sa-badge-ok" style="font-size: 0.72rem;">
               Cuenta Habilitada
             </span>
           {% else %}
-            <span class="badge" style="background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); font-size: 0.72rem;">
+            <span class="badge sa-badge-danger" style="font-size: 0.72rem;">
               Cuenta Bloqueada
             </span>
           {% endif %}
@@ -79,15 +79,15 @@
             <span>Estatus del Plan y Ciclo de Facturación</span>
           </h6>
           {% if suscripcion.esta_activa %}
-            <span class="badge" style="background: rgba(34, 197, 94, 0.15); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.3); font-size: 0.74rem;">
+            <span class="badge sa-badge-ok" style="font-size: 0.74rem;">
               Activo
             </span>
           {% elif suscripcion.vence %}
-            <span class="badge" style="background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); font-size: 0.74rem;">
+            <span class="badge sa-badge-danger" style="font-size: 0.74rem;">
               Vencido
             </span>
           {% else %}
-            <span class="badge" style="background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); font-size: 0.74rem;">
+            <span class="badge sa-badge-warn" style="font-size: 0.74rem;">
               Pendiente
             </span>
           {% endif %}
@@ -109,7 +109,7 @@
               </div>
               <div class="col-sm-6">
                 <label class="form-label small fw-bold text-dim">Días Restantes de Acceso</label>
-                <div class="p-2 rounded-3 text-center fw-bold" style="background: var(--tv-surface-subtle); border: 1px solid var(--tv-border); font-size: 1.1rem; color: {% if suscripcion.dias_restantes is not None and suscripcion.dias_restantes > 5 %}#4ade80{% elif suscripcion.dias_restantes is not None and suscripcion.dias_restantes >= 0 %}#fbbf24{% else %}#f87171{% endif %};">
+                <div class="p-2 text-center fw-bold sa-subtle-box {% if suscripcion.dias_restantes is not None and suscripcion.dias_restantes > 5 %}sa-text-ok{% elif suscripcion.dias_restantes is not None and suscripcion.dias_restantes >= 0 %}sa-text-warn{% else %}sa-text-danger{% endif %}" style="font-size: 1.1rem;">
                   {% if suscripcion.dias_restantes is not None %}
                     {{ suscripcion.dias_restantes }} días
                   {% else %}
@@ -236,12 +236,12 @@
             </h6>
             <span class="text-dim" style="font-size: 0.72rem;">Cartera de clientes del contador (datos administrativos)</span>
           </div>
-          <span class="badge" style="background: rgba(255, 255, 255, 0.06); color: #FFFFFF; border: 1px solid rgba(255, 255, 255, 0.1); font-size: 0.72rem;">
+          <span class="badge sa-badge-neutral" style="font-size: 0.72rem;">
             {{ empresas|length }} empresas
           </span>
         </div>
         <div class="table-responsive">
-          <table class="table table-hover table-custom align-middle mb-0">
+          <table class="table table-hover table-custom sa-table align-middle mb-0">
             <thead>
               <tr>
                 <th>Empresa (Razón Social)</th>
@@ -257,17 +257,17 @@
                   <strong class="text-white d-block">{{ emp.nombre }}</strong>
                 </td>
                 <td>
-                  <span class="badge font-monospace" style="background: rgba(255, 255, 255, 0.05); color: #FFFFFF; border: 1px solid rgba(255, 255, 255, 0.1); font-size: 0.74rem;">
+                  <span class="badge sa-badge-neutral font-monospace" style="font-size: 0.74rem;">
                     {{ emp.rif }}
                   </span>
                 </td>
                 <td>
                   {% if emp.es_sujeto_pasivo_especial %}
-                    <span class="badge" style="background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); font-size: 0.7rem;">
+                    <span class="badge sa-badge-warn" style="font-size: 0.7rem;">
                       Sujeto Pasivo Especial
                     </span>
                   {% else %}
-                    <span class="badge" style="background: rgba(148, 163, 184, 0.15); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.3); font-size: 0.7rem;">
+                    <span class="badge sa-badge-neutral" style="font-size: 0.7rem;">
                       Contribuyente Ordinario
                     </span>
                   {% endif %}
@@ -296,12 +296,12 @@
             <i class="bi bi-receipt" style="color: var(--tv-primary);"></i>
             <span>Historial de Pagos y Conciliaciones</span>
           </h6>
-          <span class="badge" style="background: rgba(34, 197, 94, 0.15); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.25); font-size: 0.72rem;">
+          <span class="badge sa-badge-ok" style="font-size: 0.72rem;">
             {{ pagos|length }} pagos registrados
           </span>
         </div>
         <div class="table-responsive">
-          <table class="table table-hover table-custom align-middle mb-0">
+          <table class="table table-hover table-custom sa-table align-middle mb-0">
             <thead>
               <tr>
                 <th>Fecha</th>
@@ -318,21 +318,21 @@
               <tr>
                 <td class="text-dim small">{{ pago.fecha|date:"d/m/Y" }}</td>
                 <td>
-                  <strong style="color: #4ade80;">{{ pago.monto|floatformat:2 }}</strong>
+                  <strong class="sa-text-ok">{{ pago.monto|floatformat:2 }}</strong>
                   <span class="text-dim small">{{ pago.moneda }}</span>
                 </td>
                 <td>
-                  <span class="badge" style="background: rgba(255, 255, 255, 0.05); color: var(--tv-text-muted); font-size: 0.7rem;">
+                  <span class="badge sa-badge-neutral" style="font-size: 0.7rem;">
                     {{ pago.get_metodo_display|default:'Pago Móvil' }}
                   </span>
                 </td>
                 <td>
-                  <span class="badge font-monospace" style="background: rgba(255, 255, 255, 0.05); color: #FFFFFF; border: 1px solid rgba(255, 255, 255, 0.1); font-size: 0.72rem;">
+                  <span class="badge sa-badge-neutral font-monospace" style="font-size: 0.72rem;">
                     {{ pago.referencia|default:'S/R' }}
                   </span>
                 </td>
                 <td>
-                  <span class="badge" style="background: rgba(210, 248, 101, 0.12); color: var(--tv-primary); font-size: 0.7rem;">
+                  <span class="badge sa-badge-brand" style="font-size: 0.7rem;">
                     +{{ pago.dias_agregados }}d
                   </span>
                 </td>

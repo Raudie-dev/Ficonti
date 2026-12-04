@@ -8,15 +8,15 @@
   <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
     <div>
       <div class="d-flex align-items-center gap-2 mb-1">
-        <h3 class="fw-bold mb-0 text-white">Contadores & Suscripciones</h3>
-        <span class="badge" style="background: rgba(34, 197, 94, 0.12); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.25); font-size: 0.7rem; font-weight: 700; border-radius: 999px;">
+        <h3 class="fw-bold mb-0 text-white">Contadores &amp; Suscripciones</h3>
+        <span class="badge sa-badge-ok">
           {{ contadores|length }} REGISTRADOS
         </span>
       </div>
       <p class="text-dim small mb-0">Directorio de profesionales, control de ciclo de vida de suscripciones y acceso al sistema.</p>
     </div>
-    <div>
-      <a href="{% url 'superadmin:contador_crear' %}" class="btn btn-dash-primary btn-sm d-inline-flex align-items-center gap-2 px-3 py-2">
+    <div class="flex-shrink-0">
+      <a href="{% url 'superadmin:contador_crear' %}" class="btn btn-dash-primary btn-sm">
         <i class="bi bi-person-plus-fill"></i>
         <span>Nuevo Contador</span>
       </a>
@@ -26,18 +26,16 @@
   <!-- Barra de Filtros y Búsqueda -->
   <div class="card card-custom p-3 mb-4">
     <form method="get" class="row g-2 align-items-center">
-      <div class="col-md-5">
-        <div class="input-group">
-          <span class="input-group-text" style="background: var(--tv-surface-subtle); border-color: var(--tv-border); color: var(--tv-text-dim);">
+      <div class="col-12 col-lg-5">
+        <div class="input-group input-group-sm sa-search-group">
+          <span class="input-group-text ps-3">
             <i class="bi bi-search"></i>
           </span>
-          <input type="text" name="q" class="form-control" placeholder="Buscar por nombre, usuario, teléfono o email..." value="{{ q }}"
-                 style="background: var(--tv-surface-subtle); border-color: var(--tv-border); color: var(--tv-text);">
+          <input type="text" name="q" class="form-control py-2" placeholder="Buscar por nombre, usuario, teléfono o email..." value="{{ q }}">
         </div>
       </div>
-      <div class="col-md-4">
-        <select name="estado" class="form-select" onchange="this.form.submit()"
-                style="background: var(--tv-surface-subtle); border-color: var(--tv-border); color: var(--tv-text);">
+      <div class="col-12 col-sm-7 col-lg-4">
+        <select name="estado" class="form-select form-select-sm py-2" onchange="this.form.submit()">
           <option value="">Todos los estados de suscripción</option>
           <option value="activo" {% if estado == 'activo' %}selected{% endif %}>Suscripción Activa</option>
           <option value="vencido" {% if estado == 'vencido' %}selected{% endif %}>Suscripción Vencida / Expirada</option>
@@ -45,13 +43,13 @@
           <option value="deshabilitado" {% if estado == 'deshabilitado' %}selected{% endif %}>Cuenta Deshabilitada / Bloqueada</option>
         </select>
       </div>
-      <div class="col-md-3 d-flex gap-2">
-        <button type="submit" class="btn btn-outline-custom flex-grow-1 d-inline-flex align-items-center justify-content-center gap-1.5 py-2">
+      <div class="col-12 col-sm-5 col-lg-3 d-flex justify-content-lg-end gap-2">
+        <button type="submit" class="btn btn-dash-primary btn-sm flex-grow-1 flex-lg-grow-0 px-3">
           <i class="bi bi-funnel"></i>
           <span>Filtrar</span>
         </button>
         {% if q or estado %}
-          <a href="{% url 'superadmin:contadores' %}" class="btn btn-outline-custom py-2" title="Limpiar filtros">
+          <a href="{% url 'superadmin:contadores' %}" class="btn btn-outline-custom btn-sm px-3" title="Limpiar filtros">
             <i class="bi bi-x-lg"></i>
           </a>
         {% endif %}
@@ -60,79 +58,76 @@
   </div>
 
   <!-- Tabla de Contadores -->
-  <div class="card card-custom">
+  <div class="card card-custom" style="overflow: hidden;">
     <div class="table-responsive">
-      <table class="table table-hover table-custom align-middle mb-0">
+      <table class="table table-hover table-custom sa-table align-middle mb-0">
         <thead>
           <tr>
-            <th>Contador</th>
-            <th>Contacto</th>
-            <th class="text-center">Empresas</th>
-            <th>Estatus Suscripción</th>
-            <th>Vencimiento</th>
-            <th class="text-end">Acciones</th>
+            <th class="ps-4 py-3">Contador</th>
+            <th class="py-3">Contacto</th>
+            <th class="text-center py-3">Empresas</th>
+            <th class="py-3">Estatus Suscripción</th>
+            <th class="py-3">Vencimiento</th>
+            <th class="text-end pe-4 py-3">Acciones</th>
           </tr>
         </thead>
         <tbody>
           {% for u in contadores %}
           <tr>
-            <td>
-              <div class="d-flex align-items-center gap-2.5">
+            <td class="ps-4 py-3">
+              <div class="d-flex align-items-center gap-3">
                 <div class="rounded-circle d-inline-flex align-items-center justify-content-center fw-bold flex-shrink-0"
-                     style="width: 36px; height: 36px; background: var(--tv-primary); color: #FFFFFF; font-size: 0.85rem;">
+                     style="width: 38px; height: 38px; background: var(--tv-primary); color: #FFFFFF; font-size: 0.9rem;">
                   {{ u.nombre|slice:":1"|upper }}
                 </div>
                 <div>
-                  <a href="{% url 'superadmin:contador_detalle' u.pk %}" class="fw-bold text-white text-decoration-none hover-lime d-block">
+                  <a href="{% url 'superadmin:contador_detalle' u.pk %}" class="fw-bold text-white text-decoration-none hover-lime d-block" style="font-size: 0.92rem;">
                     {{ u.nombre }}
                   </a>
-                  <span class="text-dim small">@{{ u.usuario }}</span>
+                  <span class="text-dim font-monospace" style="font-size: 0.76rem;">@{{ u.usuario }}</span>
                   {% if not u.is_active %}
-                    <span class="badge ms-1" style="background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); font-size: 0.65rem;">
+                    <span class="badge sa-badge-danger ms-1" style="font-size: 0.65rem;">
                       Bloqueado
                     </span>
                   {% endif %}
                 </div>
               </div>
             </td>
-            <td class="small text-dim">
+            <td class="py-3 small text-dim">
               {% if u.telefono %}
-                <div><i class="bi bi-phone me-1"></i>{{ u.telefono }}</div>
+                <div class="mb-0.5"><i class="bi bi-phone me-1.5"></i>{{ u.telefono }}</div>
               {% endif %}
               {% if u.email %}
-                <div><i class="bi bi-envelope me-1"></i>{{ u.email }}</div>
+                <div><i class="bi bi-envelope me-1.5"></i>{{ u.email }}</div>
               {% endif %}
               {% if not u.telefono and not u.email %}-{% endif %}
             </td>
-            <td class="text-center">
-              <span class="badge" style="background: rgba(255, 255, 255, 0.06); color: #FFFFFF; border: 1px solid rgba(255, 255, 255, 0.1); font-size: 0.78rem;">
-                <i class="bi bi-buildings me-1 text-dim"></i>{{ u.n_empresas }}
+            <td class="text-center py-3">
+              <span class="badge sa-badge-neutral px-2.5 py-1" style="font-size: 0.76rem;">
+                <i class="bi bi-buildings me-1"></i>{{ u.n_empresas }}
               </span>
             </td>
-            <td>
+            <td class="py-3">
               {% if u.suscripcion_activa %}
-                <span class="badge d-inline-flex align-items-center gap-1.5 py-1.5 px-2.5"
-                      style="background: rgba(34, 197, 94, 0.15); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.3); border-radius: 999px; font-size: 0.75rem;">
-                  <span style="width: 6px; height: 6px; border-radius: 50%; background: #4ade80;"></span>
+                <span class="badge sa-badge-ok d-inline-flex align-items-center gap-1.5 py-1.5 px-2.5" style="font-size: 0.75rem;">
+                  <span class="rounded-circle" style="width: 6px; height: 6px; background: currentColor;"></span>
                   Activa
                 </span>
               {% elif u.suscripcion.vence %}
-                <span class="badge d-inline-flex align-items-center gap-1.5 py-1.5 px-2.5"
-                      style="background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); border-radius: 999px; font-size: 0.75rem;">
-                  <span style="width: 6px; height: 6px; border-radius: 50%; background: #f87171;"></span>
+                <span class="badge sa-badge-danger d-inline-flex align-items-center gap-1.5 py-1.5 px-2.5" style="font-size: 0.75rem;">
+                  <span class="rounded-circle" style="width: 6px; height: 6px; background: currentColor;"></span>
                   Vencida
                 </span>
               {% else %}
-                <span class="badge d-inline-flex align-items-center gap-1.5 py-1.5 px-2.5"
-                      style="background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); border-radius: 999px; font-size: 0.75rem;">
-                  <span style="width: 6px; height: 6px; border-radius: 50%; background: #fbbf24;"></span>
+                <span class="badge sa-badge-warn d-inline-flex align-items-center gap-1.5 py-1.5 px-2.5" style="font-size: 0.75rem;">
+                  <span class="rounded-circle" style="width: 6px; height: 6px; background: currentColor;"></span>
                   Pendiente
                 </span>
               {% endif %}
             </td>
-            <td class="small">
+            <td class="py-3 small">
               {% if u.suscripcion.vence %}
-                <span class="text-white">{{ u.suscripcion.vence|date:"d/m/Y" }}</span>
+                <span class="fw-semibold text-white">{{ u.suscripcion.vence|date:"d/m/Y" }}</span>
                 <div class="text-dim" style="font-size: 0.72rem;">
                   {% if u.suscripcion.dias_restantes > 0 %}
                     ({{ u.suscripcion.dias_restantes }} días restantes)
@@ -144,12 +139,13 @@
                 <span class="text-dim">Sin vencimiento</span>
               {% endif %}
             </td>
-            <td class="text-end">
-              <div class="d-inline-flex gap-1.5">
-                <a href="{% url 'superadmin:contador_detalle' u.pk %}" class="btn btn-sm btn-outline-custom" title="Ver ficha integral, empresas y conciliar" style="border-radius: 8px;">
-                  <i class="bi bi-person-lines-fill me-1"></i> Ficha
+            <td class="text-end pe-4 py-3">
+              <div class="d-inline-flex align-items-center gap-2">
+                <a href="{% url 'superadmin:contador_detalle' u.pk %}" class="btn btn-sm btn-outline-custom" title="Ver ficha integral, empresas y conciliar">
+                  <i class="bi bi-person-lines-fill"></i>
+                  <span>Ficha</span>
                 </a>
-                <a href="{% url 'superadmin:contador_editar' u.pk %}" class="btn btn-sm btn-outline-custom" title="Editar datos personales" style="border-radius: 8px;">
+                <a href="{% url 'superadmin:contador_editar' u.pk %}" class="btn btn-sm btn-outline-custom" title="Editar datos personales">
                   <i class="bi bi-pencil"></i>
                 </a>
               </div>

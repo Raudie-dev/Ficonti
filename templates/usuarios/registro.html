@@ -40,13 +40,13 @@
     opacity: 0;
     pointer-events: none;
   }
-  .reg-plan-card {
+  html:root:root body .reg-plan-card {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     height: 100%;
     padding: 0.75rem 0.7rem;
-    border-radius: 12px;
+    border-radius: 14px !important;
     border: 1.5px solid #CBD5E1;
     background: #F8FAFC;
     transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
@@ -59,20 +59,20 @@
     background: #EFF6FF;
     box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
   }
-  .reg-plan-badge {
+  html:root:root body .reg-plan-badge {
     display: inline-block;
     font-size: 0.62rem;
     font-weight: 800;
     letter-spacing: 0.04em;
-    padding: 0.15rem 0.45rem;
-    border-radius: 999px;
+    padding: 0.18rem 0.52rem;
+    border-radius: 999px !important;
     background: #DBEAFE;
     color: #1E40AF;
   }
-  .reg-plan-check {
-    width: 18px;
-    height: 18px;
-    border-radius: 999px;
+  html:root:root body .reg-plan-check {
+    width: 20px;
+    height: 20px;
+    border-radius: 999px !important;
     border: 1.5px solid #94A3B8;
     display: inline-flex;
     align-items: center;
@@ -134,10 +134,163 @@
     .auth-form-side {
       width: 100% !important;
       flex: 1 1 100% !important;
+      padding: 1.25rem 1.15rem;
     }
-    .reg-plan-grid {
+    html:root:root body .reg-plan-grid {
       grid-template-columns: 1fr;
+      gap: 0.65rem;
     }
+    html:root:root body .reg-plan-card {
+      flex-direction: row !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      text-align: left !important;
+      padding: 0.78rem 0.9rem;
+      gap: 0.75rem;
+    }
+    html:root:root body .reg-plan-card .reg-plan-meta {
+      margin-top: 0.2rem !important;
+      padding-top: 0 !important;
+      border-top: none !important;
+    }
+    .reg-plan-price {
+      font-size: 0.98rem;
+      white-space: nowrap;
+    }
+  }
+
+  /* Stepper de 3 pasos para eliminar scroll largo */
+  html:root:root body .reg-trial-pill {
+    border-radius: 999px !important;
+  }
+  html:root:root body .reg-stepper {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.45rem;
+    margin-bottom: 1.1rem;
+    padding: 0.35rem;
+    background: #F1F5F9;
+    border: 1px solid #E2E8F0;
+    border-radius: 14px !important;
+  }
+  html:root:root body .reg-step-pill {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    padding: 0.45rem 0.5rem;
+    border-radius: 10px !important;
+    border: none;
+    background: transparent;
+    color: #64748B;
+    font-size: 0.76rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+  }
+  html:root:root body .reg-step-num {
+    width: 22px;
+    height: 22px;
+    border-radius: 999px !important;
+    background: #CBD5E1;
+    color: #334155;
+    font-size: 0.68rem;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .reg-step-pill.is-active {
+    background: #FFFFFF;
+    color: #0D1188;
+    box-shadow: 0 3px 10px -4px rgba(13, 17, 136, 0.22);
+  }
+  .reg-step-pill.is-active .reg-step-num {
+    background: #0D1188;
+    color: #FFFFFF;
+  }
+  .reg-step-pill.is-done {
+    color: #059669;
+  }
+  .reg-step-pill.is-done .reg-step-num {
+    background: #10B981;
+    color: #FFFFFF;
+  }
+  .reg-step-pane {
+    display: none;
+    animation: regStepFade 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .reg-step-pane.is-active {
+    display: block;
+  }
+  @keyframes regStepFade {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .reg-step-nav {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    margin-top: 1rem;
+  }
+  html:root:root body .btn-reg-back {
+    min-height: 46px;
+    padding: 0.6rem 1.1rem;
+    border-radius: 12px !important;
+    border: 1px solid #CBD5E1;
+    background: #FFFFFF;
+    color: #334155;
+    font-weight: 700;
+    font-size: 0.86rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    flex-shrink: 0;
+  }
+  .btn-reg-back:hover {
+    background: #F8FAFC;
+    border-color: #94A3B8;
+  }
+  .reg-step-nav .btn-auth-submit {
+    min-height: 46px;
+    flex: 1 1 auto;
+    border-radius: 12px !important;
+  }
+  html:root:root body .reg-selected-plan-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 10px !important;
+    background: #EFF6FF;
+    border: 1px solid #BFDBFE;
+    font-size: 0.78rem;
+    color: #0C0B4E;
+    margin-bottom: 0.85rem;
+  }
+  html[data-bs-theme="dark"] .reg-stepper {
+    background: #0F172A;
+    border-color: rgba(147, 197, 253, 0.2);
+  }
+  html[data-bs-theme="dark"] .reg-step-pill {
+    color: #94A3B8;
+  }
+  html[data-bs-theme="dark"] .reg-step-pill.is-active {
+    background: #1E293B;
+    color: #FFFFFF;
+  }
+  html[data-bs-theme="dark"] .btn-reg-back {
+    background: #1E293B;
+    border-color: rgba(147, 197, 253, 0.25);
+    color: #E2E8F0;
+  }
+  html[data-bs-theme="dark"] .reg-selected-plan-bar {
+    background: rgba(37, 99, 235, 0.18);
+    border-color: rgba(96, 165, 250, 0.35);
+    color: #E2E8F0;
   }
 </style>
 {% endblock %}
@@ -149,7 +302,7 @@
     Regístrate para gestionar tus empresas y obligaciones fiscales ante el SENIAT
   </p>
   {% if dias_prueba > 0 %}
-    <div class="d-inline-flex align-items-center gap-1 px-3 py-1 rounded-pill mb-3"
+    <div class="d-inline-flex align-items-center gap-1 px-3 py-1 rounded-pill mb-3 reg-trial-pill"
          style="background: rgba(16, 185, 129, 0.12); color: #059669; border: 1px solid rgba(16, 185, 129, 0.3); font-size: 0.76rem; font-weight: 700;">
       <i class="bi bi-gift-fill"></i>
       <span>Incluye {{ dias_prueba }} días de prueba gratuita</span>
@@ -157,7 +310,7 @@
   {% endif %}
 </div>
 
-<form method="post" novalidate>
+<form method="post" id="regWizardForm" novalidate>
   {% csrf_token %}
 
   {% if form.non_field_errors %}
@@ -168,229 +321,284 @@
     </div>
   {% endif %}
 
-  <!-- 1. Selección visual de Plan con Tarjetas -->
-  <div class="mb-3">
-    <label class="auth-field-label">Elige tu plan de suscripción</label>
-    <div class="reg-plan-grid">
-      {% for p in planes %}
-      <label class="reg-plan-option">
-        <input
-          type="radio"
-          name="plan"
-          value="{{ p.pk }}"
-          class="reg-plan-radio"
-          {% if form.plan.value|stringformat:"s" == p.pk|stringformat:"s" %}checked{% elif not form.is_bound and forloop.first and not form.initial.plan %}checked{% endif %}
-          required>
-        <div class="reg-plan-card">
-          <div>
-            <div class="d-flex align-items-center justify-content-between gap-1 mb-1">
-              <span class="reg-plan-badge">{{ p.etiqueta_badge }}</span>
-              <span class="reg-plan-check"><i class="bi bi-check-lg"></i></span>
-            </div>
-            <div class="reg-plan-name mb-1">{{ p.nombre }}</div>
-            <div class="reg-plan-price">
-              ${{ p.precio_mensual|floatformat:2 }}<span class="fw-normal" style="font-size: 0.7rem;">/mes</span>
-            </div>
-          </div>
-          <div class="reg-plan-meta mt-2 pt-2 border-top" style="border-color: rgba(148, 163, 184, 0.25) !important;">
-            <div>{% if p.limite_empresas == 0 %}Empresas ilimitadas{% else %}Hasta {{ p.limite_empresas }} empresa{{ p.limite_empresas|pluralize }}{% endif %}</div>
-            <div>{{ p.total_modulos }} módulos fiscales</div>
-          </div>
-        </div>
-      </label>
-      {% endfor %}
-    </div>
-    {% if form.plan.errors %}
-      <div class="text-danger small mt-1 text-start" style="font-size: 0.78rem;">{{ form.plan.errors.0 }}</div>
-    {% endif %}
+  <!-- Indicador de pasos -->
+  <div class="reg-stepper" role="tablist" aria-label="Pasos de registro">
+    <button type="button" class="reg-step-pill is-active" data-step-btn="1" role="tab" aria-selected="true">
+      <span class="reg-step-num">1</span>
+      <span>Plan</span>
+    </button>
+    <button type="button" class="reg-step-pill" data-step-btn="2" role="tab" aria-selected="false">
+      <span class="reg-step-num">2</span>
+      <span>Titular</span>
+    </button>
+    <button type="button" class="reg-step-pill" data-step-btn="3" role="tab" aria-selected="false">
+      <span class="reg-step-num">3</span>
+      <span>Acceso</span>
+    </button>
   </div>
 
-  <!-- 2. Datos del Titular (adaptados a Venezuela) -->
-  <div class="row g-2 mb-2">
-    <div class="col-md-5">
-      <label for="{{ form.nombre.id_for_label }}" class="auth-field-label">Nombre y apellido</label>
-      <input
-        type="text"
-        name="nombre"
-        id="{{ form.nombre.id_for_label }}"
-        class="form-control auth-clean-input {% if form.nombre.errors %}is-invalid{% endif %}"
-        placeholder="Ej. María Rodríguez"
-        value="{{ form.nombre.value|default:'' }}"
-        autocomplete="name"
-        required>
-      {% if form.nombre.errors %}<div class="text-danger small mt-1" style="font-size: 0.76rem;">{{ form.nombre.errors.0 }}</div>{% endif %}
-    </div>
-    <div class="col-md-3">
-      <label for="{{ form.cedula.id_for_label }}" class="auth-field-label">Cédula (V- / E-)</label>
-      <input
-        type="text"
-        name="cedula"
-        id="{{ form.cedula.id_for_label }}"
-        class="form-control auth-clean-input {% if form.cedula.errors %}is-invalid{% endif %}"
-        placeholder="V-18456789"
-        value="{{ form.cedula.value|default:'' }}"
-        required>
-      {% if form.cedula.errors %}<div class="text-danger small mt-1" style="font-size: 0.76rem;">{{ form.cedula.errors.0 }}</div>{% endif %}
-    </div>
-    <div class="col-md-4">
-      <label for="{{ form.telefono.id_for_label }}" class="auth-field-label">Teléfono móvil</label>
-      <input
-        type="tel"
-        name="telefono"
-        id="{{ form.telefono.id_for_label }}"
-        class="form-control auth-clean-input {% if form.telefono.errors %}is-invalid{% endif %}"
-        placeholder="0414-1234567"
-        value="{{ form.telefono.value|default:'' }}"
-        autocomplete="tel"
-        required>
-      {% if form.telefono.errors %}<div class="text-danger small mt-1" style="font-size: 0.76rem;">{{ form.telefono.errors.0 }}</div>{% endif %}
-    </div>
-  </div>
-
-  <div class="row g-2 mb-2">
-    <div class="col-md-3">
-      <label for="{{ form.cpc.id_for_label }}" class="auth-field-label">Código postal (opcional)</label>
-      <input
-        type="text"
-        name="cpc"
-        id="{{ form.cpc.id_for_label }}"
-        class="form-control auth-clean-input {% if form.cpc.errors %}is-invalid{% endif %}"
-        placeholder="Ej. 1060"
-        value="{{ form.cpc.value|default:'' }}">
-      {% if form.cpc.errors %}<div class="text-danger small mt-1" style="font-size: 0.76rem;">{{ form.cpc.errors.0 }}</div>{% endif %}
-    </div>
-    <div class="col-md-3">
-      <label for="{{ form.estado_venezuela.id_for_label }}" class="auth-field-label">Estado (Venezuela)</label>
-      <select
-        name="estado_venezuela"
-        id="{{ form.estado_venezuela.id_for_label }}"
-        class="form-select auth-clean-input {% if form.estado_venezuela.errors %}is-invalid{% endif %}"
-        required>
-        <option value="">Estado...</option>
-        {% for val, label in form.estado_venezuela.field.choices %}
-          {% if val %}
-            <option value="{{ val }}" {% if form.estado_venezuela.value == val %}selected{% endif %}>{{ label }}</option>
-          {% endif %}
+  <!-- PASO 1: Selección visual de Plan -->
+  <div class="reg-step-pane is-active" data-step-pane="1">
+    <div class="mb-2">
+      <label class="auth-field-label">Elige tu plan de suscripción</label>
+      <div class="reg-plan-grid">
+        {% for p in planes %}
+        <label class="reg-plan-option">
+          <input
+            type="radio"
+            name="plan"
+            value="{{ p.pk }}"
+            data-plan-label="{{ p.nombre }} · ${{ p.precio_mensual|floatformat:2 }}/mes"
+            class="reg-plan-radio"
+            {% if form.plan.value|stringformat:"s" == p.pk|stringformat:"s" %}checked{% elif not form.is_bound and forloop.first and not form.initial.plan %}checked{% endif %}
+            required>
+          <div class="reg-plan-card">
+            <div class="flex-grow-1 min-w-0">
+              <div class="d-flex align-items-center justify-content-between gap-1 mb-1">
+                <span class="reg-plan-badge">{{ p.etiqueta_badge }}</span>
+                <span class="reg-plan-check d-none d-md-inline-flex"><i class="bi bi-check-lg"></i></span>
+              </div>
+              <div class="reg-plan-name">{{ p.nombre }}</div>
+              <div class="reg-plan-meta mt-2 pt-2 border-top" style="border-color: rgba(148, 163, 184, 0.25) !important;">
+                <span>{% if p.limite_empresas == 0 %}Empresas ilimitadas{% else %}Hasta {{ p.limite_empresas }} empresa{{ p.limite_empresas|pluralize }}{% endif %}</span>
+                <span class="d-md-block">· {{ p.total_modulos }} módulos fiscales</span>
+              </div>
+            </div>
+            <div class="text-end d-flex flex-column align-items-end gap-1">
+              <span class="reg-plan-check d-md-none"><i class="bi bi-check-lg"></i></span>
+              <div class="reg-plan-price">
+                ${{ p.precio_mensual|floatformat:2 }}<span class="fw-normal" style="font-size: 0.7rem;">/mes</span>
+              </div>
+            </div>
+          </div>
+        </label>
         {% endfor %}
-      </select>
-      {% if form.estado_venezuela.errors %}<div class="text-danger small mt-1" style="font-size: 0.76rem;">{{ form.estado_venezuela.errors.0 }}</div>{% endif %}
+      </div>
+      {% if form.plan.errors %}
+        <div class="text-danger small mt-1 text-start" style="font-size: 0.78rem;">{{ form.plan.errors.0 }}</div>
+      {% endif %}
     </div>
-    <div class="col-md-6">
-      <label for="{{ form.direccion.id_for_label }}" class="auth-field-label">Dirección fiscal / oficina</label>
-      <input
-        type="text"
-        name="direccion"
-        id="{{ form.direccion.id_for_label }}"
-        class="form-control auth-clean-input {% if form.direccion.errors %}is-invalid{% endif %}"
-        placeholder="Municipio, parroquia, av. o edificio"
-        value="{{ form.direccion.value|default:'' }}"
-        required>
-      {% if form.direccion.errors %}<div class="text-danger small mt-1" style="font-size: 0.76rem;">{{ form.direccion.errors.0 }}</div>{% endif %}
+
+    <div class="reg-step-nav">
+      <button type="button" class="btn btn-auth-submit" data-next-step="2">
+        <span>Continuar con mis datos</span>
+        <i class="bi bi-arrow-right"></i>
+      </button>
     </div>
   </div>
 
-  <!-- 3. Credenciales de Acceso -->
-  <div class="row g-2 mb-3">
-    <div class="col-md-3">
-      <label for="{{ form.usuario.id_for_label }}" class="auth-field-label">Usuario de acceso</label>
-      <div class="position-relative">
+  <!-- PASO 2: Datos del Titular (compacto en 2 columnas) -->
+  <div class="reg-step-pane" data-step-pane="2">
+    <div class="row g-2 mb-2">
+      <div class="col-12 col-md-5">
+        <label for="{{ form.nombre.id_for_label }}" class="auth-field-label">Nombre y apellido</label>
         <input
           type="text"
-          name="usuario"
-          id="{{ form.usuario.id_for_label }}"
-          class="form-control auth-clean-input has-toggle {% if form.usuario.errors %}is-invalid{% endif %}"
-          placeholder="4 a 20 caracteres"
-          value="{{ form.usuario.value|default:'' }}"
-          autocomplete="username"
+          name="nombre"
+          id="{{ form.nombre.id_for_label }}"
+          class="form-control auth-clean-input {% if form.nombre.errors %}is-invalid{% endif %}"
+          placeholder="Ej. María Rodríguez"
+          value="{{ form.nombre.value|default:'' }}"
+          autocomplete="name"
           required>
-        <span id="usuarioStatusIcon" class="position-absolute end-0 top-50 translate-middle-y me-2" style="font-size: 0.95rem;"></span>
+        {% if form.nombre.errors %}<div class="text-danger small mt-1" style="font-size: 0.76rem;">{{ form.nombre.errors.0 }}</div>{% endif %}
       </div>
-      <div id="usuarioStatusMsg" class="small mt-1 {% if form.usuario.errors %}text-danger{% else %}d-none{% endif %}" style="font-size: 0.74rem;">{% if form.usuario.errors %}{{ form.usuario.errors.0 }}{% endif %}</div>
-    </div>
-    <div class="col-md-3">
-      <label for="{{ form.email.id_for_label }}" class="auth-field-label">Correo electrónico</label>
-      <input
-        type="email"
-        name="email"
-        id="{{ form.email.id_for_label }}"
-        class="form-control auth-clean-input {% if form.email.errors %}is-invalid{% endif %}"
-        placeholder="correo@ejemplo.com"
-        value="{{ form.email.value|default:'' }}"
-        autocomplete="email"
-        required>
-      {% if form.email.errors %}<div class="text-danger small mt-1" style="font-size: 0.76rem;">{{ form.email.errors.0 }}</div>{% endif %}
-    </div>
-    <div class="col-md-3">
-      <label for="{{ form.clave1.id_for_label }}" class="auth-field-label">Contraseña</label>
-      <div class="position-relative">
+      <div class="col-6 col-md-3">
+        <label for="{{ form.cedula.id_for_label }}" class="auth-field-label">Cédula (V- / E-)</label>
         <input
-          type="password"
-          name="clave1"
-          id="{{ form.clave1.id_for_label }}"
-          class="form-control auth-clean-input has-toggle {% if form.clave1.errors %}is-invalid{% endif %}"
-          placeholder="Mín. 8 caracteres"
-          autocomplete="new-password"
+          type="text"
+          name="cedula"
+          id="{{ form.cedula.id_for_label }}"
+          class="form-control auth-clean-input {% if form.cedula.errors %}is-invalid{% endif %}"
+          placeholder="V-18456789"
+          value="{{ form.cedula.value|default:'' }}"
           required>
-        <button
-          type="button"
-          class="btn btn-link position-absolute end-0 top-50 translate-middle-y me-1 text-muted p-1 text-decoration-none"
-          onclick="togglePasswordVisibility('{{ form.clave1.id_for_label }}', this)"
-          aria-label="Mostrar u ocultar contraseña">
-          <i class="bi bi-eye"></i>
-        </button>
+        {% if form.cedula.errors %}<div class="text-danger small mt-1" style="font-size: 0.76rem;">{{ form.cedula.errors.0 }}</div>{% endif %}
       </div>
-      {% if form.clave1.errors %}<div class="text-danger small mt-1" style="font-size: 0.76rem;">{{ form.clave1.errors.0 }}</div>{% endif %}
-    </div>
-    <div class="col-md-3">
-      <label for="{{ form.clave2.id_for_label }}" class="auth-field-label">Confirmar clave</label>
-      <div class="position-relative">
+      <div class="col-6 col-md-4">
+        <label for="{{ form.telefono.id_for_label }}" class="auth-field-label">Teléfono móvil</label>
         <input
-          type="password"
-          name="clave2"
-          id="{{ form.clave2.id_for_label }}"
-          class="form-control auth-clean-input has-toggle {% if form.clave2.errors %}is-invalid{% endif %}"
-          placeholder="Repetir clave"
-          autocomplete="new-password"
+          type="tel"
+          name="telefono"
+          id="{{ form.telefono.id_for_label }}"
+          class="form-control auth-clean-input {% if form.telefono.errors %}is-invalid{% endif %}"
+          placeholder="0414-1234567"
+          value="{{ form.telefono.value|default:'' }}"
+          autocomplete="tel"
           required>
-        <button
-          type="button"
-          class="btn btn-link position-absolute end-0 top-50 translate-middle-y me-1 text-muted p-1 text-decoration-none"
-          onclick="togglePasswordVisibility('{{ form.clave2.id_for_label }}', this)"
-          aria-label="Mostrar u ocultar confirmación">
-          <i class="bi bi-eye"></i>
-        </button>
+        {% if form.telefono.errors %}<div class="text-danger small mt-1" style="font-size: 0.76rem;">{{ form.telefono.errors.0 }}</div>{% endif %}
       </div>
-      {% if form.clave2.errors %}<div class="text-danger small mt-1" style="font-size: 0.76rem;">{{ form.clave2.errors.0 }}</div>{% endif %}
+    </div>
+
+    <div class="row g-2 mb-2">
+      <div class="col-5 col-md-3">
+        <label for="{{ form.cpc.id_for_label }}" class="auth-field-label">Cód. postal</label>
+        <input
+          type="text"
+          name="cpc"
+          id="{{ form.cpc.id_for_label }}"
+          class="form-control auth-clean-input {% if form.cpc.errors %}is-invalid{% endif %}"
+          placeholder="Ej. 1060"
+          value="{{ form.cpc.value|default:'' }}">
+        {% if form.cpc.errors %}<div class="text-danger small mt-1" style="font-size: 0.76rem;">{{ form.cpc.errors.0 }}</div>{% endif %}
+      </div>
+      <div class="col-7 col-md-3">
+        <label for="{{ form.estado_venezuela.id_for_label }}" class="auth-field-label">Estado</label>
+        <select
+          name="estado_venezuela"
+          id="{{ form.estado_venezuela.id_for_label }}"
+          class="form-select auth-clean-input {% if form.estado_venezuela.errors %}is-invalid{% endif %}"
+          required>
+          <option value="">Estado...</option>
+          {% for val, label in form.estado_venezuela.field.choices %}
+            {% if val %}
+              <option value="{{ val }}" {% if form.estado_venezuela.value == val %}selected{% endif %}>{{ label }}</option>
+            {% endif %}
+          {% endfor %}
+        </select>
+        {% if form.estado_venezuela.errors %}<div class="text-danger small mt-1" style="font-size: 0.76rem;">{{ form.estado_venezuela.errors.0 }}</div>{% endif %}
+      </div>
+      <div class="col-12 col-md-6">
+        <label for="{{ form.direccion.id_for_label }}" class="auth-field-label">Dirección fiscal / oficina</label>
+        <input
+          type="text"
+          name="direccion"
+          id="{{ form.direccion.id_for_label }}"
+          class="form-control auth-clean-input {% if form.direccion.errors %}is-invalid{% endif %}"
+          placeholder="Municipio, parroquia, av. o edificio"
+          value="{{ form.direccion.value|default:'' }}"
+          required>
+        {% if form.direccion.errors %}<div class="text-danger small mt-1" style="font-size: 0.76rem;">{{ form.direccion.errors.0 }}</div>{% endif %}
+      </div>
+    </div>
+
+    <div class="reg-step-nav">
+      <button type="button" class="btn-reg-back" data-prev-step="1">
+        <i class="bi bi-arrow-left"></i>
+        <span>Atrás</span>
+      </button>
+      <button type="button" class="btn btn-auth-submit" data-next-step="3">
+        <span>Siguiente: Acceso</span>
+        <i class="bi bi-arrow-right"></i>
+      </button>
     </div>
   </div>
 
-  <!-- 4. Términos y Condiciones -->
-  <div class="mb-3">
-    <div class="form-check">
-      <input
-        class="form-check-input {% if form.acepta_terminos.errors %}is-invalid{% endif %}"
-        type="checkbox"
-        name="acepta_terminos"
-        id="{{ form.acepta_terminos.id_for_label }}"
-        {% if form.acepta_terminos.value %}checked{% endif %}
-        required>
-      <label class="form-check-label small" for="{{ form.acepta_terminos.id_for_label }}" style="font-size: 0.8rem;">
-        He leído y acepto los
-        <a href="#" data-bs-toggle="modal" data-bs-target="#modalTerminos" class="fw-bold text-decoration-underline">
-          Términos y Condiciones
-        </a>
-        del servicio.
-      </label>
+  <!-- PASO 3: Credenciales de Acceso y Términos -->
+  <div class="reg-step-pane" data-step-pane="3">
+    <div class="reg-selected-plan-bar">
+      <span><i class="bi bi-check-circle-fill text-primary me-1"></i> Plan: <strong id="regSelectedPlanText">—</strong></span>
+      <button type="button" class="btn btn-link btn-sm p-0 fw-bold text-decoration-none" data-jump-step="1">Cambiar</button>
     </div>
-    {% if form.acepta_terminos.errors %}
-      <div class="text-danger small mt-1" style="font-size: 0.76rem;">{{ form.acepta_terminos.errors.0 }}</div>
-    {% endif %}
-  </div>
 
-  <button type="submit" class="btn btn-auth-submit w-100">
-    <span>Crear mi cuenta{% if dias_prueba > 0 %} ({{ dias_prueba }} días gratis){% endif %}</span>
-    <i class="bi bi-arrow-right"></i>
-  </button>
+    <div class="row g-2 mb-3">
+      <div class="col-12 col-md-6">
+        <label for="{{ form.usuario.id_for_label }}" class="auth-field-label">Usuario de acceso</label>
+        <div class="position-relative">
+          <input
+            type="text"
+            name="usuario"
+            id="{{ form.usuario.id_for_label }}"
+            class="form-control auth-clean-input has-toggle {% if form.usuario.errors %}is-invalid{% endif %}"
+            placeholder="4 a 20 caracteres"
+            value="{{ form.usuario.value|default:'' }}"
+            autocomplete="username"
+            required>
+          <span id="usuarioStatusIcon" class="position-absolute end-0 top-50 translate-middle-y me-2" style="font-size: 0.95rem;"></span>
+        </div>
+        <div id="usuarioStatusMsg" class="small mt-1 {% if form.usuario.errors %}text-danger{% else %}d-none{% endif %}" style="font-size: 0.74rem;">{% if form.usuario.errors %}{{ form.usuario.errors.0 }}{% endif %}</div>
+      </div>
+      <div class="col-12 col-md-6">
+        <label for="{{ form.email.id_for_label }}" class="auth-field-label">Correo electrónico</label>
+        <input
+          type="email"
+          name="email"
+          id="{{ form.email.id_for_label }}"
+          class="form-control auth-clean-input {% if form.email.errors %}is-invalid{% endif %}"
+          placeholder="correo@ejemplo.com"
+          value="{{ form.email.value|default:'' }}"
+          autocomplete="email"
+          required>
+        {% if form.email.errors %}<div class="text-danger small mt-1" style="font-size: 0.76rem;">{{ form.email.errors.0 }}</div>{% endif %}
+      </div>
+      <div class="col-6">
+        <label for="{{ form.clave1.id_for_label }}" class="auth-field-label">Contraseña</label>
+        <div class="position-relative">
+          <input
+            type="password"
+            name="clave1"
+            id="{{ form.clave1.id_for_label }}"
+            class="form-control auth-clean-input has-toggle {% if form.clave1.errors %}is-invalid{% endif %}"
+            placeholder="Mín. 8 caracteres"
+            autocomplete="new-password"
+            required>
+          <button
+            type="button"
+            class="btn btn-link position-absolute end-0 top-50 translate-middle-y me-1 text-muted p-1 text-decoration-none"
+            onclick="togglePasswordVisibility('{{ form.clave1.id_for_label }}', this)"
+            aria-label="Mostrar u ocultar contraseña">
+            <i class="bi bi-eye"></i>
+          </button>
+        </div>
+        {% if form.clave1.errors %}<div class="text-danger small mt-1" style="font-size: 0.76rem;">{{ form.clave1.errors.0 }}</div>{% endif %}
+      </div>
+      <div class="col-6">
+        <label for="{{ form.clave2.id_for_label }}" class="auth-field-label">Confirmar clave</label>
+        <div class="position-relative">
+          <input
+            type="password"
+            name="clave2"
+            id="{{ form.clave2.id_for_label }}"
+            class="form-control auth-clean-input has-toggle {% if form.clave2.errors %}is-invalid{% endif %}"
+            placeholder="Repetir clave"
+            autocomplete="new-password"
+            required>
+          <button
+            type="button"
+            class="btn btn-link position-absolute end-0 top-50 translate-middle-y me-1 text-muted p-1 text-decoration-none"
+            onclick="togglePasswordVisibility('{{ form.clave2.id_for_label }}', this)"
+            aria-label="Mostrar u ocultar confirmación">
+            <i class="bi bi-eye"></i>
+          </button>
+        </div>
+        {% if form.clave2.errors %}<div class="text-danger small mt-1" style="font-size: 0.76rem;">{{ form.clave2.errors.0 }}</div>{% endif %}
+      </div>
+    </div>
+
+    <!-- Términos y Condiciones -->
+    <div class="mb-2">
+      <div class="form-check">
+        <input
+          class="form-check-input {% if form.acepta_terminos.errors %}is-invalid{% endif %}"
+          type="checkbox"
+          name="acepta_terminos"
+          id="{{ form.acepta_terminos.id_for_label }}"
+          {% if form.acepta_terminos.value %}checked{% endif %}
+          required>
+        <label class="form-check-label small" for="{{ form.acepta_terminos.id_for_label }}" style="font-size: 0.8rem;">
+          He leído y acepto los
+          <a href="#" data-bs-toggle="modal" data-bs-target="#modalTerminos" class="fw-bold text-decoration-underline">
+            Términos y Condiciones
+          </a>
+          del servicio.
+        </label>
+      </div>
+      {% if form.acepta_terminos.errors %}
+        <div class="text-danger small mt-1" style="font-size: 0.76rem;">{{ form.acepta_terminos.errors.0 }}</div>
+      {% endif %}
+    </div>
+
+    <div class="reg-step-nav">
+      <button type="button" class="btn-reg-back" data-prev-step="2">
+        <i class="bi bi-arrow-left"></i>
+        <span>Atrás</span>
+      </button>
+      <button type="submit" class="btn btn-auth-submit">
+        <span>Crear cuenta{% if dias_prueba > 0 %} ({{ dias_prueba }}d gratis){% endif %}</span>
+        <i class="bi bi-arrow-right"></i>
+      </button>
+    </div>
+  </div>
 </form>
 
 <!-- Modal: Términos y Condiciones -->
@@ -491,6 +699,88 @@
           });
       }, 280);
     });
+  })();
+
+  // Control del asistente de 3 pasos en registro
+  (function () {
+    var form = document.getElementById('regWizardForm');
+    if (!form) return;
+
+    var panes = Array.prototype.slice.call(form.querySelectorAll('[data-step-pane]'));
+    var pills = Array.prototype.slice.call(form.querySelectorAll('[data-step-btn]'));
+    var planText = document.getElementById('regSelectedPlanText');
+    var currentStep = 1;
+
+    function updatePlanSummary() {
+      var checked = form.querySelector('.reg-plan-radio:checked');
+      if (checked && planText) {
+        planText.textContent = checked.getAttribute('data-plan-label') || '';
+      }
+    }
+
+    function showStep(step) {
+      currentStep = step;
+      panes.forEach(function (p) {
+        p.classList.toggle('is-active', Number(p.getAttribute('data-step-pane')) === step);
+      });
+      pills.forEach(function (btn) {
+        var n = Number(btn.getAttribute('data-step-btn'));
+        btn.classList.toggle('is-active', n === step);
+        btn.classList.toggle('is-done', n < step);
+        btn.setAttribute('aria-selected', n === step ? 'true' : 'false');
+      });
+      updatePlanSummary();
+    }
+
+    function validateStep(step) {
+      var pane = form.querySelector('[data-step-pane="' + step + '"]');
+      if (!pane) return true;
+      var inputs = pane.querySelectorAll('input, select, textarea');
+      for (var i = 0; i < inputs.length; i++) {
+        if (!inputs[i].checkValidity()) {
+          inputs[i].reportValidity();
+          return false;
+        }
+      }
+      return true;
+    }
+
+    form.querySelectorAll('[data-next-step]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var target = Number(btn.getAttribute('data-next-step'));
+        if (validateStep(currentStep)) showStep(target);
+      });
+    });
+
+    form.querySelectorAll('[data-prev-step], [data-jump-step]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var target = Number(btn.getAttribute('data-prev-step') || btn.getAttribute('data-jump-step'));
+        showStep(target);
+      });
+    });
+
+    pills.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var target = Number(btn.getAttribute('data-step-btn'));
+        if (target < currentStep || validateStep(currentStep)) {
+          showStep(target);
+        }
+      });
+    });
+
+    form.querySelectorAll('.reg-plan-radio').forEach(function (radio) {
+      radio.addEventListener('change', updatePlanSummary);
+    });
+
+    // Si el servidor devolvió errores de validación, abrir el primer paso con error
+    var initialStep = 1;
+    for (var s = 0; s < panes.length; s++) {
+      if (panes[s].querySelector('.is-invalid, .text-danger')) {
+        initialStep = Number(panes[s].getAttribute('data-step-pane'));
+        break;
+      }
+    }
+    showStep(initialStep);
   })();
 </script>
 {% endblock %}

@@ -21,8 +21,8 @@
       </li>
     </ul>
 
-    <div class="d-flex align-items-center gap-2">
-      <a href="{% url 'superadmin:pagos' %}" class="btn btn-outline-custom btn-sm d-inline-flex align-items-center gap-1.5 px-3 py-2" style="border-radius: 10px; font-size: 0.82rem;">
+    <div class="d-flex align-items-center gap-2 flex-shrink-0">
+      <a href="{% url 'superadmin:pagos' %}" class="btn btn-outline-custom btn-sm">
         <i class="bi bi-receipt-cutoff"></i>
         <span>Conciliación de Pagos</span>
       </a>
@@ -43,12 +43,11 @@
             <h4 class="fw-bold mb-1 text-white" style="letter-spacing: -0.02em;">Planes SaaS & Visibilidad en Portada</h4>
             <p class="text-dim small mb-0">Crea y modifica planes de suscripción. Selecciona exactamente cuáles se mostrarán públicamente en la página principal.</p>
           </div>
-          <div>
-            <button type="button" class="btn btn-sm d-inline-flex align-items-center gap-2 px-3 py-2.5 fw-bold text-white"
-                    onclick="abrirCrearPlan()"
-                    style="background: #800020; border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 12px; box-shadow: 0 4px 14px rgba(128, 0, 32, 0.35);">
+          <div class="flex-shrink-0">
+            <button type="button" class="btn btn-dash-primary btn-sm"
+                    onclick="abrirCrearPlan()">
               <i class="bi bi-plus-circle-fill"></i>
-              <span>+ Crear Nuevo Plan</span>
+              <span>Crear Nuevo Plan</span>
             </button>
           </div>
         </div>
@@ -65,38 +64,30 @@
               <!-- Fila Superior de Badges / Píldoras -->
               <div class="d-flex flex-wrap align-items-center gap-1.5 mb-3">
                 <!-- Badge de Código / Categoría -->
-                <span class="badge fw-bold px-2 py-1"
-                      style="font-size: 0.68rem; letter-spacing: 0.04em; border-radius: 6px;
-                             {% if plan.etiqueta_badge == 'TEST' %}background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3);
-                             {% elif plan.etiqueta_badge == 'STARTER' %}background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3);
-                             {% elif plan.etiqueta_badge == 'PRO' %}background: rgba(244, 63, 94, 0.15); color: #fb7185; border: 1px solid rgba(244, 63, 94, 0.3);
-                             {% else %}background: rgba(236, 72, 153, 0.15); color: #f472b6; border: 1px solid rgba(236, 72, 153, 0.3);{% endif %}">
+                <span class="badge fw-bold px-2 py-1 {% if plan.etiqueta_badge == 'TEST' %}sa-badge-warn{% elif plan.etiqueta_badge == 'STARTER' %}sa-badge-danger{% elif plan.etiqueta_badge == 'PRO' %}sa-badge-brand{% else %}sa-badge-purple{% endif %}"
+                      style="font-size: 0.68rem; letter-spacing: 0.04em;">
                   {{ plan.etiqueta_badge }}
                 </span>
 
                 <!-- Badge de Visibilidad -->
                 {% if plan.mostrar_en_landing %}
-                  <span class="badge d-inline-flex align-items-center gap-1 px-2 py-1"
-                        style="background: rgba(45, 212, 191, 0.12); color: #2dd4bf; border: 1px solid rgba(45, 212, 191, 0.25); font-size: 0.68rem; border-radius: 6px;">
+                  <span class="badge sa-badge-ok d-inline-flex align-items-center gap-1 px-2 py-1" style="font-size: 0.68rem;">
                     <i class="bi bi-eye"></i> En Landing
                   </span>
                 {% else %}
-                  <span class="badge d-inline-flex align-items-center gap-1 px-2 py-1"
-                        style="background: rgba(251, 191, 36, 0.12); color: #fbbf24; border: 1px solid rgba(251, 191, 36, 0.25); font-size: 0.68rem; border-radius: 6px;">
+                  <span class="badge sa-badge-warn d-inline-flex align-items-center gap-1 px-2 py-1" style="font-size: 0.68rem;">
                     <i class="bi bi-eye-slash"></i> Oculto / Privado
                   </span>
                 {% endif %}
 
                 <!-- Badge de Feature Extra -->
                 {% if plan.incluye_ia %}
-                  <span class="badge d-inline-flex align-items-center gap-1 px-2 py-1"
-                        style="background: rgba(168, 85, 247, 0.12); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.25); font-size: 0.68rem; border-radius: 6px;">
+                  <span class="badge sa-badge-purple d-inline-flex align-items-center gap-1 px-2 py-1" style="font-size: 0.68rem;">
                     <i class="bi bi-stars"></i> IA Global Incluida
                   </span>
                 {% endif %}
                 {% if plan.api_propia %}
-                  <span class="badge d-inline-flex align-items-center gap-1 px-2 py-1"
-                        style="background: rgba(56, 189, 248, 0.12); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.25); font-size: 0.68rem; border-radius: 6px;">
+                  <span class="badge sa-badge-info d-inline-flex align-items-center gap-1 px-2 py-1" style="font-size: 0.68rem;">
                     <i class="bi bi-key"></i> API Propia
                   </span>
                 {% endif %}
@@ -108,15 +99,14 @@
               </h4>
 
               <!-- Bloque de Precios (Mensual y Anual) -->
-              <div class="p-3 mb-3 d-flex align-items-center justify-content-between"
-                   style="background: rgba(0, 0, 0, 0.22); border: 1px solid var(--tv-border); border-radius: 14px;">
+              <div class="p-3 mb-3 d-flex align-items-center justify-content-between sa-subtle-box">
                 <div>
-                  <span class="fw-bolder" style="font-size: 1.7rem; color: #f43f5e; letter-spacing: -0.03em;">
+                  <span class="fw-bolder" style="font-size: 1.7rem; color: var(--tv-primary); letter-spacing: -0.03em;">
                     ${{ plan.precio_mensual|floatformat:2 }}
                   </span>
                   <span class="text-dim small ms-1" style="font-size: 0.78rem;">{{ plan.moneda }} / mes</span>
                 </div>
-                <div class="text-end ps-2 border-start" style="border-color: rgba(255,255,255,0.08) !important;">
+                <div class="text-end ps-2 border-start" style="border-color: var(--tv-border) !important;">
                   <div class="fw-bold text-white" style="font-size: 0.95rem;">${{ plan.precio_anual|floatformat:2 }}</div>
                   <div class="text-dim" style="font-size: 0.68rem;">{{ plan.moneda }} / año</div>
                 </div>
@@ -125,7 +115,7 @@
               <!-- Fila de Límites: Usuarios y Empresas / Sucursales -->
               <div class="row g-2 mb-3">
                 <div class="col-6">
-                  <div class="p-2 text-center rounded-3" style="background: rgba(255, 255, 255, 0.03); border: 1px solid var(--tv-border); font-size: 0.78rem;">
+                  <div class="p-2 text-center sa-subtle-box" style="font-size: 0.78rem;">
                     <i class="bi bi-people me-1 text-dim"></i>
                     <strong class="text-white">
                       {% if plan.limite_usuarios == 0 %}Ilimitados{% else %}{{ plan.limite_usuarios }} Usuarios{% endif %}
@@ -133,7 +123,7 @@
                   </div>
                 </div>
                 <div class="col-6">
-                  <div class="p-2 text-center rounded-3" style="background: rgba(255, 255, 255, 0.03); border: 1px solid var(--tv-border); font-size: 0.78rem;">
+                  <div class="p-2 text-center sa-subtle-box" style="font-size: 0.78rem;">
                     <i class="bi bi-buildings me-1 text-dim"></i>
                     <strong class="text-white">
                       {% if plan.limite_empresas == 0 %}Ilimitadas{% else %}{{ plan.limite_empresas }} Sucursales{% endif %}
@@ -149,7 +139,7 @@
                 </div>
                 <div class="d-flex flex-wrap gap-1.5">
                   {% for mod_nombre in plan.modulos_nombres %}
-                    <span class="badge" style="background: rgba(255, 255, 255, 0.05); color: #d1d5db; border: 1px solid rgba(255, 255, 255, 0.08); font-size: 0.7rem; font-weight: 500; border-radius: 8px; padding: 4px 8px;">
+                    <span class="badge sa-badge-neutral" style="font-size: 0.7rem; font-weight: 500; padding: 4px 8px;">
                       {{ mod_nombre }}
                     </span>
                   {% empty %}
@@ -161,9 +151,9 @@
 
             <!-- Botones de Acción de la Tarjeta -->
             <div class="d-flex align-items-center gap-2 pt-3 border-top" style="border-color: var(--tv-border) !important;">
-              <button type="button" class="btn btn-sm flex-grow-1 py-2 fw-semibold text-white d-inline-flex align-items-center justify-content-center gap-1.5"
+              <button type="button" class="btn btn-outline-custom btn-sm flex-grow-1 py-2 fw-semibold d-inline-flex align-items-center justify-content-center gap-1.5"
                       onclick="abrirEditarPlan({{ plan.pk }}, '{{ plan.nombre|escapejs }}', '{{ plan.codigo|escapejs }}', '{{ plan.etiqueta_badge|escapejs }}', '{{ plan.precio_mensual }}', '{{ plan.precio_anual }}', {{ plan.limite_usuarios }}, {{ plan.limite_empresas }}, {% if plan.mostrar_en_landing %}true{% else %}false{% endif %}, {% if plan.incluye_ia %}true{% else %}false{% endif %}, {% if plan.api_propia %}true{% else %}false{% endif %}, {{ plan.modulos|default:'[]'|safe }})"
-                      style="background: #111827; border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 12px; font-size: 0.82rem;">
+                      style="font-size: 0.82rem;">
                 <i class="bi bi-pencil"></i>
                 <span>Editar Plan</span>
               </button>
@@ -226,8 +216,8 @@
               </div>
 
               <!-- Pago Móvil -->
-              <div class="p-3 rounded-3 mb-4" style="background: rgba(0, 0, 0, 0.2); border: 1px solid var(--tv-border);">
-                <h6 class="fw-bold mb-3 d-flex align-items-center gap-2" style="font-size: 0.85rem; color: #4ade80;">
+              <div class="p-3 mb-4 sa-subtle-box">
+                <h6 class="fw-bold mb-3 d-flex align-items-center gap-2 sa-text-ok" style="font-size: 0.85rem;">
                   <i class="bi bi-phone"></i> Pago Móvil (Venezuela)
                 </h6>
                 <div class="row g-3">
@@ -247,8 +237,8 @@
               </div>
 
               <!-- Transferencia Bancaria -->
-              <div class="p-3 rounded-3 mb-4" style="background: rgba(0, 0, 0, 0.2); border: 1px solid var(--tv-border);">
-                <h6 class="fw-bold mb-3 d-flex align-items-center gap-2" style="font-size: 0.85rem; color: #38bdf8;">
+              <div class="p-3 mb-4 sa-subtle-box">
+                <h6 class="fw-bold mb-3 d-flex align-items-center gap-2" style="font-size: 0.85rem; color: var(--tv-primary);">
                   <i class="bi bi-bank"></i> Transferencia Bancaria Nacional
                 </h6>
                 <div class="row g-3">
@@ -268,8 +258,8 @@
               </div>
 
               <!-- Zelle -->
-              <div class="p-3 rounded-3 mb-4" style="background: rgba(0, 0, 0, 0.2); border: 1px solid var(--tv-border);">
-                <h6 class="fw-bold mb-3 d-flex align-items-center gap-2" style="font-size: 0.85rem; color: #a78bfa;">
+              <div class="p-3 mb-4 sa-subtle-box">
+                <h6 class="fw-bold mb-3 d-flex align-items-center gap-2" style="font-size: 0.85rem; color: var(--tv-primary);">
                   <i class="bi bi-globe"></i> Zelle / Pagos Internacionales
                 </h6>
                 <div class="row g-3">
@@ -369,11 +359,10 @@
   <div class="modal-dialog modal-dialog-centered modal-lg">
     <div class="modal-content" style="background: var(--tv-surface); border: 1px solid var(--tv-border); border-radius: 22px; overflow: hidden; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);">
 
-      <!-- Header del Modal Exacto -->
+      <!-- Header del Modal -->
       <div class="p-4 d-flex align-items-start justify-content-between border-bottom" style="border-color: var(--tv-border) !important; background: var(--tv-surface-subtle);">
         <div class="d-flex align-items-center gap-3">
-          <div class="rounded-circle d-inline-flex align-items-center justify-content-center text-white"
-               style="width: 44px; height: 44px; background: rgba(244, 63, 94, 0.15); color: #fb7185; border: 1px solid rgba(244, 63, 94, 0.3); font-size: 1.25rem;">
+          <div class="rounded-circle sa-icon-circle sa-icon-primary" style="width: 44px; height: 44px; font-size: 1.25rem;">
             <i class="bi bi-stars"></i>
           </div>
           <div>
@@ -381,7 +370,7 @@
             <p class="text-dim small mb-0 mt-0.5">Define las características, precios y visibilidad pública del plan.</p>
           </div>
         </div>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        <button type="button" class="btn-close sa-btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
       </div>
 
       <!-- Formulario del Modal -->
@@ -448,7 +437,7 @@
           </div>
 
           <!-- Checkbox Card 2: Incluir Motor de IA / API Propia -->
-          <div class="p-3 rounded-3 mb-4" style="background: rgba(255, 255, 255, 0.03); border: 1px solid var(--tv-border);">
+          <div class="p-3 mb-4 sa-subtle-box">
             <div class="form-check d-flex align-items-start gap-2 mb-2">
               {{ plan_form.incluye_ia }}
               <div>
@@ -461,7 +450,7 @@
               </div>
             </div>
 
-            <div class="form-check d-flex align-items-start gap-2 pt-2 border-top" style="border-color: rgba(255,255,255,0.06) !important;">
+            <div class="form-check d-flex align-items-start gap-2 pt-2 border-top" style="border-color: var(--tv-border) !important;">
               {{ plan_form.api_propia }}
               <div>
                 <label class="form-check-label fw-semibold text-white small" for="{{ plan_form.api_propia.id_for_label }}">
@@ -471,18 +460,18 @@
             </div>
           </div>
 
-          <!-- Sección: Módulos Incluidos en este Plan (Exacto a la imagen) -->
+          <!-- Sección: Módulos Incluidos en este Plan -->
           <div class="mb-2">
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
               <span class="fw-bold text-white small">Módulos Incluidos en este Plan:</span>
               <div class="d-flex gap-1.5">
-                <button type="button" class="btn btn-sm btn-outline-custom py-0.5 px-2" style="font-size: 0.72rem; border-radius: 6px;" onclick="marcarModulos('todos')">
+                <button type="button" class="btn btn-sm btn-outline-custom py-0.5 px-2" style="font-size: 0.72rem;" onclick="marcarModulos('todos')">
                   ✓ Todos los módulos
                 </button>
-                <button type="button" class="btn btn-sm btn-outline-custom py-0.5 px-2" style="font-size: 0.72rem; border-radius: 6px;" onclick="marcarModulos('pack')">
+                <button type="button" class="btn btn-sm btn-outline-custom py-0.5 px-2" style="font-size: 0.72rem;" onclick="marcarModulos('pack')">
                   ⚡ Pack Inicial (6)
                 </button>
-                <button type="button" class="btn btn-sm btn-outline-custom py-0.5 px-2" style="font-size: 0.72rem; border-radius: 6px;" onclick="marcarModulos('ninguno')">
+                <button type="button" class="btn btn-sm btn-outline-custom py-0.5 px-2" style="font-size: 0.72rem;" onclick="marcarModulos('ninguno')">
                   ✕ Quitar todos
                 </button>
               </div>
@@ -492,8 +481,7 @@
             <div class="row g-2" id="contenedorModulos">
               {% for mod_key, mod_label in modulos_disponibles %}
               <div class="col-sm-6 col-md-4">
-                <div class="p-2 rounded-3 h-100 d-flex align-items-center gap-2"
-                     style="background: rgba(255, 255, 255, 0.03); border: 1px solid var(--tv-border); font-size: 0.78rem;">
+                <div class="p-2 h-100 d-flex align-items-center gap-2 sa-subtle-box" style="font-size: 0.78rem;">
                   <input type="checkbox" name="modulos" value="{{ mod_key }}" id="mod_{{ mod_key }}" class="form-check-input modulo-chk m-0">
                   <label for="mod_{{ mod_key }}" class="text-white mb-0 text-truncate fw-medium" title="{{ mod_label }}">
                     {{ mod_label }}
@@ -508,11 +496,10 @@
 
         <!-- Footer del Modal -->
         <div class="modal-footer p-3 border-top d-flex justify-content-end gap-2" style="border-color: var(--tv-border) !important; background: var(--tv-surface-subtle);">
-          <button type="button" class="btn btn-outline-custom px-4" data-bs-dismiss="modal" style="border-radius: 10px;">
+          <button type="button" class="btn btn-outline-custom px-4" data-bs-dismiss="modal">
             Cancelar
           </button>
-          <button type="submit" id="btnSubmitPlan" class="btn fw-bold px-4 text-white d-inline-flex align-items-center gap-1.5"
-                  style="background: #800020; border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 10px; box-shadow: 0 4px 14px rgba(128, 0, 32, 0.35);">
+          <button type="submit" id="btnSubmitPlan" class="btn btn-dash-primary fw-bold px-4 d-inline-flex align-items-center gap-1.5">
             <i class="bi bi-check-lg"></i>
             <span id="btnSubmitText">Guardar Nuevo Plan</span>
           </button>

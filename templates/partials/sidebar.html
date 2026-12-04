@@ -23,7 +23,7 @@
     <input type="text" id="sidebarSearchInput" placeholder="Buscar módulo..." autocomplete="off" aria-label="Buscar módulo">
   </div>
 
-  <!-- LOS 4 MENÚS DESPLEGABLES (1. PLANIFICACIÓN, 2. CONSULTAS, 3. CONTABILIDAD FISCAL, 4. CUENTA) -->
+  <!-- LOS 4 MENÚS DESPLEGABLES (CUENTA, 1. CONTABILIDAD FISCAL, 2. PLANIFICACIÓN FISCAL, 3. CONSULTAS FISCALES) -->
   <div class="sidebar-scroll" id="sidebarNavScroll">
     <nav class="sidebar-nav" aria-label="Menú principal de 4 secciones">
       <div class="px-2 pb-2">
@@ -34,32 +34,10 @@
         </a>
       </div>
 
-      {% for grupo, lista_modulos in MENU_MODULOS %}
-      <details class="sidebar-menu-group" data-menu-group="{{ forloop.counter }}" open>
+      <!-- CUENTA -->
+      <details class="sidebar-menu-group" data-menu-group="cuenta" open>
         <summary class="sidebar-heading sidebar-dropdown-toggle">
-          <span>{{ forloop.counter }}. {{ grupo|upper }}</span>
-          <i class="bi bi-chevron-down sidebar-chevron"></i>
-        </summary>
-        <div class="sidebar-submenu">
-          {% for m in lista_modulos %}
-            <a class="nav-link {% if request.resolver_match.app_name == m.app %}active{% endif %} {% if not empresas_usuario %}opacity-75{% endif %}"
-               href="{{ m.url }}"
-               title="{{ m.descripcion }}">
-              <i class="bi {{ m.icono }}"></i>
-              <span class="text-truncate">{{ m.nombre }}</span>
-              {% if not empresas_usuario %}
-                <i class="bi bi-lock-fill ms-auto text-muted" style="font-size: 0.72rem;" title="Registre una empresa para activar"></i>
-              {% endif %}
-            </a>
-          {% endfor %}
-        </div>
-      </details>
-      {% endfor %}
-
-      <!-- 4. CUENTA -->
-      <details class="sidebar-menu-group" data-menu-group="4" open>
-        <summary class="sidebar-heading sidebar-dropdown-toggle">
-          <span>4. CUENTA</span>
+          <span>CUENTA</span>
           <i class="bi bi-chevron-down sidebar-chevron"></i>
         </summary>
         <div class="sidebar-submenu">
@@ -83,17 +61,37 @@
           </a>
         </div>
       </details>
+
+      {% for grupo, lista_modulos in MENU_MODULOS %}
+      <details class="sidebar-menu-group" data-menu-group="{{ forloop.counter }}" open>
+        <summary class="sidebar-heading sidebar-dropdown-toggle">
+          <span>{{ forloop.counter }}. {{ grupo|upper }}</span>
+          <i class="bi bi-chevron-down sidebar-chevron"></i>
+        </summary>
+        <div class="sidebar-submenu">
+          {% for m in lista_modulos %}
+            <a class="nav-link {% if request.resolver_match.app_name == m.app %}active{% endif %} {% if not empresas_usuario %}opacity-75{% endif %}"
+               href="{{ m.url }}"
+               title="{{ m.descripcion }}">
+              <i class="bi {{ m.icono }}"></i>
+              <span class="text-truncate">{{ m.nombre }}</span>
+              {% if not empresas_usuario %}
+                <i class="bi bi-lock-fill ms-auto text-muted" style="font-size: 0.72rem;" title="Registre una empresa para activar"></i>
+              {% endif %}
+            </a>
+          {% endfor %}
+        </div>
+      </details>
+      {% endfor %}
     </nav>
   </div>
 
   <!-- Pie del Sidebar -->
   <div class="sidebar-footer">
-    <div class="brand-badge">
-      <div class="brand-dots">
-        <span></span><span></span><span></span>
-      </div>
+    <a href="{% url 'usuarios:mi_cuenta' %}" class="brand-badge text-decoration-none" title="Ir a Mi cuenta" style="color: inherit;">
+      <i class="bi bi-person-circle" style="font-size: 1rem; opacity: 0.9;"></i>
       <span class="text-truncate" style="max-width: 145px;">{{ user.nombre_mostrar }}</span>
-    </div>
+    </a>
     <form method="post" action="{% url 'usuarios:logout' %}" class="m-0">
       {% csrf_token %}
       <button type="submit" class="btn btn-link btn-sm p-0 text-decoration-none fw-semibold" style="font-size: 0.78rem; color: #E05252;" title="Cerrar sesión">

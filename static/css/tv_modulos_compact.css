@@ -819,3 +819,66 @@ html:root:root body .spinner-border {
     display: none !important;
   }
 }
+
+/* ==========================================================================
+   ALINEACIÓN LINEAL UNIFORME EN FORMULARIOS Y KPIs DE TODOS LOS MÓDULOS
+   ========================================================================== */
+.g:has(> div > input, > div > select, > label),
+.grid:has(> div > input, > div > select, > label),
+.f,
+.form,
+.form-grid,
+.fm,
+.two,
+.row {
+  align-items: stretch !important;
+}
+
+.g > div:has(> label):has(> input, > select),
+.grid > div:has(> label):has(> input, > select),
+.f > div:has(> label):has(> input, > select),
+.form > div:has(> label):has(> input, > select),
+.form-grid > div:has(> label):has(> input, > select),
+.row > div:has(> label):has(> input, > select),
+label.f {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  height: 100% !important;
+  min-width: 0;
+}
+
+.g:has(> div > input, > div > select, > label) label,
+.grid:has(> div > input, > div > select, > label) label,
+.f label,
+.form label,
+.form-grid label,
+.row label {
+  margin-top: 0 !important;
+  margin-bottom: 5px !important;
+  line-height: 1.25 !important;
+}
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not(.cell-input),
+select {
+  min-height: 38px !important;
+  padding: 6px 10px !important;
+  line-height: 1.3 !important;
+  box-sizing: border-box !important;
+}
+
+.g:has(> .k, > .kpi),
+.kpi-row,
+.kcards {
+  align-items: stretch !important;
+}
+
+.g:has(> .k, > .kpi) > .k,
+.g:has(> .k, > .kpi) > .kpi,
+.kpi-row > .k,
+.kpi-row > .kpi,
+.kcards > .k {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+}

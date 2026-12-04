@@ -34,6 +34,7 @@ MODULOS_DISPONIBLES = [
     ('conciliacion', 'Conciliación bancaria'),
     ('conciliacion_islr', 'Conciliacion Fiscal Pro'),
     ('precios_transferencia', 'Precios de Transferencia'),
+    ('fiscal_caja', 'Caja Fiscal'),
 ]
 
 

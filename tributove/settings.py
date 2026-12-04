@@ -154,6 +154,7 @@ MODULOS_APPS = [
     'apps.cedula_fiscal',
     'apps.conciliacion_islr',
     'apps.precios_transferencia',
+    'apps.fiscal_caja',
 ]
 
 INSTALLED_APPS = DJANGO_APPS + SISTEMA_APPS + MODULOS_APPS

@@ -13,10 +13,10 @@
        BARRA DE NAVEGACIÓN SUPERIOR (AZUL REAL EJECUTIVO)
        ======================================================================== -->
   <header class="landing-header">
-    <div class="container d-flex align-items-center justify-content-between gap-3 py-2 py-lg-3">
+    <div class="container d-flex align-items-center justify-content-between gap-2 gap-sm-3 py-2 py-lg-3">
       <!-- Logo de la marca (Versión Blanca Oficial) -->
-      <a href="{% url 'core:landing' %}" class="d-flex align-items-center text-decoration-none flex-shrink-0">
-        <img src="{% static 'img/brand/ficonti-logo-horizontal-dark.png' %}?v=2" alt="FICONTI · Calcula. Anticipa. Decide." height="42" style="width: auto; max-width: 185px; object-fit: contain; display: block;">
+      <a href="{% url 'core:landing' %}" class="d-flex align-items-center text-decoration-none flex-shrink-0 landing-brand-link">
+        <img src="{% static 'img/brand/ficonti-logo-horizontal-dark.png' %}?v=2" alt="FICONTI · Calcula. Anticipa. Decide." height="42" class="landing-header-logo">
       </a>
 
       <!-- Menú Central Desktop -->
@@ -41,7 +41,8 @@
           </a>
         {% else %}
           <a href="{% url 'usuarios:login' %}" class="btn btn-nav-cta">
-            <span>Ingresar al Sistema</span>
+            <span class="d-none d-sm-inline">Ingresar al Sistema</span>
+            <span class="d-sm-none">Ingresar</span>
             <i class="bi bi-arrow-right"></i>
           </a>
         {% endif %}
@@ -58,14 +59,32 @@
         </button>
 
         <nav id="landing-mobile-menu" class="landing-mobile-popover" popover="auto" aria-label="Navegación móvil">
+          <div class="landing-mobile-popover-head">
+            <span>Navegación</span>
+            <button type="button" class="landing-mobile-close" popovertarget="landing-mobile-menu" popovertargetaction="hide" aria-label="Cerrar menú">
+              <i class="bi bi-x-lg" aria-hidden="true"></i>
+            </button>
+          </div>
           <ul class="list-unstyled mb-0 d-flex flex-column gap-1">
-            <li><a href="#hero" class="landing-mobile-link">Inicio</a></li>
-            <li><a href="#solucion" class="landing-mobile-link">Servicios</a></li>
-            <li><a href="#modulos" class="landing-mobile-link">Módulos Fiscales</a></li>
-            <li><a href="#garantia" class="landing-mobile-link">Sistema</a></li>
-            <li><a href="#instalar" class="landing-mobile-link">Instalar App</a></li>
-            <li><a href="#planes" class="landing-mobile-link">Planes y Precios</a></li>
+            <li><a href="#hero" class="landing-mobile-link"><i class="bi bi-house-door"></i><span>Inicio</span></a></li>
+            <li><a href="#solucion" class="landing-mobile-link"><i class="bi bi-stars"></i><span>Servicios</span></a></li>
+            <li><a href="#garantia" class="landing-mobile-link"><i class="bi bi-laptop"></i><span>Sistema</span></a></li>
+            <li><a href="#modulos" class="landing-mobile-link"><i class="bi bi-grid-1x2"></i><span>Módulos Fiscales</span></a></li>
+            <li><a href="#instalar" class="landing-mobile-link"><i class="bi bi-phone"></i><span>Instalar App</span></a></li>
+            <li><a href="#planes" class="landing-mobile-link"><i class="bi bi-tags"></i><span>Planes y Precios</span></a></li>
           </ul>
+          <div class="landing-mobile-popover-foot">
+            {% if user.is_authenticated %}
+              <a href="{% url 'empresas:resumen' %}" class="btn btn-landing-explore w-100">Ir a Mi Panel</a>
+            {% elif superadmin_actual %}
+              <a href="{% url 'superadmin:panel' %}" class="btn btn-landing-explore w-100">Ir al Panel Admin</a>
+            {% else %}
+              <a href="{% url 'usuarios:login' %}" class="btn btn-landing-explore w-100">
+                <span>Ingresar al Sistema</span>
+                <i class="bi bi-arrow-right"></i>
+              </a>
+            {% endif %}
+          </div>
         </nav>
       </div>
     </div>
@@ -79,10 +98,10 @@
       <div class="row align-items-center g-0">
 
         <!-- Columna Izquierda: Titular Editorial + CTAs (Fiel a la referencia) -->
-        <div class="col-lg-7 py-5 pe-lg-4">
+        <div class="col-lg-7 hero-copy-col pt-4 pb-2 py-lg-5 pe-lg-4">
           <h1 class="hero-heading mb-3">
-            Transforma tu Gestión<br>
-            Fiscal con Soluciones<br>
+            Transforma tu Gestión<br class="d-none d-sm-inline">
+            Fiscal con Soluciones<br class="d-none d-sm-inline">
             Profesionales
           </h1>
 
@@ -90,7 +109,7 @@
             Automatiza retenciones ISLR (Decreto 1.808) e IVA, controla tu calendario de Sujetos Pasivos Especiales y sincroniza la tasa oficial BCV en un solo panel.
           </p>
 
-          <div class="d-flex flex-wrap align-items-center gap-2 gap-sm-3">
+          <div class="hero-cta-group d-flex flex-wrap align-items-center gap-2 gap-sm-3">
             {% if user.is_authenticated %}
               <a href="{% url 'empresas:resumen' %}" class="btn btn-hero-primary">
                 <span>Ir a Mi Panel</span>
@@ -227,16 +246,16 @@
   <!-- ========================================================================
        SECCIÓN 3: SHOWCASE CON GRÁFICA & "PLATAFORMA CONFIABLE"
        ======================================================================== -->
-  <section class="landing-section-ice py-5 position-relative" id="garantia">
-    <div class="container py-3">
-      <div class="row align-items-center g-5">
+  <section class="landing-section-ice py-4 py-lg-5 position-relative" id="garantia">
+    <div class="container py-2 py-lg-3">
+      <div class="row align-items-center g-4 g-lg-5">
 
         <!-- Columna Izquierda: Mockups Reales en Laptop del Sistema FICONTI (Sin borde azul, más grande) -->
-        <div class="col-lg-7">
+        <div class="col-lg-7 showcase-visual-col">
           <div class="device-showcase-stage" id="deviceShowcaseStage">
-            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+            <div class="showcase-stage-head d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
               <span class="badge-blue-soft"><i class="bi bi-laptop me-1"></i>Vista del Sistema</span>
-              <div class="d-inline-flex flex-wrap gap-1" role="group" aria-label="Vistas del sistema">
+              <div class="showcase-tabs-group d-inline-flex flex-wrap gap-1" role="group" aria-label="Vistas del sistema">
                 <button type="button" class="stage-phone-tab active"
                         data-laptop-src="{% static 'img/mockups/resumen-laptop.png' %}"
                         data-laptop-alt="Vista en computadora del Resumen de Empresas en FICONTI">Resumen</button>
@@ -264,7 +283,7 @@
         </div>
 
         <!-- Columna Derecha: Copy -->
-        <div class="col-lg-5 ps-lg-4">
+        <div class="col-lg-5 ps-lg-4 showcase-copy-col">
           <div class="rating-stars mb-2">
             <i class="bi bi-star-fill text-warning"></i>
             <i class="bi bi-star-fill text-warning"></i>
@@ -286,7 +305,7 @@
             Gestiona carteras completas de clientes, exporta cédulas de auditoría y comparte comprobantes por WhatsApp o correo en un par de clics.
           </p>
 
-          <div class="d-flex flex-wrap align-items-center gap-3 pt-2">
+          <div class="showcase-cta-row d-flex flex-wrap align-items-center gap-3 pt-2">
             <a href="{% url 'usuarios:login' %}" class="btn btn-landing-explore px-4 py-2">
               <span>Comenzar Ahora</span>
               <i class="bi bi-arrow-right-short fs-5"></i>
@@ -667,7 +686,7 @@
             </p>
           </div>
           <div class="col-lg-4 text-lg-end">
-            <div class="d-flex flex-wrap gap-2 justify-content-lg-end">
+            <div class="cta-actions-group d-flex flex-wrap gap-2 justify-content-lg-end">
               <a href="{% url 'usuarios:login' %}" class="btn btn-cta-white">
                 <span>Comenzar Ahora</span>
                 <i class="bi bi-arrow-right ms-1"></i>
@@ -723,6 +742,42 @@
     <i class="bi bi-arrow-up"></i>
   </button>
 
+  <!-- Dock Flotante de WhatsApp + Notificación CTA al cargar -->
+  <div class="landing-wa-dock" id="landingWaDock">
+    <div class="landing-wa-toast" id="landingWaToast" role="status" aria-live="polite">
+      <button type="button" class="landing-wa-toast-close" id="landingWaToastClose" aria-label="Cerrar aviso de WhatsApp">
+        <i class="bi bi-x" aria-hidden="true"></i>
+      </button>
+      <a
+        href="https://wa.me/{{ config_pago.contacto|default:'' }}?text=Hola%2C%20quisiera%20informaci%C3%B3n%20sobre%20FICONTI"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="landing-wa-toast-link"
+      >
+        <div class="landing-wa-toast-head">
+          <span class="landing-wa-online-dot" aria-hidden="true"></span>
+          <span>Asesoría FICONTI</span>
+        </div>
+        <div class="landing-wa-toast-title">¿Tienes dudas? ¡Comunícate con nosotros!</div>
+        <div class="landing-wa-toast-cta">
+          <span>Escribir por WhatsApp</span>
+          <i class="bi bi-arrow-right-short" aria-hidden="true"></i>
+        </div>
+      </a>
+    </div>
+
+    <a
+      href="https://wa.me/{{ config_pago.contacto|default:'' }}?text=Hola%2C%20quisiera%20informaci%C3%B3n%20sobre%20FICONTI"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="landing-wa-fab"
+      aria-label="Comunícate con nosotros por WhatsApp"
+      title="Comunícate con nosotros por WhatsApp"
+    >
+      <i class="bi bi-whatsapp" aria-hidden="true"></i>
+    </a>
+  </div>
+
 </div>
 
 <!-- ========================================================================
@@ -750,12 +805,14 @@
 
   html {
     scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
   }
 
   body {
     background-color: var(--fc-bg-hero) !important;
     color: var(--fc-ink) !important;
     overflow-x: clip;
+    overflow-wrap: break-word;
   }
 
   .landing-wrapper {
@@ -857,29 +914,108 @@
       display: inline-flex !important;
     }
   }
+  .landing-header-logo {
+    width: auto;
+    max-width: 175px;
+    height: 38px;
+    object-fit: contain;
+    display: block;
+  }
+
   .landing-mobile-popover {
     position: fixed;
-    inset: 4.35rem 1rem auto auto;
-    inline-size: min(85dvw, 18rem);
+    inset: 4.15rem 0.75rem auto 0.75rem;
+    inline-size: min(calc(100dvw - 1.5rem), 22rem);
+    margin-inline-start: auto;
     background: #FFFFFF;
-    border: 1.5px solid var(--fc-border-blue);
-    border-radius: 14px;
-    padding: 0.65rem;
-    box-shadow: 0 20px 40px -12px rgba(13, 17, 136, 0.3);
-    margin: 0;
+    border: 1.5px solid var(--fc-border-soft);
+    border-radius: 18px;
+    padding: 0.75rem;
+    box-shadow: 0 24px 48px -12px rgba(13, 17, 136, 0.32);
+    margin-block: 0;
+    opacity: 0;
+    transform: translateY(-10px) scale(0.97);
+    transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), display 0.22s ease, overlay 0.22s ease;
+    transition-behavior: allow-discrete;
+  }
+  .landing-mobile-popover:popover-open {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  @starting-style {
+    .landing-mobile-popover:popover-open {
+      opacity: 0;
+      transform: translateY(-10px) scale(0.97);
+    }
+  }
+  .landing-mobile-popover::backdrop {
+    background: rgba(9, 13, 110, 0.35);
+    backdrop-filter: blur(4px);
+    opacity: 0;
+    transition: opacity 0.22s ease, display 0.22s ease, overlay 0.22s ease;
+    transition-behavior: allow-discrete;
+  }
+  .landing-mobile-popover:popover-open::backdrop {
+    opacity: 1;
+  }
+  @starting-style {
+    .landing-mobile-popover:popover-open::backdrop {
+      opacity: 0;
+    }
+  }
+  .landing-mobile-popover-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.25rem 0.5rem 0.6rem;
+    margin-bottom: 0.35rem;
+    border-bottom: 1px solid #E2E8F0;
+    font-size: 0.74rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #64748B;
+  }
+  .landing-mobile-close {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    border: 1px solid #E2E8F0;
+    background: #F8FAFC;
+    color: #334155;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
   }
   .landing-mobile-link {
-    display: block;
-    padding: 0.58rem 0.85rem;
-    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    min-height: 44px;
+    padding: 0.55rem 0.85rem;
+    border-radius: 11px;
     color: var(--fc-ink);
     font-weight: 600;
-    font-size: 0.9rem;
+    font-size: 0.92rem;
     text-decoration: none;
+    transition: background-color 0.15s ease, color 0.15s ease;
   }
-  .landing-mobile-link:hover {
+  .landing-mobile-link i {
+    color: var(--fc-blue-royal);
+    font-size: 1rem;
+    width: 1.15rem;
+    text-align: center;
+  }
+  .landing-mobile-link:hover,
+  .landing-mobile-link.is-active {
     background: #EFF6FF;
     color: var(--fc-blue-royal);
+  }
+  .landing-mobile-popover-foot {
+    margin-top: 0.65rem;
+    padding-top: 0.65rem;
+    border-top: 1px solid #E2E8F0;
   }
 
   /* Botones de acción (superando regla global de tributove.css) */
@@ -968,12 +1104,14 @@
     line-height: 1.12;
     letter-spacing: -0.025em;
     color: #0B122E;
+    text-wrap: balance;
   }
   .hero-subtext {
     color: #475569;
     font-size: 0.96rem;
     line-height: 1.6;
     max-width: 46ch;
+    text-wrap: pretty;
   }
   .hero-portrait-wrap {
     position: relative;
@@ -1674,17 +1812,25 @@
   /* Módulos Bento con Filtro Interactivo */
   html:root:root body .landing-wrapper .modules-filter-bar {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap !important;
     align-items: center;
-    gap: 0.4rem;
+    gap: 0.35rem;
     width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
     background: #F1F5F9;
-    padding: 0.4rem;
-    border-radius: 16px !important;
+    padding: 0.38rem;
+    border-radius: 14px !important;
     border: 1px solid #E2E8F0;
   }
+  html:root:root body .landing-wrapper .modules-filter-bar::-webkit-scrollbar {
+    display: none;
+  }
   html:root:root body .landing-wrapper .module-filter-btn {
-    flex: 1 1 auto;
+    flex: 1 0 auto;
     text-align: center;
     border: none !important;
     background: transparent !important;
@@ -1707,73 +1853,102 @@
     box-shadow: 0 6px 14px -6px rgba(11, 18, 46, 0.45) !important;
   }
   html:root:root body .landing-wrapper .module-bento-card {
-    background: #FFFFFF;
-    border: 1px solid #E2E8F0;
+    position: relative;
+    background: linear-gradient(180deg, #FFFFFF 0%, #F8FAFF 100%);
+    border: 1px solid #DCE6F5;
+    border-top: 3px solid #CBD5E1;
     border-radius: 20px !important;
-    padding: 1.5rem;
+    padding: 1.5rem 1.45rem;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     gap: 1.25rem;
-    box-shadow: 0 10px 24px -18px rgba(15, 23, 42, 0.14);
-    transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    box-shadow: 0 10px 26px -16px rgba(13, 17, 136, 0.14), 0 2px 6px -2px rgba(15, 23, 42, 0.04);
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease, box-shadow 0.24s ease, background 0.22s ease;
+  }
+  html:root:root body .landing-wrapper .module-bento-card.tv-reveal:not(.is-visible) {
+    transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
   }
   html:root:root body .landing-wrapper .module-bento-card:hover {
-    transform: translateY(-4px);
+    transform: translateY(-5px);
+    background: #FFFFFF;
     border-color: #93C5FD;
-    box-shadow: 0 20px 36px -18px rgba(37, 99, 235, 0.24);
+    border-top-color: #2563EB;
+    box-shadow: 0 22px 40px -18px rgba(37, 99, 235, 0.26), 0 4px 12px -4px rgba(13, 17, 136, 0.08);
+  }
+  html:root:root body .landing-wrapper .module-bento-card h5 {
+    font-size: 1.06rem;
+    letter-spacing: -0.015em;
+  }
+  html:root:root body .landing-wrapper .module-bento-card p {
+    line-height: 1.55;
   }
   html:root:root body .landing-wrapper .module-norm-tag {
-    background: #F8FAFC;
-    color: #334155;
-    border: 1px solid #E2E8F0;
+    background: #F1F5FF;
+    color: #1E3A8A;
+    border: 1px solid #DBEAFE;
     border-radius: 999px !important;
     font-size: 0.7rem;
     font-weight: 700;
-    padding: 0.24rem 0.65rem;
+    padding: 0.26rem 0.7rem;
     white-space: nowrap;
   }
   .module-card-foot {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding-top: 0.85rem;
-    border-top: 1px solid #F1F5F9;
+    padding-top: 0.9rem;
+    border-top: 1px solid #EEF2F8;
   }
   .module-index {
-    font-size: 0.76rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 28px;
+    height: 24px;
+    padding: 0 0.4rem;
+    border-radius: 6px;
+    background: #F1F5F9;
+    font-size: 0.72rem;
     font-weight: 800;
-    color: #94A3B8;
+    color: #64748B;
     font-variant-numeric: tabular-nums;
   }
-  .module-foot-link {
-    font-size: 0.78rem;
+  html:root:root body .landing-wrapper .module-foot-link {
+    font-size: 0.76rem;
     font-weight: 700;
-    color: #2563EB;
+    color: #1D4ED8;
+    background: #EFF6FF;
+    border: 1px solid #DBEAFE;
+    border-radius: 999px !important;
+    padding: 0.38rem 0.9rem;
     text-decoration: none;
     display: inline-flex;
     align-items: center;
-    gap: 0.3rem;
-    transition: gap 0.18s ease, color 0.18s ease;
+    gap: 0.35rem;
+    transition: gap 0.18s ease, background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
   }
-  .module-bento-card:hover .module-foot-link {
+  html:root:root body .landing-wrapper .module-bento-card:hover .module-foot-link {
     gap: 0.5rem;
-    color: #0D1188;
+    background: #0D1188;
+    border-color: #0D1188;
+    color: #FFFFFF;
   }
 
   .module-icon-box {
-    width: 44px;
-    height: 44px;
+    width: 46px;
+    height: 46px;
     border: 1.5px solid;
-    border-radius: 12px;
+    border-radius: 13px;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.18rem;
-    transition: transform 0.2s ease;
+    font-size: 1.2rem;
+    box-shadow: 0 6px 14px -8px rgba(15, 23, 42, 0.22);
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
   }
   .module-bento-card:hover .module-icon-box {
-    transform: scale(1.06);
+    transform: scale(1.07) rotate(-2deg);
   }
 
   /* Pricing Cards */
@@ -1903,9 +2078,205 @@
     .feature-card-highlight {
       transform: none;
     }
+    .stage-laptop-img {
+      transform: scale(1);
+    }
+    .landing-hero-section {
+      background: linear-gradient(180deg, #F3F6FA 0%, #E8EEF5 60%, #DCE4ED 100%);
+    }
+    .hero-copy-col {
+      text-align: center;
+    }
+    .hero-subtext {
+      margin-inline: auto;
+    }
+    .hero-cta-group {
+      justify-content: center;
+    }
+    .hero-portrait-wrap {
+      height: clamp(275px, 68vw, 350px);
+    }
+    .hero-portrait-img {
+      mix-blend-mode: multiply;
+      -webkit-mask-image:
+        linear-gradient(to right, transparent 0%, #000 18%, #000 82%, transparent 100%),
+        linear-gradient(to bottom, transparent 0%, #000 14%, #000 72%, transparent 100%);
+      -webkit-mask-composite: source-in;
+      mask-image:
+        linear-gradient(to right, transparent 0%, #000 18%, #000 82%, transparent 100%),
+        linear-gradient(to bottom, transparent 0%, #000 14%, #000 72%, transparent 100%);
+      mask-composite: intersect;
+    }
+    .landing-cta-card {
+      text-align: center;
+    }
+    .landing-cta-desc {
+      margin-inline: auto;
+    }
+    .cta-actions-group {
+      justify-content: center !important;
+    }
+  }
+
+  @media (max-width: 767.98px) {
+    .landing-header-logo {
+      max-width: 138px;
+      height: 32px;
+    }
+    html:root:root body .landing-wrapper .btn-nav-cta {
+      padding: 0.45rem 0.95rem !important;
+      font-size: 0.8rem !important;
+      min-height: 44px;
+    }
+    html:root:root body .landing-wrapper .btn-nav-menu {
+      min-width: 44px;
+      min-height: 44px;
+    }
+    .landing-mobile-popover {
+      inset: calc(4.25rem + env(safe-area-inset-top, 0px)) max(0.75rem, env(safe-area-inset-right, 0px)) auto max(0.75rem, env(safe-area-inset-left, 0px));
+    }
+    .landing-section-white.py-5,
+    .landing-section-ice.py-5,
+    .landing-section-plans.py-5,
+    .landing-cta-band.py-5,
+    .landing-footer.py-5 {
+      padding-top: 2.5rem !important;
+      padding-bottom: 2.5rem !important;
+    }
+    .landing-section-white .container.py-3,
+    .landing-section-ice .container.py-3,
+    .landing-section-plans .container.py-3 {
+      padding-top: 0 !important;
+      padding-bottom: 0 !important;
+    }
+    html:root:root body .landing-wrapper .bento-card {
+      min-height: auto;
+      padding: 1.2rem 1.15rem;
+      gap: 1rem;
+      border-radius: 18px !important;
+    }
+    html:root:root body .landing-wrapper .bento-btn-dark,
+    html:root:root body .landing-wrapper .bento-btn-light,
+    html:root:root body .landing-wrapper .bento-btn-white,
+    html:root:root body .landing-wrapper .bento-chip-soft,
+    html:root:root body .landing-wrapper .bento-chip-navy {
+      min-height: 38px;
+      display: inline-flex;
+      align-items: center;
+    }
+    html:root:root body .landing-wrapper .modules-filter-bar {
+      display: flex !important;
+      flex-wrap: nowrap !important;
+      justify-content: flex-start !important;
+      overflow-x: auto !important;
+      overscroll-behavior-x: contain;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      scroll-snap-type: x proximity;
+      max-width: 100%;
+      width: 100%;
+    }
+    html:root:root body .landing-wrapper .modules-filter-bar::-webkit-scrollbar {
+      display: none;
+    }
+    html:root:root body .landing-wrapper .module-filter-btn {
+      flex: 0 0 auto !important;
+      scroll-snap-align: start;
+      min-height: 40px;
+      padding: 0.42rem 0.8rem !important;
+      font-size: 0.76rem !important;
+    }
+    html:root:root body .landing-wrapper .module-bento-card {
+      padding: 1.15rem;
+      gap: 0.9rem;
+      border-radius: 16px !important;
+    }
+    html:root:root body .landing-wrapper .module-foot-link {
+      min-height: 38px;
+      padding: 0.38rem 0.9rem;
+    }
+    .feature-card-light {
+      padding: 1.25rem 1.15rem;
+    }
+    .landing-pricing-card {
+      padding: 1.35rem !important;
+    }
+    .landing-pricing-card .btn {
+      min-height: 46px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .section-title {
+      font-size: clamp(1.45rem, 6vw, 1.95rem);
+    }
+    .section-desc {
+      font-size: 0.92rem;
+      text-wrap: pretty;
+    }
+    .landing-footer {
+      text-align: center;
+    }
+    .landing-footer-desc {
+      margin-inline: auto;
+    }
+    .landing-footer .d-flex.flex-wrap {
+      justify-content: center;
+    }
+    .landing-footer-link {
+      padding: 0.35rem 0.5rem;
+    }
   }
 
   @media (max-width: 575.98px) {
+    .hero-heading {
+      font-size: clamp(1.7rem, 7.2vw, 2.2rem);
+      line-height: 1.14;
+    }
+    .hero-subtext {
+      font-size: 0.92rem;
+    }
+    .hero-portrait-wrap {
+      height: clamp(260px, 68vw, 320px);
+    }
+    .hero-cta-group .btn-hero-primary,
+    .hero-cta-group .btn-hero-secondary,
+    .cta-actions-group .btn-cta-white,
+    .cta-actions-group .btn-cta-glass {
+      width: 100%;
+      justify-content: center;
+      min-height: 48px;
+    }
+    .showcase-stage-head {
+      flex-direction: column;
+      align-items: center !important;
+      gap: 0.65rem !important;
+    }
+    .showcase-tabs-group {
+      width: 100%;
+      justify-content: center;
+    }
+    html:root:root body .landing-wrapper .stage-phone-tab {
+      min-height: 40px;
+      padding: 0.4rem 0.85rem;
+      font-size: 0.74rem;
+    }
+    .showcase-copy-col {
+      text-align: center;
+    }
+    .showcase-cta-row {
+      flex-direction: column;
+      align-items: stretch !important;
+      gap: 0.75rem !important;
+    }
+    .showcase-cta-row .btn-landing-explore {
+      width: 100%;
+      min-height: 48px;
+    }
+    .showcase-cta-row .landing-text-link {
+      justify-content: center;
+      min-height: 44px;
+    }
     .hero-visual-container {
       padding-top: 0;
       padding-bottom: 0;
@@ -1921,6 +2292,39 @@
     .hero-trust-divider {
       display: none;
     }
+    html:root:root body .landing-wrapper .landing-back-top {
+      right: max(1rem, env(safe-area-inset-right, 1rem));
+      bottom: calc(4.85rem + env(safe-area-inset-bottom, 0px));
+      width: 44px;
+      height: 44px;
+    }
+    .landing-wa-dock {
+      right: max(1rem, env(safe-area-inset-right, 1rem));
+      bottom: max(1rem, env(safe-area-inset-bottom, 1rem));
+      gap: 0.55rem;
+    }
+    html:root:root body .landing-wrapper .landing-wa-toast {
+      max-width: calc(100dvw - 6.1rem);
+      padding: 0.65rem 1.8rem 0.65rem 0.85rem;
+    }
+    .landing-wa-toast-title {
+      font-size: 0.78rem;
+    }
+    html:root:root body .landing-wrapper .landing-wa-fab {
+      width: 50px;
+      height: 50px;
+      font-size: 1.45rem;
+    }
+  }
+
+  @media (pointer: coarse) {
+    html:root:root body .landing-wrapper .btn-nav-cta,
+    html:root:root body .landing-wrapper .btn-nav-menu,
+    html:root:root body .landing-wrapper .module-filter-btn,
+    html:root:root body .landing-wrapper .stage-phone-tab,
+    html:root:root body .landing-wrapper .landing-mobile-link {
+      min-height: 44px;
+    }
   }
 
   /* Header con elevación al hacer scroll */
@@ -1933,42 +2337,112 @@
 
   /* Secuencia de entrada del Hero */
   .landing-hero-section .hero-heading {
-    animation: heroFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.05s both;
+    animation: heroFadeUp 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.04s both;
   }
   .landing-hero-section .hero-subtext {
-    animation: heroFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.16s both;
+    animation: heroFadeUp 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.14s both;
   }
   .landing-hero-section .btn-hero-primary,
   .landing-hero-section .btn-hero-secondary {
-    animation: heroFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.26s both;
+    animation: heroFadeUp 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.24s both;
   }
   .landing-hero-section .hero-portrait-img {
-    animation: heroPortraitIn 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
+    animation: heroPortraitIn 1s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
   }
   @keyframes heroFadeUp {
-    from { opacity: 0; transform: translateY(20px); }
+    from { opacity: 0; transform: translateY(14px); }
     to { opacity: 1; transform: translateY(0); }
   }
   @keyframes heroPortraitIn {
-    from { opacity: 0; transform: translateY(24px) scale(0.98); }
+    from { opacity: 0; transform: translateY(16px) scale(0.99); }
     to { opacity: 1; transform: translateY(0) scale(1); }
   }
 
-  /* Revelado progresivo al hacer scroll (IntersectionObserver) */
+  /* Revelado progresivo por sección con estilos variados (IntersectionObserver) */
   .tv-reveal {
     opacity: 0;
-    transform: translateY(24px);
-    transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    transform: translate3d(0, 16px, 0);
+    transition:
+      opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: opacity, transform;
+  }
+  .tv-reveal[data-reveal="scale"] {
+    transform: translate3d(0, 16px, 0) scale(0.975);
+  }
+  .tv-reveal[data-reveal="pop"] {
+    transform: translate3d(0, 14px, 0) scale(0.98);
+  }
+  .tv-reveal[data-reveal="blur"] {
+    transform: translate3d(0, 12px, 0) scale(0.99);
+  }
+  .tv-reveal[data-reveal="left"],
+  .tv-reveal[data-reveal="right"] {
+    transform: translate3d(0, 14px, 0) scale(0.99);
+  }
+  @media (min-width: 992px) {
+    .tv-reveal[data-reveal="left"] {
+      transform: translate3d(-20px, 0, 0) scale(0.99);
+    }
+    .tv-reveal[data-reveal="right"] {
+      transform: translate3d(20px, 0, 0) scale(0.99);
+    }
   }
   .tv-reveal.is-visible {
     opacity: 1;
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0) scale(1);
+    will-change: auto;
   }
+  .tv-reveal.is-visible .bento-icon,
+  .tv-reveal.is-visible .module-icon-box,
+  .tv-reveal.is-visible .step-icon-badge {
+    animation: iconSpringIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+  }
+  @keyframes iconSpringIn {
+    from { opacity: 0.6; transform: scale(0.92); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  /* Animaciones nativas vinculadas al scroll (CSS Scroll-Driven Animations) */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports ((animation-timeline: view()) and (animation-range: entry)) {
+      @keyframes tvHeroParallax {
+        from { transform: translate3d(0, 0, 0); opacity: 1; }
+        to { transform: translate3d(0, 16px, 0); opacity: 0.82; }
+      }
+      .landing-hero-section .hero-portrait-wrap {
+        animation: tvHeroParallax linear both;
+        animation-timeline: view();
+        animation-range: exit 0% exit 95%;
+      }
+
+      @keyframes tvShowcaseDepth {
+        entry 0% { transform: scale(0.97) translate3d(0, 12px, 0); }
+        cover 38% { transform: scale(1) translate3d(0, 0, 0); }
+      }
+      #garantia .stage-laptop-wrap {
+        animation: tvShowcaseDepth linear both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 38%;
+      }
+
+      @keyframes tvCtaElevate {
+        entry 0% { transform: scale(0.975) translate3d(0, 10px, 0); }
+        cover 34% { transform: scale(1) translate3d(0, 0, 0); }
+      }
+      .landing-cta-card {
+        animation: tvCtaElevate linear both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 34%;
+      }
+    }
+  }
+
   .module-pop-in {
-    animation: modulePop 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: modulePop 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
   @keyframes modulePop {
-    from { opacity: 0; transform: translateY(10px) scale(0.97); }
+    from { opacity: 0; transform: translateY(8px) scale(0.985); }
     to { opacity: 1; transform: translateY(0) scale(1); }
   }
 
@@ -1976,7 +2450,7 @@
   html:root:root body .landing-wrapper .landing-back-top {
     position: fixed;
     right: 1.35rem;
-    bottom: 1.35rem;
+    bottom: 5.35rem;
     z-index: 1030;
     width: 44px;
     height: 44px;
@@ -1993,7 +2467,7 @@
     transform: translateY(14px);
     pointer-events: none;
     cursor: pointer;
-    transition: opacity 0.25s ease, transform 0.25s ease, background-color 0.2s ease;
+    transition: opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1), transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease;
   }
   html:root:root body .landing-wrapper .landing-back-top.is-visible {
     opacity: 1;
@@ -2003,6 +2477,120 @@
   html:root:root body .landing-wrapper .landing-back-top:hover {
     background: #2563EB !important;
     transform: translateY(-2px);
+  }
+
+  /* Dock Flotante de WhatsApp + Notificación CTA */
+  .landing-wa-dock {
+    position: fixed;
+    right: 1.35rem;
+    bottom: 1.35rem;
+    z-index: 1035;
+    display: flex;
+    align-items: flex-end;
+    gap: 0.75rem;
+    pointer-events: none;
+  }
+  html:root:root body .landing-wrapper .landing-wa-fab {
+    pointer-events: auto;
+    width: 54px;
+    height: 54px;
+    border-radius: 50% !important;
+    background: linear-gradient(135deg, #25D366 0%, #16A34A 100%) !important;
+    color: #FFFFFF !important;
+    border: 2px solid #FFFFFF !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.6rem;
+    text-decoration: none !important;
+    box-shadow: 0 14px 28px -8px rgba(22, 163, 74, 0.55) !important;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, filter 0.2s ease;
+    flex-shrink: 0;
+  }
+  html:root:root body .landing-wrapper .landing-wa-fab:hover {
+    transform: translateY(-3px) scale(1.04);
+    filter: brightness(1.05);
+    box-shadow: 0 18px 34px -8px rgba(22, 163, 74, 0.65) !important;
+  }
+  html:root:root body .landing-wrapper .landing-wa-toast {
+    position: relative;
+    pointer-events: none;
+    background: #FFFFFF;
+    border: 1.5px solid #BBF7D0;
+    border-radius: 16px !important;
+    padding: 0.75rem 2rem 0.75rem 0.95rem;
+    max-width: 265px;
+    box-shadow: 0 18px 38px -12px rgba(15, 23, 42, 0.22), 0 4px 12px -4px rgba(22, 163, 74, 0.16) !important;
+    opacity: 0;
+    transform: translate3d(12px, 8px, 0) scale(0.96);
+    transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  html:root:root body .landing-wrapper .landing-wa-toast.is-visible {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    pointer-events: auto;
+  }
+  html:root:root body .landing-wrapper .landing-wa-toast-close {
+    position: absolute;
+    top: 0.4rem;
+    right: 0.4rem;
+    width: 24px;
+    height: 24px;
+    border-radius: 50% !important;
+    border: none;
+    background: #F1F5F9;
+    color: #64748B;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.95rem;
+    padding: 0;
+    cursor: pointer;
+    transition: background-color 0.18s ease, color 0.18s ease;
+  }
+  html:root:root body .landing-wrapper .landing-wa-toast-close:hover {
+    background: #E2E8F0;
+    color: #0F172A;
+  }
+  .landing-wa-toast-link {
+    display: block;
+    text-decoration: none !important;
+  }
+  .landing-wa-toast-head {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.38rem;
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #15803D;
+    margin-bottom: 0.2rem;
+  }
+  .landing-wa-online-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #22C55E;
+    box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.22);
+  }
+  .landing-wa-toast-title {
+    font-size: 0.82rem;
+    font-weight: 700;
+    line-height: 1.3;
+    color: #0B122E;
+    margin-bottom: 0.25rem;
+  }
+  .landing-wa-toast-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.15rem;
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: #16A34A;
+  }
+  .landing-wa-toast-link:hover .landing-wa-toast-cta {
+    text-decoration: underline;
   }
 
   /* Accesibilidad de foco con teclado */
@@ -2017,15 +2605,25 @@
       scroll-behavior: auto;
     }
     .tv-reveal,
+    .tv-reveal.is-visible .bento-icon,
+    .tv-reveal.is-visible .module-icon-box,
+    .tv-reveal.is-visible .step-icon-badge,
     .landing-hero-section .hero-heading,
     .landing-hero-section .hero-subtext,
     .landing-hero-section .btn-hero-primary,
     .landing-hero-section .btn-hero-secondary,
     .landing-hero-section .hero-portrait-img,
+    .landing-hero-section .hero-portrait-wrap,
+    #garantia .stage-laptop-wrap,
+    .landing-cta-card,
     .module-pop-in {
       animation: none !important;
       opacity: 1 !important;
       transform: none !important;
+      transition: none !important;
+    }
+    .landing-mobile-popover,
+    .landing-mobile-popover::backdrop {
       transition: none !important;
     }
     .btn-landing-explore,
@@ -2075,6 +2673,7 @@
     var header = document.querySelector('.landing-header');
     var backTopBtn = document.getElementById('backToTopBtn');
     var navLinks = document.querySelectorAll('.landing-nav-links .landing-nav-link');
+    var mobileNavLinks = document.querySelectorAll('.landing-mobile-popover .landing-mobile-link');
     var sections = Array.prototype.slice.call(document.querySelectorAll('section[id]'));
     var ticking = false;
 
@@ -2084,16 +2683,18 @@
       if (header) header.classList.toggle('is-scrolled', scrollY > 36);
       if (backTopBtn) backTopBtn.classList.toggle('is-visible', scrollY > 420);
 
-      // Scroll-spy para resaltar la sección activa en el navbar
-      if (sections.length && navLinks.length) {
+      // Scroll-spy para resaltar la sección activa en desktop y móvil
+      if (sections.length) {
         var currentId = sections[0].id;
         for (var i = 0; i < sections.length; i++) {
           var rect = sections[i].getBoundingClientRect();
           if (rect.top <= 140) currentId = sections[i].id;
         }
         navLinks.forEach(function(link) {
-          var isMatch = link.getAttribute('href') === '#' + currentId;
-          link.classList.toggle('active', isMatch);
+          link.classList.toggle('active', link.getAttribute('href') === '#' + currentId);
+        });
+        mobileNavLinks.forEach(function(link) {
+          link.classList.toggle('is-active', link.getAttribute('href') === '#' + currentId);
         });
       }
       ticking = false;
@@ -2113,28 +2714,72 @@
       });
     }
 
-    // 3. Animaciones escalonadas al entrar en pantalla (IntersectionObserver)
+    // 3. Animaciones escalonadas y diferenciadas por sección (IntersectionObserver)
     if (!prefersReduced && 'IntersectionObserver' in window) {
-      var revealTargets = document.querySelectorAll(
-        '.bento-card, .device-showcase-stage, .module-bento-card, .landing-pricing-card, .landing-cta-card, .section-title'
-      );
-      revealTargets.forEach(function(el) {
-        el.classList.add('tv-reveal');
+      var revealGroups = [
+        { selector: '.section-pill, .section-title, .section-desc', mode: 'blur' },
+        { selector: '.bento-card, .feature-card-light, .landing-pricing-card, .landing-cta-card', mode: 'scale' },
+        { selector: '.showcase-visual-col', mode: 'left' },
+        { selector: '.showcase-copy-col', mode: 'right' }
+      ];
+
+      var revealTargets = [];
+      revealGroups.forEach(function(group) {
+        document.querySelectorAll(group.selector).forEach(function(el) {
+          if (!el.classList.contains('tv-reveal')) {
+            el.classList.add('tv-reveal');
+            el.setAttribute('data-reveal', group.mode);
+            revealTargets.push(el);
+          }
+        });
+      });
+
+      function getModulesColCount() {
+        if (window.innerWidth >= 992) return 3;
+        if (window.innerWidth >= 768) return 2;
+        return 1;
+      }
+
+      var modulesGrid = document.getElementById('modulesGrid');
+      var moduleCardsReveal = modulesGrid ? Array.prototype.slice.call(modulesGrid.querySelectorAll('.module-bento-card')) : [];
+      moduleCardsReveal.forEach(function(el) {
+        if (!el.classList.contains('tv-reveal')) {
+          el.classList.add('tv-reveal');
+          el.setAttribute('data-reveal', 'pop');
+        }
       });
 
       var io = new IntersectionObserver(function(entries) {
         var batchIdx = 0;
+
         entries.forEach(function(entry) {
           if (entry.isIntersecting) {
-            entry.target.style.transitionDelay = (batchIdx * 70) + 'ms';
-            entry.target.classList.add('is-visible');
-            io.unobserve(entry.target);
-            batchIdx++;
+            if (entry.target === modulesGrid) {
+              var modCols = getModulesColCount();
+              var visibleCols = Array.prototype.slice.call(
+                modulesGrid.querySelectorAll('[data-mod-cat]')
+              ).filter(function(col) { return col.style.display !== 'none'; });
+
+              visibleCols.forEach(function(colEl, visIdx) {
+                var card = colEl.querySelector('.module-bento-card');
+                if (!card) return;
+                var colIdx = modCols > 1 ? (visIdx % modCols) : 0;
+                card.style.transitionDelay = (colIdx * 140) + 'ms';
+                card.classList.add('is-visible');
+              });
+              io.unobserve(modulesGrid);
+            } else {
+              entry.target.style.transitionDelay = (Math.min(batchIdx, 5) * 65) + 'ms';
+              entry.target.classList.add('is-visible');
+              io.unobserve(entry.target);
+              batchIdx++;
+            }
           }
         });
-      }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+      }, { threshold: 0.08, rootMargin: '0px 0px -24px 0px' });
 
       revealTargets.forEach(function(el) { io.observe(el); });
+      if (modulesGrid) { io.observe(modulesGrid); }
     }
 
     // 4. Showcase de Laptop con transición y rotación automática
@@ -2204,21 +2849,44 @@
           });
           btn.classList.add('active');
           btn.setAttribute('aria-selected', 'true');
-          modCards.forEach(function(card, idx) {
+          var modCols = window.innerWidth >= 992 ? 3 : (window.innerWidth >= 768 ? 2 : 1);
+          var visibleIdx = 0;
+          modCards.forEach(function(card) {
             var show = filter === 'all' || card.getAttribute('data-mod-cat') === filter;
             card.style.display = show ? '' : 'none';
             if (show && !prefersReduced) {
               var inner = card.querySelector('.module-bento-card');
               if (inner) {
+                var colIdx = modCols > 1 ? (visibleIdx % modCols) : 0;
+                inner.classList.add('is-visible');
                 inner.classList.remove('module-pop-in');
                 void inner.offsetWidth;
-                inner.style.animationDelay = (idx * 35) + 'ms';
+                inner.style.animationDelay = (colIdx * 120) + 'ms';
                 inner.classList.add('module-pop-in');
               }
+              visibleIdx++;
             }
           });
         });
       });
+    }
+    // 6. Notificación CTA de WhatsApp al cargar la página
+    var waToast = document.getElementById('landingWaToast');
+    var waToastClose = document.getElementById('landingWaToastClose');
+    if (waToast) {
+      var showWaToast = function() {
+        waToast.classList.add('is-visible');
+      };
+      if (prefersReduced) {
+        showWaToast();
+      } else {
+        setTimeout(showWaToast, 750);
+      }
+      if (waToastClose) {
+        waToastClose.addEventListener('click', function() {
+          waToast.classList.remove('is-visible');
+        });
+      }
     }
   });
 </script>

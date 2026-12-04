@@ -1,21 +1,28 @@
 {% if messages %}
-<div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1100;">
+<div class="toast-container tv-toast-stack position-fixed top-0 end-0 p-3" style="z-index: 1100;">
   {% for message in messages %}
-  <div class="toast align-items-center text-bg-{{ message.tags|default:'primary' }} border-0 shadow" role="alert" aria-live="assertive" aria-atomic="true">
-    <div class="d-flex">
-      <div class="toast-body d-flex align-items-center gap-2">
+  <div
+    class="toast tv-toast {% if 'success' in message.tags %}is-success{% elif 'danger' in message.tags or 'error' in message.tags %}is-danger{% elif 'warning' in message.tags %}is-warning{% else %}is-info{% endif %}"
+    role="alert"
+    aria-live="assertive"
+    aria-atomic="true"
+  >
+    <div class="tv-toast-inner">
+      <span class="tv-toast-ico" aria-hidden="true">
         {% if 'success' in message.tags %}
-          <i class="bi bi-check-circle-fill fs-5"></i>
+          <i class="bi bi-check-lg"></i>
         {% elif 'danger' in message.tags or 'error' in message.tags %}
-          <i class="bi bi-exclamation-octagon-fill fs-5"></i>
+          <i class="bi bi-exclamation-lg"></i>
         {% elif 'warning' in message.tags %}
-          <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+          <i class="bi bi-exclamation-lg"></i>
         {% else %}
-          <i class="bi bi-info-circle-fill fs-5"></i>
+          <i class="bi bi-info-lg"></i>
         {% endif %}
-        <div>{{ message }}</div>
-      </div>
-      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Cerrar"></button>
+      </span>
+      <div class="tv-toast-body">{{ message }}</div>
+      <button type="button" class="tv-toast-close" data-bs-dismiss="toast" aria-label="Cerrar">
+        <i class="bi bi-x" aria-hidden="true"></i>
+      </button>
     </div>
   </div>
   {% endfor %}

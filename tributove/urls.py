@@ -36,6 +36,7 @@ urlpatterns = [
     path('modulo/cedula-fiscal/', include('apps.cedula_fiscal.urls')),
     path('modulo/conciliacion-islr/', include('apps.conciliacion_islr.urls')),
     path('modulo/precios-transferencia/', include('apps.precios_transferencia.urls')),
+    path('modulo/fiscal-caja/', include('apps.fiscal_caja.urls')),
 ]
 
 if settings.DEBUG:

@@ -1,0 +1,414 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Caja Fiscal</title>
+<script id="tv-theme-listener">
+(function() {
+  function setT(t) {
+    document.documentElement.className = t === 'dark' ? 'theme-dark' : 'theme-light';
+    document.documentElement.setAttribute('data-theme', t);
+  }
+  var initT = localStorage.getItem('tv-theme-mode') || localStorage.getItem('tv-theme') || 'light';
+  setT(initT);
+  window.addEventListener('message', function(e) {
+    if (e.data && e.data.type === 'tv-theme-change') {
+      setT(e.data.theme);
+    }
+  });
+})();
+</script>
+<script id="tv-bridge">
+window.EMPRESA = {{ tv_config.empresa|safe }};
+(function() {
+  var datosServidor = {{ tv_config.datos|safe }};
+  var prefix = "emp:" + (window.EMPRESA ? window.EMPRESA.id : "0") + ":";
+  for (var k in datosServidor) {
+    if (Object.prototype.hasOwnProperty.call(datosServidor, k)) {
+      try { localStorage.setItem(prefix + k, datosServidor[k]); } catch(e){}
+    }
+  }
+  var origSet = Storage.prototype.setItem;
+  var origRemove = Storage.prototype.removeItem;
+  var saveQueue = {};
+  var saveTimer = null;
+
+  function syncToServer() {
+    var payload = Object.assign({}, saveQueue);
+    saveQueue = {};
+    if (!window.EMPRESA || !window.EMPRESA.id) return;
+    fetch("{{ tv_config.urlDatos }}", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-CSRFToken": "{{ tv_config.csrf }}"
+      },
+      body: JSON.stringify({ cambios: payload })
+    }).catch(function(err){ console.warn("Error sincronizando módulo:", err); });
+  }
+
+  Storage.prototype.setItem = function(key, val) {
+    origSet.call(this, key, val);
+    if (key && key.indexOf(prefix) === 0) {
+      var kSin = key.slice(prefix.length);
+      saveQueue[kSin] = val;
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(syncToServer, 600);
+    }
+  };
+
+  Storage.prototype.removeItem = function(key) {
+    origRemove.call(this, key);
+    if (key && key.indexOf(prefix) === 0) {
+      var kSin = key.slice(prefix.length);
+      saveQueue[kSin] = null;
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(syncToServer, 600);
+    }
+  };
+})();
+</script>
+<script>
+window.EMPRESA = window.EMPRESA || { id: 1, nombre: "Empresa", rif: "J-00000000-0", condicion: "Sujeto pasivo especial" };
+(function(){
+  var E = window.EMPRESA;
+  if (!E) return;
+  var P = "emp:" + E.id + ":", T = Storage.prototype, g = T.getItem, s = T.setItem, r = T.removeItem;
+  T.getItem = function(k){ return g.call(this, P + k); };
+  T.setItem = function(k, v){ return s.call(this, P + k, v); };
+  T.removeItem = function(k){ return r.call(this, P + k); };
+  window.EMP_ES = E.condicion === "Sujeto pasivo especial";
+  var digMatch = String(E.rif || '').match(/(\d)\s*$/);
+  window.EMP_DIG = digMatch ? +digMatch[1] : NaN;
+})();
+</script>
+<style>
+:root{--bg:#f4f5f8;--cd:#fff;--tx:#0c0b4e;--mu:#4a4d6d;--bd:#d4d7e8;--hd:#0d1188;--pt:#fff;--pr:#0d1188;--pb:#e6e8f5;--ok:#15803d;--okb:#dcfce7;--er:#b91c1c;--erb:#fee2e2;--wa:#a16207;--wab:#fef3c7;--inb:#dbeafe;--in:#1e40af;--fi:#f0f2f8;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--hd:#c7d2fe;--pt:#0b1220;--bg:#080924;--cd:#0e1036;--tx:#f4f5f8;--mu:#b8b9d6;--bd:#25286b;--pr:#373990;--pb:#1e2a4d;--ok:#4ade80;--okb:#12301f;--er:#f87171;--erb:#3a1518;--wa:#fbbf24;--wab:#3a2c0e;--inb:#16294d;--in:#93c5fd;--fi:#15184a;color-scheme:dark}}
+:root[data-theme="dark"]{--hd:#c7d2fe;--pt:#0b1220;--bg:#080924;--cd:#0e1036;--tx:#f4f5f8;--mu:#b8b9d6;--bd:#25286b;--pr:#373990;--pb:#1e2a4d;--ok:#4ade80;--okb:#12301f;--er:#f87171;--erb:#3a1518;--wa:#fbbf24;--wab:#3a2c0e;--inb:#16294d;--in:#93c5fd;--fi:#15184a;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 'Inter',"Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+.w{max-width:100%;margin:0 auto;padding:0 0 28px}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--cd);border:1px solid var(--bd);color:var(--tx)}
+.lg b{font-size:18px;color:var(--hd)}.lg small{display:block;color:var(--mu);font-size:12px}
+.ctl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px}
+.rif-sync-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;background:var(--inb);color:var(--in);font-size:11.5px;font-weight:700}
+select,input{font:inherit;color:var(--tx);background:var(--fi);border:1px solid var(--bd);padding:8px 10px;min-width:0}input[type=number]{text-align:right;font-variant-numeric:tabular-nums}
+header select{padding:6px 10px;font-weight:700}
+.seg{display:flex;background:var(--fi);border:1px solid var(--bd);padding:2px}
+.seg button{border:0;background:none;color:var(--tx);padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}.seg button.on{background:var(--pr);color:var(--pt);font-weight:700}
+nav{display:flex;gap:6px;margin:12px 0 14px;overflow-x:auto;padding:0 0 10px;border-bottom:1px solid var(--bd)}
+nav button{border:1px solid var(--bd);background:var(--cd);color:var(--tx);padding:8px 16px;font:inherit;font-weight:600;cursor:pointer;white-space:nowrap;transition:background-color .16s ease,color .16s ease}
+nav button.on{background:var(--pr);border-color:var(--pr);color:var(--pt);font-weight:700}
+.cd{background:var(--cd);border:1px solid var(--bd);padding:16px 18px;margin-bottom:14px}
+h2{margin:0 0 12px;font-size:15.5px;font-weight:700;color:var(--hd)}h3{margin:0 0 6px;font-size:14px;color:var(--hd)}.mu{color:var(--mu);font-size:13px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.k{background:var(--cd);border:1px solid var(--bd);padding:12px 14px}.k span{font-size:12px;color:var(--mu)}.k b{display:block;font-size:19px;margin:2px 0;font-variant-numeric:tabular-nums}.k small{color:var(--mu);font-size:12px}
+.k.er{background:var(--erb);border-color:transparent}.k.ok{background:var(--okb);border-color:transparent}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:600;color:var(--mu)}label.f input,label.f select{font-weight:500;color:var(--tx)}
+.al{padding:10px 14px;margin-bottom:8px;font-size:13.5px;border-left:4px solid currentColor}.al.er{background:var(--erb);color:var(--er)}.al.wa{background:var(--wab);color:var(--wa)}.al.ok{background:var(--okb);color:var(--ok)}.al.in{background:var(--inb);color:var(--in)}
+.tw{overflow-x:auto;border:1px solid var(--bd)}table{border-collapse:collapse;width:100%;min-width:640px}th{font-size:12px;font-weight:700;color:var(--hd);text-align:right;padding:9px 10px;border-bottom:1px solid var(--bd);background:var(--fi)}td{padding:9px 10px;border-bottom:1px solid var(--bd);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+th:first-child,td:first-child,th.l,td.l{text-align:left}td.n{text-align:right;font-variant-numeric:tabular-nums}td small{display:block;color:var(--mu);font-size:11px}
+.ch{display:inline-block;padding:3px 10px;font-size:12px;font-weight:700;white-space:nowrap}.ch.ok{background:var(--okb);color:var(--ok)}.ch.er{background:var(--erb);color:var(--er)}.ch.wa{background:var(--wab);color:var(--wa)}.ch.in{background:var(--inb);color:var(--in)}.ch.mu{background:var(--bd);color:var(--mu)}
+.neg{color:var(--er);font-weight:700}.pos{color:var(--ok);font-weight:700}
+.fm{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end}
+button.p{background:var(--pr);color:var(--pt);border:1px solid var(--pr);padding:10px 18px;font:inherit;font-weight:700;cursor:pointer}button.s{background:var(--cd);color:var(--tx);border:1px solid var(--bd);padding:9px 14px;font:inherit;font-weight:600;cursor:pointer}button.x{background:none;border:0;color:var(--mu);cursor:pointer;font-size:16px}
+.cp{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}.cp button{border:1px solid var(--bd);background:var(--cd);color:var(--tx);padding:6px 14px;font:inherit;font-size:13px;cursor:pointer}.cp button.on{background:var(--pb);color:var(--pr);border-color:var(--pr);font-weight:700}
+td input{width:110px;text-align:right;padding:6px}textarea{width:100%;min-height:110px;font:12px monospace;background:var(--cd);color:var(--tx);border:1px solid var(--bd);padding:8px}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 16px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;max-width:90vw;z-index:50}#toast.on{opacity:1}
+.al-toast-stack{position:fixed;top:14px;right:14px;z-index:60;display:flex;flex-direction:column;gap:8px;max-width:390px;width:calc(100vw - 28px);pointer-events:none}
+.al-toast{pointer-events:auto;display:flex;align-items:flex-start;gap:10px;padding:11px 12px;border-radius:10px;background:var(--cd);color:var(--tx);border:1px solid var(--bd);border-left:4px solid var(--pr);box-shadow:0 12px 28px -10px rgba(15,23,42,.22);font-size:13px;line-height:1.4;animation:alToastIn .32s cubic-bezier(.22,1,.36,1) both}
+.al-toast.er{border-left-color:var(--er)}.al-toast.wa{border-left-color:var(--wa)}.al-toast.ok{border-left-color:var(--ok)}.al-toast.in{border-left-color:var(--in)}
+.al-toast-ico{width:22px;height:22px;border-radius:999px !important;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex-shrink:0;margin-top:1px}
+.al-toast.er .al-toast-ico{background:var(--erb);color:var(--er)}
+.al-toast.wa .al-toast-ico{background:var(--wab);color:var(--wa)}
+.al-toast.ok .al-toast-ico{background:var(--okb);color:var(--ok)}
+.al-toast.in .al-toast-ico{background:var(--inb);color:var(--in)}
+.al-toast-body{flex:1 1 auto;min-width:0}
+.al-toast-close{border:0;background:transparent;color:var(--mu);cursor:pointer;font-size:15px;line-height:1;padding:2px 4px;flex-shrink:0}
+.al-toast-close:hover{background:var(--fi);color:var(--tx)}
+@keyframes alToastIn{from{opacity:0;transform:translate3d(16px,-6px,0) scale(.97)}to{opacity:1;transform:translate3d(0,0,0) scale(1)}}
+[hidden]{display:none!important}ul.r{margin:0;padding-left:18px}ul.r li{margin:4px 0}.stp{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}.sp{display:flex;gap:10px;background:var(--bg);padding:12px;font-size:14px}.sp i{flex:none;width:28px;height:28px;border-radius:50%;background:var(--pr);color:#fff;display:grid;place-items:center;font-style:normal;font-weight:700}details{border-top:1px solid var(--bd);padding:8px 0}summary{cursor:pointer;font-weight:600}.mn p,.mn li{font-size:14px}
+@media print{@page{size:A4;margin:12mm}body{background:#fff}header,nav,.np,#toast,#al-toasts,section:not(#v-inf){display:none!important}#v-inf{display:block!important}.w{padding:0}.cd,.k{break-inside:avoid}table{min-width:0}.tw{overflow:visible}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+<link rel="stylesheet" href="/static/css/tv_modulos_compact.css?v=4.3">
+<link rel="stylesheet" href="/static/css/tv_reportes_print.css?v=1.1">
+<style>
+  /* Mantener cabecera propia de Caja Fiscal visible, controles alineados y estilo toast */
+  .w > header { display: flex !important; }
+  html body .w label.f {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: flex-end !important;
+    gap: 5px !important;
+    margin: 0 !important;
+    line-height: 1.25 !important;
+  }
+  html body .w select,
+  html body .w input[type="text"],
+  html body .w input[type="number"],
+  html body .w input[type="date"],
+  html body .w input:not([type]) {
+    height: 38px !important;
+    min-height: 38px !important;
+    padding: 6px 10px !important;
+    line-height: 1.3 !important;
+    box-sizing: border-box !important;
+    width: 100%;
+    margin: 0 !important;
+  }
+  html body .w header select {
+    width: auto !important;
+    height: 34px !important;
+    min-height: 34px !important;
+    padding: 4px 28px 4px 10px !important;
+    line-height: 1.25 !important;
+  }
+  html body .w .seg {
+    height: 34px !important;
+    align-items: center;
+  }
+  html body .w .seg button {
+    height: 28px !important;
+    padding: 0 12px !important;
+    display: inline-flex;
+    align-items: center;
+  }
+  html body .w button.p,
+  html body .w button.s {
+    height: 38px !important;
+    min-height: 38px !important;
+    padding: 0 18px !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  html body .w .fm {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+    align-items: end !important;
+  }
+  html body .w .fm.fm-reg {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 10px !important;
+    align-items: flex-end !important;
+  }
+  html body .w .fm.fm-reg .f-date { flex: 0 0 142px; }
+  html body .w .fm.fm-reg .f-tipo { flex: 1.4 1 200px; }
+  html body .w .fm.fm-reg .f-monto { flex: 0 0 140px; }
+  html body .w .fm.fm-reg .f-mon { flex: 0 0 92px; }
+  html body .w .fm.fm-reg .f-extra { flex: 0 0 138px; }
+  html body .w .fm.fm-reg .fm-desc { flex: 1.4 1 190px; }
+  html body .w .fm.fm-reg .fm-submit { flex: 0 0 116px; }
+  html body .w .fm.fm-reg .fm-submit button.p { width: 100%; }
+
+  /* KPI cards lineales y con alineación vertical uniforme */
+  html body .w .g {
+    display: grid !important;
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+    align-items: stretch !important;
+  }
+  html body .w .k {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    min-height: 102px;
+    padding: 12px 13px !important;
+  }
+  html body .w .k span {
+    display: block;
+    min-height: 2.3em;
+    line-height: 1.2;
+  }
+  html body .w .k b {
+    margin: 4px 0 !important;
+    line-height: 1.15 !important;
+  }
+  html body .w .k small {
+    display: block;
+    min-height: 1.2em;
+  }
+
+  @media screen and (max-width: 1100px) {
+    html body .w .g {
+      grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    }
+  }
+  @media screen and (max-width: 900px) {
+    html body .w .fm {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+  }
+  @media screen and (max-width: 600px) {
+    html body .w .fm,
+    html body .w .g {
+      grid-template-columns: 1fr !important;
+    }
+    html body .w .fm.fm-reg > * {
+      flex: 1 1 100% !important;
+    }
+  }
+  html body .al-toast { border-radius: 10px !important; box-shadow: 0 12px 28px -10px rgba(15,23,42,.22) !important; }
+  html body .al-toast-ico { border-radius: 999px !important; }
+</style>
+</head><body><div class="w">
+<header><div class="lg"><b>Caja Fiscal</b><small>Planifique el efectivo para sus impuestos, a tiempo</small></div>
+<div class="ctl"><span class="rif-sync-badge" id="rifSyncBadge" hidden></span><label>RIF termina en <select id="rif"></select></label><div class="seg" id="cond"><button data-c="E">Especial</button><button data-c="O">Ordinario</button></div></div></header>
+<nav id="tabs"><button data-v="panel">1. Panel</button><button data-v="reg">2. Registro</button><button data-v="cal">3. Calendario</button><button data-v='inf'>4. Informe</button><button data-v='man'>5. Manual</button><button data-v='set'>6. Ajustes</button></nav>
+<section id="v-panel"></section>
+<section id="v-reg" hidden><div class="cd"><h2>Nueva operación</h2><div class="fm fm-reg">
+<label class="f f-date">Fecha<input type="date" id="f"></label>
+<label class="f f-tipo">Tipo<select id="t"></select></label>
+<label class="f f-monto">Monto sin IVA<input type="number" id="v" min="0" step="0.01" placeholder="0,00"></label>
+<label class="f f-mon">Moneda<select id="m"><option>Bs</option><option>USD</option></select></label>
+<label class="f f-extra" id="wtc" hidden>Tasa BCV del día<input type="number" id="tc" min="0" step="0.01"></label>
+<label class="f f-extra" id="wis" hidden>% retención ISLR<input type="number" id="isl" min="0" max="100" step="0.1" value="3"></label>
+<label class="f f-extra" id="wdv" hidden>¿Cobro en divisas?<select id="dv"><option value="0">No</option><option value="1">Sí (IGTF)</option></select></label>
+<label class="f fm-desc">Descripción<input id="d" placeholder="Cliente o proveedor"></label>
+<div class="fm-submit"><button class="p" id="add">Agregar</button></div></div><p class="mu" id="hint" style="margin:10px 0 0"></p></div>
+<div class="cd"><h2>Operaciones registradas</h2><div id="reg"></div></div></section>
+<section id="v-cal" hidden></section>
+<section id='v-inf' hidden></section><section id='v-man' class='mn' hidden></section><section id='v-set' hidden><div class='cd'><h2>Parámetros legales</h2><div class="fm" id="par"></div><p class="mu">Alícuotas vigentes por defecto. Para contribuyentes Ordinarios no hay calendario por dígito de RIF para IVA e ISLR: ajuste los días de referencia y confírmelos con su asesor.</p></div>
+<div class="cd"><h2>Respaldo de datos</h2><p class="mu">Sus datos se guardan por empresa y se sincronizan con su cuenta. Genere el respaldo, copie el texto y guárdelo. Para restaurar, pegue el texto y pulse Restaurar.</p><textarea id="bk"></textarea><p><button class="s" id="gen">Generar respaldo</button> <button class="s" id="res">Restaurar</button> <button class="s" id="clr">Borrar todo</button></p></div>
+<div class="cd"><h2>Aviso</h2><p class="mu">Herramienta de planificación de caja, no sustituye los libros fiscales ni la asesoría tributaria. Calendario SENIAT 2026 (Providencias SNAT/2025/000091 y 000093). ISLR y pensiones se asumen pagaderos el mes siguiente. Verifique la condición de Especial vigente (SNAT/2026/00099).</p></div></section>
+<div id="al-toasts" class="al-toast-stack noprint" aria-live="polite"></div>
+<div id="toast"></div></div>
+<script>
+const KEY='fcve5',$=s=>document.querySelector(s),pa=s=>s.split(';').map(r=>r.split(',').map(Number));
+const Q1=pa('28,20,25,23,20,29,27,31,29,20,27,16;19,23,20,27,18,26,21,25,18,28,26,29;21,18,24,21,29,16,30,24,24,29,17,21;30,18,23,30,22,18,23,18,21,23,23,28;23,25,26,20,21,19,28,19,30,22,20,22;22,27,30,22,28,17,22,21,25,30,18,17;20,19,27,24,19,30,20,28,28,21,25,18;27,24,18,17,26,22,31,20,22,27,19,18;26,26,31,29,27,23,17,26,17,26,24,30;29,27,17,28,25,25,29,27,23,19,30,23');
+const Q2=pa('15,9,6,1,6,12,8,14,14,5,13,3;6,10,3,14,4,11,3,13,3,14,12,15;8,5,9,8,14,3,14,12,10,15,2,4;16,12,4,16,7,10,7,5,2,7,9,11;9,2,11,7,13,2,10,6,9,6,5,7;5,13,12,9,15,8,6,3,15,8,4,10;13,4,10,13,5,15,9,4,11,2,11,8;12,11,2,6,11,4,15,10,4,13,3,2;7,3,13,10,12,5,2,7,8,9,6,9;14,6,5,15,8,9,13,11,7,1,10,14');
+const IG=pa('15,9,6,10,12,5,8,7,8,9,6,9;9,10,11,7,13,11,10,6,9,6,5,7;8,5,9,8,7,10,7,12,10,7,9,4;14,6,5,9,8,9,6,11,7,8,10,10;13,11,10,6,11,4,9,10,4,13,11,8'),GR=[0,1,2,2,1,3,4,4,0,3];
+const PE=pa('28,20,25,23,20,29,27,17,29,20,27,16;19,23,20,27,18,26,21,25,18,28,26,29;21,18,24,21,29,16,30,24,24,29,17,21;30,12,23,30,22,18,23,18,21,23,23,28;23,25,26,20,21,19,28,19,16,22,20,22;22,13,30,22,28,17,22,21,25,16,18,17;20,19,27,24,19,30,20,28,28,21,25,15;27,24,18,17,26,22,16,20,22,27,19,18;26,26,16,29,27,23,17,26,17,26,24,30;29,27,17,28,25,25,29,27,23,19,16,23');
+const FER=new Set('2026-01-01,2026-02-16,2026-02-17,2026-04-02,2026-04-03,2026-04-19,2026-05-01,2026-06-24,2026-07-05,2026-07-24,2026-10-12,2026-12-24,2026-12-25,2026-12-31,2027-01-01'.split(','));
+const TP=['','Venta gravada','Venta a cliente que retiene IVA (SPE)','Venta exenta / exonerada','Compra gravada','Compra con retención 100%','Compra exenta / exonerada','Servicio con retención de ISLR','Nómina y bonos (pensiones)'];
+const MN='Ene,Feb,Mar,Abr,May,Jun,Jul,Ago,Sep,Oct,Nov,Dic'.split(',');
+const BCV_USD=Number(window.EMPRESA&&window.EMPRESA.bcv&&window.EMPRESA.bcv.usd)||0;
+const D={rif:isFinite(window.EMP_DIG)?window.EMP_DIG:7,cond:window.EMP_ES?'E':'O',ant:2,saldo:0,tcH:BCV_USD>0?+BCV_USD.toFixed(2):45,tcP:BCV_USD>0?+(BCV_USD*1.05).toFixed(2):48.5,cred:0,anio:2026,iva:.16,r75:.75,r100:1,igtf:.03,pens:.09,dIva:15,dIsl:10,ops:[],pag:{},demo:0};
+let S,UI={v:'panel',f:'mov'};
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+S=S?{...D,...S}:{...D,ops:[],demo:0};
+if(S.demo){S.ops=[];S.pag={};S.saldo=0;S.demo=0;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+// Vinculación automática con el último dígito del RIF y condición de la empresa activa (Calendario Fiscal / Ficha)
+if(isFinite(window.EMP_DIG)){S.rif=window.EMP_DIG;}
+if(typeof window.EMP_ES==='boolean'){S.cond=window.EMP_ES?'E':'O';}
+if(BCV_USD>0&&(!S.tcH||S.tcH===45)){S.tcH=+BCV_USD.toFixed(2);}
+const badge=$('#rifSyncBadge');
+if(badge&&isFinite(window.EMP_DIG)){badge.textContent='RIF ·'+window.EMP_DIG+' vinculado';badge.hidden=false;}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const f2=n=>(n||0).toLocaleString('es-VE',{minimumFractionDigits:2,maximumFractionDigits:2}),Bs=n=>'Bs. '+f2(n),fd=d=>d?d.split('-').reverse().join('/'):'—';
+const iso=d=>d.toISOString().slice(0,10),U=(y,m,d)=>new Date(Date.UTC(y,m,d)),hoy=()=>new Date().toLocaleDateString('en-CA');
+const hab=d=>{const w=d.getUTCDay();return w>0&&w<6&&!FER.has(iso(d))};
+const nx=d=>{while(!hab(d))d.setUTCDate(d.getUTCDate()+1);return d};
+const bk=(d,n)=>{while(n>0){d.setUTCDate(d.getUTCDate()-1);if(hab(d))n--}return d};
+const toast=t=>{const e=$('#toast');e.textContent=t;e.className='on';clearTimeout(toast.h);toast.h=setTimeout(()=>e.className='',2600)};
+function calc(o){const E=S.cond=='E',b=o.m=='USD'?o.v*(o.tc||0):o.v,t=o.t,i=S.iva,r={b,iva:0,ret:0,gtf:0,isl:0,pen:0};
+if(t==1)r.iva=b*i;if(t==2)r.iva=b*i*(1-S.r75);if(t==4||t==5)r.iva=-b*i;
+if(E){if(t==4)r.ret=b*i*S.r75;if(t==5)r.ret=b*i*S.r100;if(o.div)r.gtf=(t==1?b*(1+i):t==2?b*(1+i*(1-S.r75)):t==3?b:0)*S.igtf}
+if(t==7)r.isl=b*(o.isl||0)/100;if(t==8)r.pen=b*S.pens;r.tot=r.iva+r.ret+r.gtf+r.isl+r.pen;return r}
+function due(m,t){const E=S.cond=='E',d=S.rif;let day,mo=m-1;
+if(t==0){if(E)day=Q1[d][m-1];else{day=S.dIva;mo=m}}else if(t==1){if(!E)return null;mo=m;day=Q2[d][m]}
+else if(t==2){mo=m;day=E?IG[GR[d]][m]:S.dIsl}else{mo=m;day=PE[d][m]}
+return day?iso(nx(U(S.anio,mo,day))):null}
+function build(){const ops=S.ops.map(o=>({...o,c:calc(o)})),E=S.cond=='E',H=hoy(),rows=[];let cr=+S.cred||0;
+const sm=(a,b,k)=>ops.filter(o=>o.f>=a&&o.f<=b).reduce((x,o)=>x+o.c[k],0);
+for(let m=1;m<=12;m++){const y=S.anio,p=n=>y+'-'+String(m).padStart(2,'0')+'-'+String(n).padStart(2,'0'),L=new Date(Date.UTC(y,m,0)).getUTCDate();
+for(let t=0;t<4;t++){if(t==1&&!E)continue;let a=p(1),b=p(L);const r={m,t,iva:0,ret:0,gtf:0,isl:0,pen:0};
+if(t<2){if(E){if(t==0)b=p(15);else a=p(16)}const x=sm(a,b,'iva');r.iva=Math.max(0,x-cr);cr=Math.max(0,cr-x);r.ret=sm(a,b,'ret');r.gtf=sm(a,b,'gtf')}
+else if(t==2)r.isl=sm(a,b,'isl');else r.pen=sm(a,b,'pen');
+r.k=m+'-'+t;r.tot=r.iva+r.ret+r.gtf+r.isl+r.pen;r.pg=+S.pag[r.k]||0;r.pend=Math.max(0,r.tot-r.pg);r.due=due(m,t);r.fl=r.due?iso(bk(new Date(r.due+'T00:00:00Z'),S.ant)):null;
+r.st=r.tot<=.005?'SM':!r.due?'SC':r.pend<=.005?'OK':H>r.due?'VE':H>=r.fl?'FY':'AC';rows.push(r)}}return{rows,ops,cr}}
+function analyze(){const B=build(),rows=B.rows,ag=rows.filter(r=>r.pend>.005&&r.due).sort((a,b)=>a.due<b.due?-1:a.due>b.due?1:a.m*4+a.t-b.m*4-b.t);let ac=0;
+ag.forEach(r=>{ac+=r.pend;r.ac=ac;r.sob=S.saldo-ac;r.dt=ag.filter(x=>x.due==r.due).reduce((s,x)=>s+x.pend,0)});
+const pend=rows.reduce((s,r)=>s+r.pend,0),vt=B.ops.reduce((s,o)=>s+(o.t==1||o.t==2?o.c.b*(1+S.iva):o.t==3?o.c.b:0),0),tt=B.ops.reduce((s,o)=>s+o.c.tot,0);
+return{...B,ag,pend,falta:Math.max(0,pend-S.saldo),pct:vt>0?Math.max(0,tt/vt*100):0,mx:ag.reduce((a,r)=>r.dt>(a?a.dt:0)?r:a,null)}}
+const chip={SM:['mu','Sin movimiento'],SC:['wa','Sin calendario'],OK:['ok','Pagado'],VE:['er','Vencida sin pagar'],FY:['wa','Fondos exigibles ya'],AC:['in','En acumulación']};
+const lab=r=>{const E=S.cond=='E';return[E?'1ª quincena · IVA, ret. IVA e IGTF':'IVA del mes',E?'2ª quincena · IVA, ret. IVA e IGTF':'',' Retenciones de ISLR','Pensiones (nómina del mes)'][r.t].trim()};
+const dismissedAl=new Set();
+const alIco={in:'i',ok:'✓',wa:'!',er:'!'};
+function renderAlToasts(al){
+  const box=$('#al-toasts');
+  if(!box)return;
+  if(UI.v!=='panel'){box.innerHTML='';return;}
+  const visible=al.filter(a=>!dismissedAl.has(a[0]+'|'+a[1]));
+  box.innerHTML=visible.map((a,idx)=>{
+    const key=(a[0]+'|'+a[1]).replace(/"/g,'&quot;');
+    return `<div class="al-toast ${a[0]}" style="animation-delay:${idx*55}ms" role="status"><span class="al-toast-ico" aria-hidden="true">${alIco[a[0]]||'i'}</span><div class="al-toast-body">${a[1]}</div><button type="button" class="al-toast-close" data-al-dismiss="${key}" aria-label="Cerrar notificación">✕</button></div>`;
+  }).join('');
+}
+function pPanel(A){const E=S.cond=='E',al=[],v=A.rows.filter(r=>r.st=='VE'),fy=A.rows.filter(r=>r.st=='FY'),sc=A.rows.filter(r=>r.st=='SC');
+if(!S.ops.length)al.push(['in','Aún no hay operaciones. Registre su primera venta o compra en la pestaña Registro.']);
+if(v.length)al.push(['er',`${v.length} obligación(es) vencida(s) sin pago registrado: ${v.map(r=>MN[r.m-1]+' · '+lab(r)).join('; ')}. Pague o registre el pago en Calendario.`]);
+if(fy.length)al.push(['wa',`Ya es exigible tener fondos para ${fy.length} obligación(es). Verifique hoy que su reserva alcance.`]);
+if(A.falta>0)al.push(['er',`Le faltan ${Bs(A.falta)} por apartar para cubrir todo lo pendiente.`]);
+if(sc.length)al.push(['wa','Hay impuestos causados en meses sin fecha cargada (p. ej. diciembre o 2027). Cargue el calendario siguiente cuando el SENIAT lo publique.']);
+if(S.ops.length&&!v.length&&!fy.length&&A.falta==0&&A.pend>0)al.push(['ok','Todo lo pendiente está cubierto por su reserva.']);
+if(!E)al.push(['in','Como Ordinario no retiene IVA ni percibe IGTF; el IVA se declara por mes.']);
+window._panelAlerts=al;
+const nx=A.ag[0],u=(x)=>S.tcH>0?x/S.tcH:0,up=(x)=>S.tcP>0?x/S.tcP:0,ip=(k,l,v,s)=>`<label class="f">${l}<input type="number" step="0.01" data-s="${k}" value="${v}"></label>`;
+const rc=[];if(A.pct>0)rc.push(`Por cada Bs. 100 que venda, separe aprox. <b>Bs. ${f2(A.pct)}</b> (promedio de su registro).`);
+if(A.mx&&A.pend>0&&A.mx.dt/A.pend>.4)rc.push(`El ${fd(A.mx.due)} concentra ${Math.round(A.mx.dt/A.pend*100)}% de lo pendiente: anticipe el apartado de esa semana.`);
+if(A.pend>0)rc.push(`Con la deuda fija en bolívares, necesitaría US$ ${f2(u(A.pend))} a la tasa de hoy o US$ ${f2(up(A.pend))} a la proyectada. Si guarda la reserva en divisas, convierta cerca del pago.`);
+rc.push(`Mantenga la reserva en una cuenta separada y deje al menos ${S.ant} días hábiles de margen antes de cada vencimiento.`);rc.push('Al pagar, registre el monto en Calendario y descuéntelo de su saldo de reserva.');
+return `<div class="cd"><h2>Mi caja</h2><div class="fm">${ip('saldo','Saldo de reserva fiscal (Bs.)',S.saldo)}${ip('tcH','Tasa BCV de hoy',S.tcH)}${ip('tcP','Tasa BCV proyectada al pago',S.tcP)}${ip('cred','Crédito fiscal IVA anterior (Bs.)',S.cred)}</div></div>
+<div class="g" style="margin-bottom:14px"><div class="k"><span>Total pendiente</span><b>${Bs(A.pend)}</b><small>Todas las obligaciones</small></div>
+<div class="k ${A.falta>0?'er':'ok'}"><span>Falta por apartar</span><b>${Bs(A.falta)}</b><small>${A.falta>0?'Transfiera a su reserva':'Reserva suficiente'}</small></div>
+<div class="k"><span>Próximo vencimiento</span><b>${nx?fd(nx.due):'—'}</b><small>${nx?Math.round((new Date(nx.due)-new Date(hoy()))/864e5)+' días':'Sin pendientes'}</small></div>
+<div class="k"><span>Mayor pago en un día</span><b>${A.mx?Bs(A.mx.dt):'—'}</b><small>${A.mx?fd(A.mx.due):''}</small></div>
+<div class="k"><span>Aparte por cada Bs. 100 vendidos</span><b>Bs. ${f2(A.pct)}</b><small>Según su registro</small></div>
+<div class="k"><span>Equivale en USD</span><b>US$ ${f2(u(A.pend))}</b><small>Proyectada: US$ ${f2(up(A.pend))}</small></div></div>
+<div class="cd"><h2>Agenda de pagos</h2><div class="tw"><table><tr><th>Vence</th><th class="l">Obligación</th><th>Pendiente</th><th>Total ese día</th><th>Acumulado</th><th>Sobrante / (faltante)</th><th>Estado</th></tr>
+${A.ag.map(r=>`<tr><td>${fd(r.due)}<small>Fondos: ${fd(r.fl)}</small></td><td class="l">${MN[r.m-1]} · ${lab(r)}</td><td class="n">${f2(r.pend)}</td><td class="n">${f2(r.dt)}</td><td class="n">${f2(r.ac)}</td><td class="n ${r.sob<0?'neg':'pos'}">${f2(r.sob)}</td><td><span class="ch ${r.st=='VE'?'er':r.sob<0?'er':'ok'}">${r.st=='VE'?'Vencida':r.sob<0?'Falta fondear':'Cubierto'}</span></td></tr>`).join('')||'<tr><td colspan=7 class="mu">No hay obligaciones pendientes con fecha.</td></tr>'}</table></div></div>
+<div class="cd"><h2>Recomendaciones</h2><ul class="r">${rc.map(x=>`<li>${x}</li>`).join('')}</ul></div>`}
+function pCal(A){const fl={mov:r=>r.tot>.005,pen:r=>r.pend>.005,all:()=>1}[UI.f],rs=A.rows.filter(fl);
+return `<div class="cd"><h2>Calendario fiscal ${S.anio} · RIF terminado en ${S.rif} · ${S.cond=='E'?'Especial':'Ordinario'}</h2>
+<div class="cp">${[['mov','Con movimiento'],['pen','Pendientes'],['all','Todo el año']].map(x=>`<button data-f="${x[0]}" class="${UI.f==x[0]?'on':''}">${x[1]}</button>`).join('')}</div>
+<div class="tw"><table><tr><th>Mes</th><th class="l">Declaración / pago</th><th>Vence</th><th>Total (Bs.)</th><th>Ya pagado</th><th>Pendiente</th><th>Estado</th></tr>
+${rs.map((r,i)=>`<tr><td>${i==0||rs[i-1].m!=r.m?'<b>'+MN[r.m-1]+'</b>':''}</td><td class="l">${lab(r)}<small>${[['IVA',r.iva],['Ret. IVA',r.ret],['IGTF',r.gtf],['ISLR',r.isl],['Pensiones',r.pen]].filter(x=>x[1]>.005).map(x=>x[0]+' '+f2(x[1])).join(' · ')}</small></td><td class="n">${fd(r.due)}<small>Fondos: ${fd(r.fl)}</small></td><td class="n">${f2(r.tot)}</td><td class="n"><input type="number" step="0.01" data-p="${r.k}" value="${r.pg||''}" placeholder="0,00"></td><td class="n">${f2(r.pend)}</td><td><span class="ch ${chip[r.st][0]}">${chip[r.st][1]}</span></td></tr>`).join('')||'<tr><td colspan=7 class="mu">Sin filas para mostrar.</td></tr>'}</table></div></div>`}
+function pReg(A){const o=[...A.ops].sort((a,b)=>a.f<b.f?1:-1),tt=A.ops.reduce((s,x)=>s+x.c.tot,0);
+$('#reg').innerHTML=`<p class="mu">${o.length} operaciones · Apartar neto total: <b>${Bs(tt)}</b> (positivo = separar; negativo = crédito fiscal)</p><div class="tw"><table><tr><th>Fecha</th><th class="l">Operación</th><th>Base (Bs.)</th><th>Apartar (Bs.)</th><th></th></tr>
+${o.map(x=>`<tr><td>${fd(x.f)}</td><td class="l">${TP[x.t]}<small>${x.d||''}${x.m=='USD'?' · US$ '+f2(x.v)+' a '+f2(x.tc):''}</small></td><td class="n">${f2(x.c.b)}</td><td class="n ${x.c.tot<0?'pos':''}">${f2(x.c.tot)}</td><td><button class="x" data-del="${x.id}" title="Eliminar">✕</button></td></tr>`).join('')||'<tr><td colspan=5 class="mu">Sin operaciones.</td></tr>'}</table></div>`}
+function pInf(A){const E=S.cond=='E',m=UI.im||+hoy().slice(5,7),R=A.rows.filter(r=>r.m==m),sm=k=>R.reduce((s,r)=>s+r[k],0),tot=sm('tot'),pg=sm('pg'),pe=sm('pend'),ag=A.ag.slice(0,8),al=[],u=x=>S.tcH>0?x/S.tcH:0,up=x=>S.tcP>0?x/S.tcP:0,k=(l,v,s,c)=>`<div class='k ${c||''}'><span>${l}</span><b>${v}</b><small>${s||''}</small></div>`;
+A.rows.filter(r=>r.st=='VE').forEach(r=>al.push(['er',`Vencida sin pago registrado: ${MN[r.m-1]} · ${lab(r)} (${Bs(r.pend)})`]));A.rows.filter(r=>r.st=='FY').forEach(r=>al.push(['wa',`Fondos exigibles ya: ${MN[r.m-1]} · ${lab(r)}, vence ${fd(r.due)}`]));if(A.falta>0)al.push(['er',`Reserva insuficiente: faltan ${Bs(A.falta)}.`]);if(!al.length)al.push(['ok','Sin alertas: lo pendiente está cubierto por la reserva.']);
+return `<div class='cd np'><div class='fm'><label class='f'>Período de operaciones<select id='im'>${MN.map((x,i)=>`<option value='${i+1}' ${i+1==m?'selected':''}>${x} ${S.anio}</option>`).join('')}</select></label><button class='p' id='pr'>Imprimir / Guardar PDF</button></div><p class='mu'>Elija el mes y pulse Imprimir; en el diálogo seleccione «Guardar como PDF». Si no se abre, use Ctrl+P.</p></div>
+<div class='cd'><h2 style='font-size:20px'>Informe de Tesorería · Apartado y obligaciones fiscales</h2><p class='mu'>RIF terminado en <b>${S.rif}</b> · ${E?'Contribuyente Especial (declaración quincenal)':'Contribuyente Ordinario (declaración mensual)'} · Período: <b>${MN[m-1]} ${S.anio}</b> · Emitido el ${fd(hoy())}</p>
+<div class='g'>${k('Total a pagar del período',Bs(tot),'Obligaciones de '+MN[m-1])}${k('Ya pagado',Bs(pg))}${k('Pendiente del período',Bs(pe))}${k('Reserva disponible',Bs(S.saldo))}${k('Falta por apartar',Bs(A.falta),'Sobre todo lo pendiente',A.falta>0?'er':'ok')}${k('Equivale en USD','US$ '+f2(u(pe)),'Proyectada: US$ '+f2(up(pe)))}</div></div>
+<div class='cd'><h3>Desglose del período por impuesto (Bs.)</h3><div class='tw'><table><tr><th>IVA neto</th><th>Retenciones IVA</th><th>IGTF</th><th>ISLR retenido</th><th>Pensiones</th><th>Total</th></tr><tr>${['iva','ret','gtf','isl','pen','tot'].map(x=>`<td class='n'>${f2(sm(x))}</td>`).join('')}</tr></table></div></div>
+<div class='cd'><h3>Obligaciones del período</h3><div class='tw'><table><tr><th>Declaración / pago</th><th>Vence</th><th>Fondos listos el</th><th>Total</th><th>Pagado</th><th>Pendiente</th><th>Estado</th></tr>${R.map(r=>`<tr><td class='l'>${lab(r)}</td><td class='n'>${fd(r.due)}</td><td class='n'>${fd(r.fl)}</td><td class='n'>${f2(r.tot)}</td><td class='n'>${f2(r.pg)}</td><td class='n'>${f2(r.pend)}</td><td><span class='ch ${chip[r.st][0]}'>${chip[r.st][1]}</span></td></tr>`).join('')}</table></div></div>
+<div class='cd'><h3>Cronograma de apartado: próximos vencimientos</h3><div class='tw'><table><tr><th>Tener listo el</th><th class='l'>Obligación</th><th>Vence</th><th>Monto</th><th>Acumulado</th><th>Sobrante / (faltante)</th></tr>${ag.map(r=>`<tr><td>${fd(r.fl)}</td><td class='l'>${MN[r.m-1]} · ${lab(r)}</td><td class='n'>${fd(r.due)}</td><td class='n'>${f2(r.pend)}</td><td class='n'>${f2(r.ac)}</td><td class='n ${r.sob<0?'neg':'pos'}'>${f2(r.sob)}</td></tr>`).join('')||'<tr><td colspan=6 class=mu>Sin pendientes.</td></tr>'}</table></div></div>
+<div class='cd'><h3>Instrucciones de apartado para Tesorería</h3><ul class='r'><li>${A.falta>0?`Transferir hoy a la reserva fiscal: <b>${Bs(A.falta)}</b>.`:'La reserva cubre lo pendiente; mantenga el apartado diario.'}</li><li>Separar de cada venta aprox. <b>Bs. ${f2(A.pct)}</b> por cada Bs. 100 vendidos.</li><li>${A.ag[0]?`Primera fecha límite de fondos: <b>${fd(A.ag[0].fl)}</b> (vence ${fd(A.ag[0].due)}).`:'No hay vencimientos pendientes.'}</li><li>Mantener ${S.ant} días hábiles de margen antes de cada vencimiento.</li><li>Confirmar cada pago en el sistema y descontarlo del saldo de reserva.</li></ul>${al.map(a=>`<div class='al ${a[0]}'>${a[1]}</div>`).join('')}</div>
+<div class='g' style='margin:34px 0 10px'>${['Elaborado por (Contabilidad)','Revisado por (Gerencia de Tesorería)','Aprobado por (Gerencia)'].map(x=>`<div style='border-top:1px solid var(--tx);padding-top:6px;font-size:12px'>${x}</div>`).join('')}</div><p class='mu' style='font-size:11px'>Informe de planificación de caja. No sustituye los libros fiscales ni la declaración. Calendario SENIAT 2026 (SNAT/2025/000091 y 000093); ISLR y pensiones se asumen pagaderos el mes siguiente.</p>`}
+const MAN=`<div class='cd'><h2>¿Qué es Caja Fiscal?</h2><p>Herramienta para planificar el efectivo que necesita para pagar IVA, retenciones de IVA, IGTF, ISLR y pensiones antes del vencimiento, según el último dígito del RIF y la condición (Especial u Ordinario). Idea central: <b>aparte el dinero cuando entra, no cuando vence el impuesto.</b></p></div>
+<div class='cd'><h2>Flujo de trabajo</h2><div class='stp'>${[['Configure','En la barra superior se vincula el último dígito del RIF y la condición desde la empresa activa. En Panel › Mi caja anote el saldo de reserva, las tasas BCV y el crédito fiscal de IVA anterior.'],['Registre','En Registro anote cada venta, compra, servicio y nómina con el monto sin IVA. La app calcula cuánto apartar de cada una.'],['Aparte','Transfiera ese monto a una cuenta de reserva fiscal el mismo día y actualice el saldo en Mi caja.'],['Controle','Revise el Panel: alertas, falta por apartar, agenda de pagos y recomendaciones.'],['Pague','Declare y pague en el portal del SENIAT. En Calendario anote el monto en «Ya pagado» y reste ese pago del saldo de reserva.'],['Informe','Genere el Informe de Tesorería (Imprimir / PDF) cada semana y antes de cada vencimiento.']].map((s,i)=>`<div class='sp'><i>${i+1}</i><div><b>${s[0]}</b><br>${s[1]}</div></div>`).join('')}</div></div>
+<div class='cd'><h2>Guía por pestaña</h2><div class='tw'><table><tr><th>Pestaña</th><th class='l'>Para qué sirve</th></tr><tr><td><b>Panel</b></td><td class='l'>Alertas, saldo y tasas, indicadores, agenda cronológica y recomendaciones.</td></tr><tr><td><b>Registro</b></td><td class='l'>Cargar operaciones gravadas y exentas; cada una muestra cuánto apartar (negativo = crédito fiscal).</td></tr><tr><td><b>Calendario</b></td><td class='l'>Las obligaciones del año por quincena o mes, con fechas según su RIF. Aquí se registra «Ya pagado».</td></tr><tr><td><b>Informe</b></td><td class='l'>Documento para la Gerencia de Tesorería, imprimible en PDF.</td></tr><tr><td><b>Ajustes</b></td><td class='l'>Alícuotas, días de referencia, respaldo y datos de ejemplo.</td></tr></table></div></div>
+<div class='cd'><h2>Alertas y qué hacer</h2><div class='tw'><table><tr><th>Estado</th><th class='l'>Significado</th><th class='l'>Qué hacer</th></tr><tr><td><span class='ch er'>Vencida sin pagar</span></td><td class='l'>Pasó el vencimiento sin pago registrado.</td><td class='l'>Pague o registre el pago; consulte a su asesor sobre multas e intereses.</td></tr><tr><td><span class='ch wa'>Fondos exigibles ya</span></td><td class='l'>Llegó la fecha de «Fondos» y falta pagar.</td><td class='l'>Verifique hoy que la reserva alcance.</td></tr><tr><td><span class='ch er'>Falta fondear</span></td><td class='l'>La reserva no alcanza hasta esa fecha.</td><td class='l'>Transfiera la diferencia antes de la fecha de fondos.</td></tr><tr><td><span class='ch in'>En acumulación</span></td><td class='l'>Aún se acumula el período.</td><td class='l'>Siga apartando.</td></tr><tr><td><span class='ch wa'>Sin calendario</span></td><td class='l'>No hay fecha cargada (p. ej. diciembre).</td><td class='l'>Solicite la actualización del calendario del año siguiente.</td></tr><tr><td><span class='ch ok'>Pagado</span> <span class='ch mu'>Sin movimiento</span></td><td class='l'>Cubierto, o nada causado.</td><td class='l'>Ninguna.</td></tr></table></div></div>
+<div class='cd'><h2>Recomendaciones</h2><ul class='r'><li>Mantenga la reserva en una cuenta separada de la operativa.</li><li>Registre a diario: el valor está en la disciplina, no en el cálculo.</li><li>No reduzca los días hábiles de anticipación a cero: son su margen para cubrir un déficit.</li><li>Vigile la concentración de pagos el mismo día (Panel › Mayor pago en un día).</li><li>La deuda queda fija en bolívares: si el dólar sube, necesita menos USD para pagarla. Compare con la tasa proyectada.</li><li>Concilie el Registro con los libros fiscales antes de cada declaración y haga un respaldo mensual.</li></ul></div>
+<div class='cd'><h2>Supuestos y límites</h2><ul class='r'><li>Herramienta de planificación de caja: no sustituye la declaración, los libros fiscales ni la asesoría tributaria.</li><li>Calendario SENIAT 2026 (Providencias SNAT/2025/000091 y 000093). ISLR y pensiones se asumen pagaderos el mes siguiente.</li><li>Ordinarios: no hay calendario por dígito para IVA e ISLR; los días de referencia (15 y 10) son editables y deben confirmarse.</li><li>Verifique su condición de Especial vigente (SNAT/2026/00099). El IGTF y la retención de IVA se calculan solo para Especiales.</li><li>No incluye anticipo de ISLR de Especiales, exportaciones, IVA de servicios, exoneración del RNE ni redondeo por factura.</li></ul></div>
+<div class='cd'><h2>Preguntas frecuentes</h2><details><summary>¿Cómo registro una venta en USD?</summary><p>Elija moneda USD, escriba el monto en dólares y la tasa BCV del día. La app convierte a bolívares.</p></details><details><summary>¿Por qué el total apartado difiere del calendario?</summary><p>Puede haber crédito fiscal de IVA sin usar: se arrastra al período siguiente y reduce el IVA futuro.</p></details><details><summary>Pagué y el Panel sigue mostrando faltante</summary><p>Anote el monto en «Ya pagado» (Calendario) y reste ese pago del saldo de reserva en Mi caja.</p></details><details><summary>¿Se pierden mis datos?</summary><p>Se guardan por empresa y se sincronizan automáticamente con su cuenta en FICONTI.</p></details></div>`;
+document.addEventListener('change',e=>{if(e.target.id=='im'){UI.im=+e.target.value;render()}});document.addEventListener('click',e=>{if(e.target.id=='pr')window.print()});
+let T0;addEventListener('beforeprint',()=>{T0=document.documentElement.dataset.theme;document.documentElement.dataset.theme='light'});addEventListener('afterprint',()=>{if(T0)document.documentElement.dataset.theme=T0;else delete document.documentElement.dataset.theme});
+function render(){const A=analyze();$('#rif').value=S.rif;document.querySelectorAll('#cond button').forEach(b=>b.classList.toggle('on',b.dataset.c==S.cond));
+document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v==UI.v));['panel','reg','cal','inf','man','set'].forEach(v=>$('#v-'+v).hidden=v!=UI.v);
+$('#v-panel').innerHTML=pPanel(A);renderAlToasts(window._panelAlerts||[]);$('#v-cal').innerHTML=pCal(A);$('#v-inf').innerHTML=pInf(A);$('#v-man').innerHTML=MAN;pReg(A);fields()}
+function fields(){const t=+$('#t').value,u=$('#m').value=='USD';$('#wtc').hidden=!u;$('#wis').hidden=t!=7;$('#wdv').hidden=!(S.cond=='E'&&t>=1&&t<=3);
+$('#hint').textContent=['','Genera IVA por pagar.','El cliente retiene el 75% del IVA: solo queda por apartar el resto.','Sin IVA; con cobro en divisas genera IGTF (solo Especial).','Su IVA es crédito fiscal; si es Especial se retiene al proveedor.','Retención del 100% por factura sin RIF o no conforme (Especial).','Sin efecto en IVA.','Genera el ISLR retenido a enterar.','Genera el 9% de la contribución de pensiones.'][t]}
+$('#rif').innerHTML=[...Array(10).keys()].map(i=>`<option>${i}</option>`).join('');$('#t').innerHTML=TP.slice(1).map((x,i)=>`<option value="${i+1}">${x}</option>`).join('');
+$('#f').value=hoy();
+if(BCV_USD>0){$('#tc').value=BCV_USD.toFixed(2);}
+$('#rif').onchange=e=>{S.rif=+e.target.value;save();render()};
+$('#cond').onclick=e=>{if(e.target.dataset.c){S.cond=e.target.dataset.c;save();render()}};
+$('#tabs').onclick=e=>{if(e.target.dataset.v){UI.v=e.target.dataset.v;render()}};
+$('#t').onchange=$('#m').onchange=fields;
+$('#add').onclick=()=>{const o={id:Date.now(),f:$('#f').value,t:+$('#t').value,d:$('#d').value.trim(),m:$('#m').value,v:+$('#v').value,tc:+$('#tc').value||0,div:+$('#dv').value&&S.cond=='E'?1:0,isl:o2()};
+if(!o.f||!(o.v>0))return toast('Indique fecha y un monto mayor que cero.');if(o.m=='USD'&&!(o.tc>0))return toast('Para USD indique la tasa BCV del día.');
+if(o.f.slice(0,4)!=S.anio)return toast('La fecha debe ser del año '+S.anio+' (calendario cargado).');
+S.ops.push(o);S.demo=0;save();$('#v').value='';$('#d').value='';render();toast('Operación agregada')};
+const o2=()=>$('#t').value==7?+$('#isl').value||0:0;
+document.addEventListener('change',e=>{const x=e.target;if(x.dataset.s){S[x.dataset.s]=+x.value||0;save();render()}else if(x.dataset.p){S.pag[x.dataset.p]=+x.value||0;save();render()}else if(x.dataset.k){S[x.dataset.k]=x.dataset.pc?(+x.value||0)/100:+x.value||0;save();render()}});
+document.addEventListener('click',e=>{const x=e.target;if(x.dataset.del){S.ops=S.ops.filter(o=>o.id!=x.dataset.del);save();render()}else if(x.dataset.f){UI.f=x.dataset.f;render()}else if(x.dataset.alDismiss){dismissedAl.add(x.dataset.alDismiss);renderAlToasts(window._panelAlerts||[]);}});
+const PR=[['iva','IVA %',1],['r75','Retención IVA general %',1],['r100','Retención IVA 100% %',1],['igtf','IGTF %',1],['pens','Pensiones %',1],['dIva','Ordinario: día límite IVA (mes siguiente)',0],['dIsl','Ordinario: día límite ISLR (mes siguiente)',0],['ant','Días hábiles de anticipación',0]];
+$('#par').innerHTML=PR.map(p=>`<label class="f">${p[1]}<input type="number" step="any" data-k="${p[0]}" ${p[2]?'data-pc="1"':''} value="${p[2]?+(S[p[0]]*100).toFixed(2):S[p[0]]}"></label>`).join('');
+$('#gen').onclick=()=>{const t=JSON.stringify(S);$('#bk').value=t;$('#bk').select();try{navigator.clipboard.writeText(t).then(()=>toast('Respaldo copiado'),()=>toast('Seleccionado: copie con Ctrl+C'))}catch(e){toast('Seleccionado: copie con Ctrl+C')}};
+$('#res').onclick=()=>{try{const j=JSON.parse($('#bk').value);if(!Array.isArray(j.ops))throw 0;S={...D,...j};save();render();toast('Datos restaurados')}catch(e){toast('El texto no es un respaldo válido')}};
+$('#clr').onclick=()=>{if(confirm('¿Borrar todas las operaciones y pagos registrados?')){S={...S,ops:[],pag:{},demo:0};save();render()}};
+render();
+</script></body></html>

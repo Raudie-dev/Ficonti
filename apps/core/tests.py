@@ -160,17 +160,17 @@ class FICONTITestSuite(TestCase):
         self.assertContains(res_offline, 'Sin Conexión')
 
     def test_dashboard_resumen_y_11_modulos_ajustados(self):
-        """Verifica que el panel ajustado renderiza los 11 módulos en los 4 menús desplegables, registro con usuario+mail y empresas con nombre+rif+condición."""
-        self.assertEqual(len(MODULOS), 11)
+        """Verifica que el panel ajustado renderiza los módulos en los 4 menús desplegables, registro con usuario+mail y empresas con nombre+rif+condición."""
+        self.assertEqual(len(MODULOS), 12)
         client = Client()
         client.login(usuario='contador_test', password='ContadorPass123!')
 
         res = client.get(reverse('empresas:resumen'))
         self.assertEqual(res.status_code, 200)
-        self.assertContains(res, '1. PLANIFICACIÓN')
-        self.assertContains(res, '2. CONSULTAS')
-        self.assertContains(res, '3. CONTABILIDAD FISCAL')
-        self.assertContains(res, '4. CUENTA')
+        self.assertContains(res, 'CUENTA')
+        self.assertContains(res, '1. CONTABILIDAD FISCAL')
+        self.assertContains(res, '2. PLANIFICACIÓN FISCAL')
+        self.assertContains(res, '3. CONSULTAS FISCALES')
         for m in MODULOS:
             self.assertContains(res, m.nombre)
 

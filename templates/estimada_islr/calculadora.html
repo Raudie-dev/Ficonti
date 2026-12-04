@@ -184,8 +184,174 @@ td.ok, td.wa, td.ba, td.gr, td.wr, td.er, th.ok, th.wa, th.ba, th.gr { display: 
 }
 
 </style>
-<link rel="stylesheet" href="/static/css/tv_modulos_compact.css?v=4.2">
+<link rel="stylesheet" href="/static/css/tv_modulos_compact.css?v=4.3">
 <link rel="stylesheet" href="/static/css/tv_reportes_print.css?v=1.1">
+<style id="tv-estimada-polish">
+  html body nav {
+    gap: 0.45rem !important;
+    padding: 0.35rem !important;
+    background: var(--tv-surface) !important;
+    border: 1px solid var(--tv-border) !important;
+    border-radius: 14px !important;
+    margin-bottom: 1rem !important;
+  }
+  html body nav button {
+    border-radius: 10px !important;
+    border: 1px solid transparent !important;
+    padding: 0.5rem 0.9rem !important;
+    font-size: 0.84rem !important;
+    transition: background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease !important;
+  }
+  html body nav button[aria-selected="true"] {
+    background: linear-gradient(135deg, #0D1188 0%, #2563EB 100%) !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 6px 14px -6px rgba(13, 17, 136, 0.45) !important;
+  }
+  html body .grid {
+    gap: 1.25rem !important;
+    align-items: start !important;
+  }
+  html body .grid > div {
+    min-width: 0;
+    width: 100%;
+  }
+  html body .card {
+    width: 100% !important;
+    background: var(--tv-surface) !important;
+    border: 1px solid var(--tv-border) !important;
+    border-radius: 16px !important;
+    padding: 1.25rem 1.35rem !important;
+    margin-bottom: 1rem !important;
+    box-shadow: 0 10px 26px -16px rgba(13, 17, 136, 0.16), 0 2px 6px -2px rgba(15, 23, 42, 0.04) !important;
+  }
+  html body .card h2 {
+    font-size: 1rem !important;
+    font-weight: 800 !important;
+    color: var(--tv-text) !important;
+    padding-bottom: 0.65rem !important;
+    margin-bottom: 0.85rem !important;
+    border-bottom: 1px solid var(--tv-border) !important;
+  }
+  html body .row {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 0.85rem !important;
+    align-items: end !important;
+  }
+  html body .row > div {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-width: 0;
+  }
+  @media screen and (max-width: 575.98px) {
+    html body .row {
+      grid-template-columns: 1fr !important;
+    }
+  }
+  html body label {
+    font-size: 0.78rem !important;
+    font-weight: 600 !important;
+    color: var(--tv-muted) !important;
+    margin: 0.75rem 0 0.32rem !important;
+    line-height: 1.3 !important;
+  }
+  html body .row label {
+    margin-top: 0.65rem !important;
+  }
+  html body input[type="text"],
+  html body input[type="date"],
+  html body select {
+    width: 100% !important;
+    min-height: 40px !important;
+    padding: 0.5rem 0.75rem !important;
+    border: 1px solid var(--tv-border) !important;
+    border-radius: 10px !important;
+    background: var(--tv-surface-subtle) !important;
+    color: var(--tv-text) !important;
+    font-size: 0.88rem !important;
+    font-weight: 500 !important;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease !important;
+  }
+  html body input[type="text"]:focus,
+  html body input[type="date"]:focus,
+  html body select:focus {
+    outline: none !important;
+    background: var(--tv-surface) !important;
+    border-color: #2563EB !important;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14) !important;
+  }
+  html body .hint {
+    font-size: 0.76rem !important;
+    line-height: 1.5 !important;
+    color: var(--tv-muted) !important;
+    margin-top: 0.75rem !important;
+    padding-top: 0.65rem !important;
+    border-top: 1px dashed var(--tv-border) !important;
+  }
+  html body .msg {
+    width: 100% !important;
+    border-radius: 14px !important;
+    padding: 0.85rem 1.05rem !important;
+    margin-bottom: 1rem !important;
+    border: 1px solid transparent !important;
+    border-left-width: 4px !important;
+    box-shadow: 0 6px 18px -12px rgba(15, 23, 42, 0.14) !important;
+  }
+  html body .msg.ok {
+    border-color: rgba(22, 163, 74, 0.25) !important;
+    border-left-color: #16A34A !important;
+  }
+  html body .msg.warn {
+    border-color: rgba(217, 119, 6, 0.25) !important;
+    border-left-color: #D97706 !important;
+  }
+  html body .msg.bad {
+    border-color: rgba(220, 38, 38, 0.25) !important;
+    border-left-color: #DC2626 !important;
+  }
+  html body .card.hero {
+    background: linear-gradient(135deg, #090D6E 0%, #0D1188 55%, #1D4ED8 100%) !important;
+    border-color: rgba(147, 197, 253, 0.35) !important;
+    color: #FFFFFF !important;
+  }
+  html body .card.hero .lbl,
+  html body .card.hero .kp div {
+    color: rgba(219, 234, 254, 0.82) !important;
+  }
+  html body .card.hero .big,
+  html body .card.hero .kp b {
+    color: #FFFFFF !important;
+  }
+  html body .scroll {
+    border: 1px solid var(--tv-border) !important;
+    border-radius: 12px !important;
+    overflow-x: auto !important;
+  }
+  html body table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+  }
+  html body th {
+    background: var(--tv-surface-subtle) !important;
+    padding: 0.62rem 0.75rem !important;
+    font-size: 0.72rem !important;
+    letter-spacing: 0.04em !important;
+  }
+  html body td {
+    padding: 0.62rem 0.75rem !important;
+  }
+  html body tbody tr:last-child td {
+    border-bottom: none !important;
+  }
+  html body .btn,
+  html body .tag {
+    border-radius: 10px !important;
+  }
+  html body .tag {
+    border-radius: 999px !important;
+  }
+</style>
 </head>
 <body>
 <header class="noprint"><div class="wrap">
@@ -255,7 +421,7 @@ td.ok, td.wa, td.ba, td.gr, td.wr, td.er, th.ok, th.wa, th.ba, th.gr { display: 
 <label for="m-ret">Retenciones soportadas hasta el mes anterior al vencimiento (Bs.)</label><input type="text" class="num" id="m-ret" value="0,00">
 <label for="m-exc">Impuesto pagado en exceso no compensado (Bs.)</label><input type="text" class="num" id="m-exc" value="0,00">
 <div class="hint">Umbral 1.000 U.T., base 80%, anticipo 96%, 12 porciones. Un SPE sin regalías ni exportación no presenta estimada: paga anticipos de ISLR con el calendario SPE.</div></div></div>
-<div><div id="m-st"></div><div class="card"><h2>Liquidación</h2><table><tbody id="m-liq"></tbody></table></div>
+<div><div id="m-st"></div><div class="card"><h2>Liquidación</h2><div class="scroll"><table><tbody id="m-liq"></tbody></table></div></div>
 <div class="card"><h2>Calendario de 12 porciones</h2><div class="scroll"><table><thead><tr><th>Porción</th><th>Pago dentro de</th><th>Estado</th><th class="r">Monto Bs.</th></tr></thead><tbody id="m-cal"></tbody></table></div>
 <div class="hint">Declaración: 45 días continuos desde el cierre. 1ª porción: 14 días después. Las demás: últimos 10 días de cada uno de los 11 meses siguientes. El calendario SPE del año puede fijar días distintos: confírmelo en el SENIAT.</div></div></div></div></section>
 <section id="p-leg" class="hid legal"><div class="card">

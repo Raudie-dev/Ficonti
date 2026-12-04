@@ -10,32 +10,29 @@
   <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
     <div>
       <div class="d-flex align-items-center gap-2 mb-1">
-        <h3 class="fw-bold mb-0 text-white" style="letter-spacing: -0.02em;">Auditoría & Registro de Pagos de Suscripciones</h3>
-        <span class="badge" style="background: rgba(210, 248, 101, 0.12); color: var(--tv-primary); border: 1px solid rgba(210, 248, 101, 0.25); font-size: 0.7rem; font-weight: 700; border-radius: 999px;">
-          CONCILIACIÓN
-        </span>
+        <h3 class="fw-bold mb-0 text-white" style="letter-spacing: -0.02em;">Auditoría &amp; Registro de Pagos de Suscripciones</h3>
+        <span class="badge sa-badge-brand">CONCILIACIÓN</span>
       </div>
       <p class="text-dim small mb-0">Audite, apruebe o rechace pagos reportados por los contadores y asiente pagos manuales.</p>
     </div>
-    <div class="d-flex gap-2">
-      <button type="button" class="btn btn-sm d-inline-flex align-items-center gap-2 px-3 py-2.5 fw-bold text-white"
-              data-bs-toggle="modal" data-bs-target="#modalNuevoPago"
-              style="background: #800020; border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 12px; box-shadow: 0 4px 14px rgba(128, 0, 32, 0.35);">
+    <div class="d-flex flex-wrap align-items-center gap-2 flex-shrink-0">
+      <button type="button" class="btn btn-dash-primary btn-sm"
+              data-bs-toggle="modal" data-bs-target="#modalNuevoPago">
         <i class="bi bi-plus-circle-fill"></i>
-        <span>+ Registrar Pago Manual</span>
+        <span>Registrar Pago Manual</span>
       </button>
-      <a href="{% url 'superadmin:planes' %}" class="btn btn-outline-custom btn-sm d-inline-flex align-items-center gap-1.5 px-3 py-2" style="border-radius: 10px; font-size: 0.82rem;">
+      <a href="{% url 'superadmin:planes' %}" class="btn btn-outline-custom btn-sm">
         <i class="bi bi-sliders"></i>
         <span>Planes SaaS</span>
       </a>
     </div>
   </div>
 
-  <!-- 4 KPI Cards Superiores (Exactas a la Imagen de Referencia) -->
+  <!-- 4 KPI Cards Superiores -->
   <div class="row g-3 mb-4">
     <!-- Pendientes de Revisión -->
     <div class="col-sm-6 col-xl-3">
-      <div class="card card-custom p-4 h-100" style="background: var(--tv-surface); border: 1px solid var(--tv-border); border-radius: 18px;">
+      <div class="card card-custom p-4 h-100">
         <div class="d-flex justify-content-between align-items-start mb-2">
           <div>
             <span class="text-dim fw-bold text-uppercase d-block mb-1" style="font-size: 0.72rem; letter-spacing: 0.05em;">
@@ -46,8 +43,7 @@
             </h2>
             <small class="text-dim" style="font-size: 0.76rem;">Requieren acción directa</small>
           </div>
-          <div class="rounded-circle d-inline-flex align-items-center justify-content-center flex-shrink-0"
-               style="width: 44px; height: 44px; background: rgba(56, 189, 248, 0.12); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.25);">
+          <div class="rounded-circle sa-icon-circle sa-icon-info">
             <i class="bi bi-clock-history fs-5"></i>
           </div>
         </div>
@@ -56,7 +52,7 @@
 
     <!-- Pagos Aprobados -->
     <div class="col-sm-6 col-xl-3">
-      <div class="card card-custom p-4 h-100" style="background: var(--tv-surface); border: 1px solid var(--tv-border); border-radius: 18px;">
+      <div class="card card-custom p-4 h-100">
         <div class="d-flex justify-content-between align-items-start mb-2">
           <div>
             <span class="text-dim fw-bold text-uppercase d-block mb-1" style="font-size: 0.72rem; letter-spacing: 0.05em;">
@@ -67,8 +63,7 @@
             </h2>
             <small class="text-dim" style="font-size: 0.76rem;">Licencias activas extendidas</small>
           </div>
-          <div class="rounded-circle d-inline-flex align-items-center justify-content-center flex-shrink-0"
-               style="width: 44px; height: 44px; background: rgba(34, 197, 94, 0.12); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.25);">
+          <div class="rounded-circle sa-icon-circle sa-icon-ok">
             <i class="bi bi-check-circle fs-5"></i>
           </div>
         </div>
@@ -77,19 +72,18 @@
 
     <!-- Pagos Rechazados -->
     <div class="col-sm-6 col-xl-3">
-      <div class="card card-custom p-4 h-100" style="background: var(--tv-surface); border: 1px solid var(--tv-border); border-radius: 18px;">
+      <div class="card card-custom p-4 h-100">
         <div class="d-flex justify-content-between align-items-start mb-2">
           <div>
             <span class="text-dim fw-bold text-uppercase d-block mb-1" style="font-size: 0.72rem; letter-spacing: 0.05em;">
               Pagos Rechazados
             </span>
-            <h2 class="fw-bolder mb-1" style="font-size: 2rem; letter-spacing: -0.03em; color: #f43f5e;">
+            <h2 class="fw-bolder mb-1 sa-text-danger" style="font-size: 2rem; letter-spacing: -0.03em;">
               {{ kpis_pagos.rechazados }}
             </h2>
             <small class="text-dim" style="font-size: 0.76rem;">Comprobantes no válidos</small>
           </div>
-          <div class="rounded-circle d-inline-flex align-items-center justify-content-center flex-shrink-0"
-               style="width: 44px; height: 44px; background: rgba(244, 63, 94, 0.12); color: #fb7185; border: 1px solid rgba(244, 63, 94, 0.25);">
+          <div class="rounded-circle sa-icon-circle sa-icon-danger">
             <i class="bi bi-x-circle fs-5"></i>
           </div>
         </div>
@@ -98,7 +92,7 @@
 
     <!-- Total Recaudado -->
     <div class="col-sm-6 col-xl-3">
-      <div class="card card-custom p-4 h-100" style="background: var(--tv-surface); border: 1px solid var(--tv-border); border-radius: 18px;">
+      <div class="card card-custom p-4 h-100">
         <div class="d-flex justify-content-between align-items-start mb-2">
           <div>
             <span class="text-dim fw-bold text-uppercase d-block mb-1" style="font-size: 0.72rem; letter-spacing: 0.05em;">
@@ -109,8 +103,7 @@
             </h2>
             <small class="text-dim" style="font-size: 0.76rem;">Volumen histórico de suscripciones</small>
           </div>
-          <div class="rounded-circle d-inline-flex align-items-center justify-content-center flex-shrink-0"
-               style="width: 44px; height: 44px; background: rgba(210, 248, 101, 0.12); color: var(--tv-primary); border: 1px solid rgba(210, 248, 101, 0.25);">
+          <div class="rounded-circle sa-icon-circle sa-icon-primary">
             <i class="bi bi-wallet2 fs-5"></i>
           </div>
         </div>
@@ -118,8 +111,8 @@
     </div>
   </div>
 
-  <!-- Contenedor Principal: Listado Maestro de Pagos de Suscripción (Exacto a la Imagen) -->
-  <div class="card card-custom mb-4" style="background: var(--tv-surface); border: 1px solid var(--tv-border); border-radius: 20px; overflow: hidden;">
+  <!-- Contenedor Principal: Listado Maestro de Pagos de Suscripción -->
+  <div class="card card-custom mb-4" style="overflow: hidden;">
 
     <!-- Encabezado de la Tarjeta y Píldoras de Filtro -->
     <div class="p-4 border-bottom" style="border-color: var(--tv-border) !important; background: var(--tv-surface-subtle);">
@@ -130,64 +123,59 @@
         </div>
 
         <!-- Píldoras de Filtro de Estado (Todos, Pendientes, Aprobados, Rechazados) -->
-        <div class="d-flex align-items-center gap-1 p-1 rounded-pill" style="background: rgba(0, 0, 0, 0.25); border: 1px solid var(--tv-border);">
+        <div class="sa-pill-group">
           <a href="?estado={% if q %}&q={{ q }}{% endif %}"
-             class="btn btn-sm px-3 py-1 rounded-pill fw-semibold {% if not estado_filtro %}text-white bg-dark border{% else %}text-dim{% endif %}"
-             style="font-size: 0.78rem; {% if not estado_filtro %}background: #1e293b !important; border-color: rgba(255,255,255,0.15) !important;{% endif %}">
+             class="sa-pill-tab {% if not estado_filtro %}active{% endif %}">
             Todos
           </a>
           <a href="?estado=pendiente{% if q %}&q={{ q }}{% endif %}"
-             class="btn btn-sm px-3 py-1 rounded-pill fw-semibold {% if estado_filtro == 'pendiente' %}text-white bg-dark border{% else %}text-dim{% endif %}"
-             style="font-size: 0.78rem; {% if estado_filtro == 'pendiente' %}background: #1e293b !important; border-color: rgba(255,255,255,0.15) !important;{% endif %}">
+             class="sa-pill-tab {% if estado_filtro == 'pendiente' %}active{% endif %}">
             Pendientes
           </a>
           <a href="?estado=aprobado{% if q %}&q={{ q }}{% endif %}"
-             class="btn btn-sm px-3 py-1 rounded-pill fw-semibold {% if estado_filtro == 'aprobado' %}text-white bg-dark border{% else %}text-dim{% endif %}"
-             style="font-size: 0.78rem; {% if estado_filtro == 'aprobado' %}background: #1e293b !important; border-color: rgba(255,255,255,0.15) !important;{% endif %}">
+             class="sa-pill-tab {% if estado_filtro == 'aprobado' %}active{% endif %}">
             Aprobados
           </a>
           <a href="?estado=rechazado{% if q %}&q={{ q }}{% endif %}"
-             class="btn btn-sm px-3 py-1 rounded-pill fw-semibold {% if estado_filtro == 'rechazado' %}text-white bg-dark border{% else %}text-dim{% endif %}"
-             style="font-size: 0.78rem; {% if estado_filtro == 'rechazado' %}background: #1e293b !important; border-color: rgba(255,255,255,0.15) !important;{% endif %}">
+             class="sa-pill-tab {% if estado_filtro == 'rechazado' %}active{% endif %}">
             Rechazados
           </a>
         </div>
       </div>
 
-      <!-- Barra de Búsqueda Exacta -->
+      <!-- Barra de Búsqueda -->
       <form method="get" class="d-flex gap-2">
         {% if estado_filtro %}<input type="hidden" name="estado" value="{{ estado_filtro }}">{% endif %}
-        <div class="input-group flex-grow-1">
-          <span class="input-group-text border-0 ps-3" style="background: rgba(0, 0, 0, 0.25); color: var(--tv-text-dim);">
+        <div class="input-group sa-search-group flex-grow-1">
+          <span class="input-group-text ps-3">
             <i class="bi bi-search"></i>
           </span>
-          <input type="text" name="q" class="form-control form-control-sm border-0 py-2.5 text-white"
+          <input type="text" name="q" class="form-control form-control-sm py-2"
                  placeholder="Buscar por nombre de contador, N° de referencia, ID de comprobante o plan..."
                  value="{{ q }}"
-                 style="background: rgba(0, 0, 0, 0.25); font-size: 0.85rem;">
+                 style="font-size: 0.85rem;">
         </div>
-        <button type="submit" class="btn btn-sm px-4 fw-bold text-white d-inline-flex align-items-center"
-                style="background: #0f172a; border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 12px; font-size: 0.85rem;">
+        <button type="submit" class="btn btn-dash-primary btn-sm px-4 fw-bold d-inline-flex align-items-center" style="font-size: 0.85rem;">
           Buscar
         </button>
         {% if q or estado_filtro %}
-          <a href="{% url 'superadmin:pagos' %}" class="btn btn-outline-custom btn-sm px-3 d-inline-flex align-items-center" style="border-radius: 12px;" title="Limpiar búsqueda">
+          <a href="{% url 'superadmin:pagos' %}" class="btn btn-outline-custom btn-sm px-3 d-inline-flex align-items-center" title="Limpiar búsqueda">
             <i class="bi bi-x-lg"></i>
           </a>
         {% endif %}
       </form>
     </div>
 
-    <!-- Tabla Maestra de Pagos (Estructura Exacta a la Imagen) -->
+    <!-- Tabla Maestra de Pagos -->
     <div class="table-responsive">
-      <table class="table table-hover table-custom align-middle mb-0">
+      <table class="table table-hover table-custom sa-table align-middle mb-0">
         <thead>
-          <tr style="background: #000000 !important;">
+          <tr>
             <th style="padding: 1rem 1.25rem;">FECHA</th>
             <th>AGENCIA / NEGOCIO</th>
-            <th>PLAN & CICLO</th>
+            <th>PLAN &amp; CICLO</th>
             <th>MONTO</th>
-            <th>MÉTODO & COMPROBANTE</th>
+            <th>MÉTODO &amp; COMPROBANTE</th>
             <th>ESTADO</th>
             <th class="text-end" style="padding-right: 1.25rem;">ACCIONES DIRECTAS</th>
           </tr>
@@ -220,10 +208,10 @@
             <!-- Plan & Ciclo -->
             <td>
               <div class="d-flex align-items-center gap-1.5">
-                <span class="badge" style="background: rgba(244, 63, 94, 0.12); color: #f43f5e; border: 1px solid rgba(244, 63, 94, 0.25); font-size: 0.72rem; border-radius: 6px; padding: 4px 8px;">
+                <span class="badge sa-badge-brand" style="font-size: 0.72rem; padding: 4px 8px;">
                   {{ pago.plan.nombre|default:'Plan Inicial' }}
                 </span>
-                <span class="badge" style="background: rgba(255, 255, 255, 0.05); color: #d1d5db; border: 1px solid rgba(255, 255, 255, 0.08); font-size: 0.7rem; border-radius: 6px; padding: 4px 6px;">
+                <span class="badge sa-badge-neutral" style="font-size: 0.7rem; padding: 4px 6px;">
                   {{ pago.get_ciclo_display }}
                 </span>
               </div>
@@ -252,18 +240,15 @@
             <!-- Estado -->
             <td>
               {% if pago.estado == 'aprobado' %}
-                <span class="badge d-inline-flex align-items-center gap-1.5 px-2.5 py-1"
-                      style="background: rgba(34, 197, 94, 0.12); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.25); border-radius: 999px; font-size: 0.74rem;">
+                <span class="badge sa-badge-ok d-inline-flex align-items-center gap-1.5 px-2.5 py-1" style="font-size: 0.74rem;">
                   <i class="bi bi-check-circle-fill"></i> Aprobado
                 </span>
               {% elif pago.estado == 'rechazado' %}
-                <span class="badge d-inline-flex align-items-center gap-1.5 px-2.5 py-1"
-                      style="background: rgba(244, 63, 94, 0.12); color: #fb7185; border: 1px solid rgba(244, 63, 94, 0.25); border-radius: 999px; font-size: 0.74rem;">
+                <span class="badge sa-badge-danger d-inline-flex align-items-center gap-1.5 px-2.5 py-1" style="font-size: 0.74rem;">
                   <i class="bi bi-x-circle-fill"></i> Rechazado
                 </span>
               {% else %}
-                <span class="badge d-inline-flex align-items-center gap-1.5 px-2.5 py-1"
-                      style="background: rgba(245, 158, 11, 0.12); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.25); border-radius: 999px; font-size: 0.74rem;">
+                <span class="badge sa-badge-warn d-inline-flex align-items-center gap-1.5 px-2.5 py-1" style="font-size: 0.74rem;">
                   <i class="bi bi-hourglass-split"></i> Pendiente
                 </span>
               {% endif %}
@@ -333,45 +318,44 @@
 
       <div class="p-4 border-bottom d-flex align-items-center justify-content-between" style="border-color: var(--tv-border) !important; background: var(--tv-surface-subtle);">
         <div class="d-flex align-items-center gap-2.5">
-          <div class="rounded-circle d-inline-flex align-items-center justify-content-center text-white"
-               style="width: 38px; height: 38px; background: rgba(210, 248, 101, 0.15); color: var(--tv-primary); border: 1px solid rgba(210, 248, 101, 0.3);">
+          <div class="rounded-circle sa-icon-circle sa-icon-primary" style="width: 38px; height: 38px;">
             <i class="bi bi-receipt"></i>
           </div>
           <h5 class="modal-title fw-bold text-white mb-0" id="modalReciboLabel">Comprobante de Pago</h5>
         </div>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        <button type="button" class="btn-close sa-btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
       </div>
 
       <div class="modal-body p-4">
         <!-- Tarjeta de Recibo Estilo Fintech -->
-        <div class="p-4 rounded-3 text-center mb-3" style="background: rgba(0, 0, 0, 0.25); border: 1px solid var(--tv-border);">
+        <div class="p-4 text-center mb-3 sa-subtle-box">
           <span class="text-dim text-uppercase small fw-bold d-block mb-1">Monto de la Transacción</span>
-          <h2 class="fw-bolder mb-2" id="reciboMonto" style="color: #4ade80; font-size: 2.2rem; letter-spacing: -0.02em;">$0.00</h2>
-          <span class="badge px-3 py-1" id="reciboEstadoBadge" style="border-radius: 999px; font-size: 0.75rem;">Aprobado</span>
+          <h2 class="fw-bolder mb-2 sa-text-ok" id="reciboMonto" style="font-size: 2.2rem; letter-spacing: -0.02em;">$0.00</h2>
+          <span class="badge sa-badge-ok px-3 py-1" id="reciboEstadoBadge" style="font-size: 0.75rem;">Aprobado</span>
         </div>
 
         <div class="d-flex flex-column gap-2.5 small">
-          <div class="d-flex justify-content-between border-bottom pb-2" style="border-color: rgba(255,255,255,0.06) !important;">
+          <div class="d-flex justify-content-between border-bottom pb-2" style="border-color: var(--tv-border) !important;">
             <span class="text-dim">Contador / Suscriptor:</span>
             <strong class="text-white" id="reciboContador">-</strong>
           </div>
-          <div class="d-flex justify-content-between border-bottom pb-2" style="border-color: rgba(255,255,255,0.06) !important;">
+          <div class="d-flex justify-content-between border-bottom pb-2" style="border-color: var(--tv-border) !important;">
             <span class="text-dim">Plan de Suscripción:</span>
             <strong class="text-white" id="reciboPlan">-</strong>
           </div>
-          <div class="d-flex justify-content-between border-bottom pb-2" style="border-color: rgba(255,255,255,0.06) !important;">
+          <div class="d-flex justify-content-between border-bottom pb-2" style="border-color: var(--tv-border) !important;">
             <span class="text-dim">Fecha de Pago:</span>
             <strong class="text-white" id="reciboFecha">-</strong>
           </div>
-          <div class="d-flex justify-content-between border-bottom pb-2" style="border-color: rgba(255,255,255,0.06) !important;">
+          <div class="d-flex justify-content-between border-bottom pb-2" style="border-color: var(--tv-border) !important;">
             <span class="text-dim">Canal / Método:</span>
             <strong class="text-white" id="reciboMetodo">-</strong>
           </div>
-          <div class="d-flex justify-content-between border-bottom pb-2" style="border-color: rgba(255,255,255,0.06) !important;">
+          <div class="d-flex justify-content-between border-bottom pb-2" style="border-color: var(--tv-border) !important;">
             <span class="text-dim">N° de Referencia:</span>
             <strong class="text-white font-monospace" id="reciboRef">-</strong>
           </div>
-          <div class="d-flex justify-content-between border-bottom pb-2" style="border-color: rgba(255,255,255,0.06) !important;">
+          <div class="d-flex justify-content-between border-bottom pb-2" style="border-color: var(--tv-border) !important;">
             <span class="text-dim">Días de Licencia Otorgados:</span>
             <strong class="text-white" id="reciboDias">+30 días</strong>
           </div>
@@ -401,8 +385,7 @@
 
       <div class="p-4 border-bottom d-flex align-items-center justify-content-between" style="border-color: var(--tv-border) !important; background: var(--tv-surface-subtle);">
         <div class="d-flex align-items-center gap-2.5">
-          <div class="rounded-circle d-inline-flex align-items-center justify-content-center text-white"
-               style="width: 42px; height: 42px; background: rgba(128, 0, 32, 0.25); color: #f87171; border: 1px solid rgba(128, 0, 32, 0.4);">
+          <div class="rounded-circle sa-icon-circle sa-icon-primary">
             <i class="bi bi-wallet2 fs-5"></i>
           </div>
           <div>
@@ -410,7 +393,7 @@
             <p class="text-dim small mb-0 mt-0.5">Asiente un pago recibido para activar o extender la licencia del contador.</p>
           </div>
         </div>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        <button type="button" class="btn-close sa-btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
       </div>
 
       <form method="post" novalidate>
@@ -474,9 +457,8 @@
         </div>
 
         <div class="modal-footer p-3 border-top d-flex justify-content-end gap-2" style="border-color: var(--tv-border) !important; background: var(--tv-surface-subtle);">
-          <button type="button" class="btn btn-outline-custom px-4" data-bs-dismiss="modal" style="border-radius: 10px;">Cancelar</button>
-          <button type="submit" class="btn fw-bold px-4 text-white d-inline-flex align-items-center gap-1.5"
-                  style="background: #800020; border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 10px; box-shadow: 0 4px 14px rgba(128, 0, 32, 0.35);">
+          <button type="button" class="btn btn-outline-custom px-4" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-dash-primary fw-bold px-4 d-inline-flex align-items-center gap-1.5">
             <i class="bi bi-check-lg"></i>
             <span>Asentar y Aprobar Pago</span>
           </button>
@@ -501,21 +483,16 @@
     document.getElementById('reciboDias').innerText = `+${dias} días`;
 
     const badge = document.getElementById('reciboEstadoBadge');
+    badge.classList.remove('sa-badge-ok', 'sa-badge-danger', 'sa-badge-warn');
     if (estado === 'aprobado') {
       badge.innerText = 'Aprobado';
-      badge.style.background = 'rgba(34, 197, 94, 0.15)';
-      badge.style.color = '#4ade80';
-      badge.style.border = '1px solid rgba(34, 197, 94, 0.3)';
+      badge.classList.add('sa-badge-ok');
     } else if (estado === 'rechazado') {
       badge.innerText = 'Rechazado';
-      badge.style.background = 'rgba(239, 68, 68, 0.15)';
-      badge.style.color = '#f87171';
-      badge.style.border = '1px solid rgba(239, 68, 68, 0.3)';
+      badge.classList.add('sa-badge-danger');
     } else {
       badge.innerText = 'Pendiente';
-      badge.style.background = 'rgba(245, 158, 11, 0.15)';
-      badge.style.color = '#fbbf24';
-      badge.style.border = '1px solid rgba(245, 158, 11, 0.3)';
+      badge.classList.add('sa-badge-warn');
     }
 
     const notaRow = document.getElementById('reciboNotaRow');

@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load static %}
 
 {% block pwa_manifest %}{% endblock %}
 
@@ -6,11 +7,8 @@
 <div class="app-wrapper">
   <!-- SuperAdmin Sidebar idéntico al estilo del panel de Contador -->
   <aside class="app-sidebar" id="appSidebar">
-    <!-- Usuario en cabecera del Sidebar (mismo componente y altura que contador) -->
+    <!-- Usuario en cabecera del Sidebar -->
     <div class="sidebar-user-header">
-      <div class="sidebar-user-avatar">
-        {{ superadmin_actual.nombre|slice:":1"|upper|default:"A" }}
-      </div>
       <div class="sidebar-user-info">
         <div class="sidebar-user-name">{{ superadmin_actual.nombre|default:superadmin_actual.usuario }}</div>
         <div class="sidebar-user-role">
@@ -35,11 +33,10 @@
       </div>
     </div>
 
-    <!-- Buscador con Shortcut ⌘ K -->
+    <!-- Buscador de secciones -->
     <div class="sidebar-search-box">
       <i class="bi bi-search search-icon"></i>
       <input type="text" id="sidebarSearchInput" placeholder="Buscar sección..." autocomplete="off">
-      <span class="shortcut-tag">⌘ K</span>
     </div>
 
     <!-- Navegación por grupos -->
@@ -88,7 +85,7 @@
         </div>
         <span>FICONTI</span>
       </div>
-      <span class="badge" style="background: rgba(210, 248, 101, 0.15); color: var(--tv-primary); border: 1px solid rgba(210, 248, 101, 0.3); font-size: 0.65rem; font-weight: 700; border-radius: 999px;">SUPERADMIN</span>
+      <span class="badge sa-sidebar-badge">SUPERADMIN</span>
     </div>
   </aside>
 
@@ -105,10 +102,10 @@
         </button>
 
         <div class="navbar-breadcrumb d-none d-sm-flex">
-          <div class="nav-icon-box">
-            <i class="bi bi-shield-lock-fill text-lime"></i>
-          </div>
-          <span>FICONTI</span>
+          <a href="{% url 'superadmin:panel' %}" class="d-inline-flex align-items-center text-decoration-none">
+            <img src="{% static 'img/brand/ficonti-logo-horizontal.png' %}?v=2" alt="FICONTI · Calcula. Anticipa. Decide." height="32" class="brand-icon-light" style="width: auto; max-width: 150px; object-fit: contain;">
+            <img src="{% static 'img/brand/ficonti-logo-horizontal-dark.png' %}?v=2" alt="FICONTI · Calcula. Anticipa. Decide." height="32" class="brand-icon-dark" style="width: auto; max-width: 150px; object-fit: contain;">
+          </a>
           <span class="text-dim">/</span>
           <span class="breadcrumb-item active">
             {% if request.resolver_match.url_name == 'panel' %}
@@ -148,15 +145,10 @@
       <!-- Barra de Herramientas Derecha (Acciones Circulares) -->
       <div class="navbar-actions">
         <!-- Badge SuperAdmin -->
-        <span class="badge d-none d-md-inline-flex align-items-center gap-1.5 py-1.5 px-3" style="background: rgba(210, 248, 101, 0.12); color: var(--tv-primary); border: 1px solid rgba(210, 248, 101, 0.25); border-radius: 999px; font-size: 0.76rem; font-weight: 700;">
+        <span class="badge sa-badge-brand d-none d-md-inline-flex align-items-center gap-1.5 py-1.5 px-3" style="font-size: 0.76rem;">
           <i class="bi bi-shield-check"></i>
           <span>Administrador Maestro</span>
         </span>
-
-        <!-- Acceso al Portal de Contadores -->
-        <a href="{% url 'usuarios:login' %}" target="_blank" class="action-circle-btn" title="Abrir portal de contadores en pestaña nueva">
-          <i class="bi bi-box-arrow-up-right"></i>
-        </a>
 
         <!-- Botón Toggle de Modo Claro / Oscuro -->
         <button type="button" class="action-circle-btn theme-toggle-btn" title="Cambiar tema (Claro / Oscuro)">
