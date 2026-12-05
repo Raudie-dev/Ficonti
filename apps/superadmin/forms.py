@@ -168,15 +168,13 @@ class ConfiguracionPagoForm(BootstrapFormMixin, forms.ModelForm):
     class Meta:
         model = ConfiguracionPago
         fields = [
-            'monto', 'monto_anual', 'moneda', 'dias_prueba_gratuita', 'contacto',
+            'moneda', 'dias_prueba_gratuita', 'contacto',
             'pago_movil_banco', 'pago_movil_telefono', 'pago_movil_rif',
             'transferencia_banco', 'transferencia_beneficiario', 'transferencia_cuenta',
             'zelle_correo', 'zelle_titular',
             'instrucciones', 'terminos_condiciones',
         ]
         widgets = {
-            'monto': forms.NumberInput(attrs={'step': 'any', 'min': '0', 'placeholder': 'Ej. 10.00'}),
-            'monto_anual': forms.NumberInput(attrs={'step': 'any', 'min': '0', 'placeholder': 'Ej. 100.00'}),
             'dias_prueba_gratuita': forms.NumberInput(attrs={'min': '0', 'max': '365', 'placeholder': '15'}),
             'contacto': forms.TextInput(attrs={'placeholder': 'Ej. +58 414 1234567 o pagos@tributove.com'}),
             'pago_movil_banco': forms.TextInput(attrs={'placeholder': 'Ej. 0102 - Banco de Venezuela'}),
@@ -189,6 +187,29 @@ class ConfiguracionPagoForm(BootstrapFormMixin, forms.ModelForm):
             'zelle_titular': forms.TextInput(attrs={'placeholder': 'Ej. Juan Pérez'}),
             'instrucciones': forms.Textarea(attrs={'rows': 3, 'placeholder': 'Notas adicionales mostradas a los usuarios (ej. Enviar capture con número de referencia)'}),
             'terminos_condiciones': forms.Textarea(attrs={'rows': 6, 'placeholder': 'Redacte o cargue aquí los términos y condiciones legales que aceptarán los usuarios al registrarse...'}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['moneda'].required = False
+        self.fields['dias_prueba_gratuita'].required = False
+
+    def clean_moneda(self):
+        return self.cleaned_data.get('moneda') or (self.instance.moneda if self.instance and self.instance.pk else 'USD') or 'USD'
+
+    def clean_dias_prueba_gratuita(self):
+        val = self.cleaned_data.get('dias_prueba_gratuita')
+        if val is None:
+            return self.instance.dias_prueba_gratuita if self.instance and self.instance.pk else 15
+        return val
+
+
+class PruebaGratuitaForm(BootstrapFormMixin, forms.ModelForm):
+    class Meta:
+        model = ConfiguracionPago
+        fields = ['dias_prueba_gratuita']
+        widgets = {
+            'dias_prueba_gratuita': forms.NumberInput(attrs={'min': '0', 'max': '365', 'placeholder': '15'}),
         }
 
 

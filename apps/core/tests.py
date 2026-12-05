@@ -409,3 +409,24 @@ class FICONTITestSuite(TestCase):
         u0 = Usuario.objects.get(usuario='sin_prueba')
         self.assertFalse(u0.suscripcion_activa)
         self.assertEqual(u0.suscripcion.plan, plan_starter)
+
+        # 4. La vista de planes incluye el input de moneda y guardar sin enviarlo no falla
+        res_planes_get = client_sa.get(reverse('superadmin:planes'))
+        self.assertContains(res_planes_get, 'name="moneda"')
+        res_sin_moneda = client_sa.post(reverse('superadmin:planes_cobro'), {
+            'dias_prueba_gratuita': '5',
+        })
+        self.assertEqual(res_sin_moneda.status_code, 302)
+        cfg = ConfiguracionPago.obtener()
+        self.assertEqual(cfg.dias_prueba_gratuita, 5)
+        self.assertEqual(cfg.moneda, 'USD')
+
+        # 5. Guardar solo los días de prueba gratuita sin enviar el resto del formulario ni borrar términos
+        res_solo_dias = client_sa.post(reverse('superadmin:planes_cobro'), {
+            '_accion': 'prueba_gratuita',
+            'dias_prueba_gratuita': '12',
+        })
+        self.assertEqual(res_solo_dias.status_code, 302)
+        cfg.refresh_from_db()
+        self.assertEqual(cfg.dias_prueba_gratuita, 12)
+        self.assertEqual(cfg.moneda, 'USD')

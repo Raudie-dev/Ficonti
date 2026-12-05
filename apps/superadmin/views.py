@@ -19,8 +19,8 @@ from apps.usuarios.models import Usuario
 
 from .forms import (
     CambiarClaveSuperAdminForm, ConciliarPagoGlobalForm, ConfiguracionPagoForm, ContadorCrearForm,
-    ContadorEditarForm, PagoForm, PlanSuscripcionForm, RestablecerClaveForm, SuperAdminCrearForm, SuperAdminEditarForm,
-    SuperAdminLoginForm, SuscripcionForm,
+    ContadorEditarForm, PagoForm, PlanSuscripcionForm, PruebaGratuitaForm, RestablecerClaveForm,
+    SuperAdminCrearForm, SuperAdminEditarForm, SuperAdminLoginForm, SuscripcionForm,
 )
 from .middleware import actualizar_hash_superadmin, cerrar_sesion_superadmin, iniciar_sesion_superadmin
 from .mixins import obtener_superadmin, superadmin_required
@@ -519,6 +519,19 @@ def plan_eliminar(request, pk):
 @superadmin_required
 def planes_cobro(request):
     config = ConfiguracionPago.obtener()
+    if request.POST.get('_accion') == 'prueba_gratuita':
+        form = PruebaGratuitaForm(request.POST, instance=config)
+        if form.is_valid():
+            form.save()
+            messages.success(
+                request,
+                f'Prueba gratuita actualizada a {config.dias_prueba_gratuita} días.',
+            )
+        else:
+            errores = '; '.join(f'{f}: {e[0]}' for f, e in form.errors.items())
+            messages.error(request, f'Revise los días de prueba gratuita: {errores}')
+        return redirect('superadmin:planes')
+
     form = ConfiguracionPagoForm(request.POST, instance=config)
     if form.is_valid():
         form.save()

@@ -190,6 +190,30 @@
     <div class="tab-pane fade" id="content-cobro" role="tabpanel">
       <div class="row g-4">
         <div class="col-lg-7">
+          <!-- Prueba gratuita para cuentas nuevas (formulario independiente) -->
+          <div class="card card-custom p-4 mb-4" style="border: 1px solid rgba(16, 185, 129, 0.28);">
+            <h5 class="fw-bold mb-2 d-flex align-items-center gap-2" style="color: #34d399;">
+              <i class="bi bi-gift"></i> Prueba Gratuita para Cuentas Nuevas
+            </h5>
+            <p class="text-dim small mb-3">
+              Cada cuenta nueva recibirá acceso gratuito por esta cantidad de días (por defecto <strong>15 días</strong>). Si colocas <strong>0</strong>, las cuentas nuevas iniciarán bloqueadas hasta aprobar su pago.
+            </p>
+            <form method="post" action="{% url 'superadmin:planes_cobro' %}" class="row g-3 align-items-end">
+              {% csrf_token %}
+              <input type="hidden" name="_accion" value="prueba_gratuita">
+              <div class="col-sm-6">
+                <label for="{{ config_form.dias_prueba_gratuita.id_for_label }}" class="form-label small fw-bold text-dim">Días de prueba gratuita</label>
+                {{ config_form.dias_prueba_gratuita }}
+              </div>
+              <div class="col-sm-6">
+                <button type="submit" class="btn btn-dash-primary w-100 py-2 fw-bold d-inline-flex align-items-center justify-content-center gap-2" style="border-radius: 10px;">
+                  <i class="bi bi-check2-circle"></i>
+                  <span>Guardar Días Gratis</span>
+                </button>
+              </div>
+            </form>
+          </div>
+
           <div class="card card-custom p-4">
             <h5 class="fw-bold text-white mb-2"><i class="bi bi-bank me-2 text-mindaro"></i>Datos Bancarios de Cobro</h5>
             <p class="text-dim small mb-4">Estas cuentas se mostrarán a los contadores en su ficha de renovación y en pantallas de corte.</p>
@@ -197,19 +221,19 @@
             <form method="post" action="{% url 'superadmin:planes_cobro' %}" novalidate>
               {% csrf_token %}
 
-              <!-- Prueba gratuita para cuentas nuevas -->
-              <div class="p-3 rounded-3 mb-4" style="background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.25);">
-                <h6 class="fw-bold mb-3 d-flex align-items-center gap-2" style="font-size: 0.85rem; color: #34d399;">
-                  <i class="bi bi-gift"></i> Prueba Gratuita para Cuentas Nuevas
+              <!-- Moneda base de cobro -->
+              <div class="p-3 mb-4 sa-subtle-box">
+                <h6 class="fw-bold mb-3 d-flex align-items-center gap-2" style="font-size: 0.85rem; color: var(--tv-primary);">
+                  <i class="bi bi-currency-exchange"></i> Moneda Base de Cobro
                 </h6>
                 <div class="row g-3 align-items-center">
                   <div class="col-sm-5">
-                    <label for="{{ config_form.dias_prueba_gratuita.id_for_label }}" class="form-label small fw-bold text-dim">Días de prueba gratuita</label>
-                    {{ config_form.dias_prueba_gratuita }}
+                    <label for="{{ config_form.moneda.id_for_label }}" class="form-label small fw-bold text-dim">Moneda</label>
+                    {{ config_form.moneda }}
                   </div>
                   <div class="col-sm-7">
                     <p class="text-dim small mb-0">
-                      Cada cuenta nueva recibirá acceso gratuito por esta cantidad de días (por defecto <strong>15 días</strong>). Si colocas <strong>0</strong>, las cuentas nuevas iniciarán bloqueadas hasta aprobar su pago.
+                      Moneda predeterminada para los cobros y registros de pago en el panel.
                     </p>
                   </div>
                 </div>
