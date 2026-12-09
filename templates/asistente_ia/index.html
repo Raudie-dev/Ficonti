@@ -1,0 +1,1081 @@
+{% extends 'layouts/app.html' %}
+{% load static %}
+
+{% block title %}Asistente IA · FICONTI{% endblock %}
+
+{% block extra_css %}
+<style>
+  /* --- FICONTI AI Shell (alineado con paleta institucional --tv-*) --- */
+  .gemini-shell {
+    display: flex;
+    height: calc(100vh - 82px);
+    min-height: 540px;
+    background: var(--tv-surface);
+    border: 1px solid var(--tv-border);
+    border-radius: 14px;
+    overflow: hidden;
+    position: relative;
+    box-shadow: var(--tv-shadow-card);
+  }
+
+  /* Panel lateral de historial */
+  .gemini-history {
+    width: 268px;
+    flex-shrink: 0;
+    background: var(--tv-surface-subtle);
+    border-right: 1px solid var(--tv-border);
+    display: flex;
+    flex-direction: column;
+    transition: width 0.22s ease, transform 0.22s ease;
+    z-index: 20;
+  }
+
+  .gemini-history.collapsed {
+    width: 0;
+    border-right: none;
+    overflow: hidden;
+  }
+
+  .gemini-history-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 12px 8px;
+  }
+
+  .gemini-history-toggle-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    border: 1px solid var(--tv-border);
+    background: var(--tv-surface);
+    color: var(--tv-text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+
+  .gemini-history-toggle-btn:hover {
+    background: var(--tv-surface-hover);
+    border-color: var(--tv-border-hover);
+  }
+
+  .gemini-new-chat-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    min-width: 0;
+    padding: 8px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--tv-border);
+    background: var(--tv-surface);
+    color: var(--tv-text);
+    font-size: 0.83rem;
+    font-weight: 600;
+    transition: all 0.16s ease;
+    cursor: pointer;
+  }
+
+  .gemini-new-chat-btn:hover {
+    background: var(--tv-surface-hover);
+    border-color: var(--tv-border-hover);
+  }
+
+  .gemini-history-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 4px 10px 14px;
+  }
+
+  .gemini-history-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 10px !important;
+    color: var(--tv-text);
+    font-size: 0.82rem;
+    cursor: pointer;
+    transition: background 0.15s ease;
+    text-decoration: none;
+    margin-bottom: 3px;
+    overflow: hidden;
+    max-width: 100%;
+  }
+
+  .gemini-history-item .gemini-history-text {
+    flex: 1 1 0%;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .gemini-history-item:hover {
+    background: var(--tv-surface-hover);
+  }
+
+  .gemini-history-item.active {
+    background: var(--tv-primary);
+    color: #ffffff;
+    font-weight: 600;
+  }
+
+  .gemini-history-item.active .text-muted {
+    color: rgba(255, 255, 255, 0.78) !important;
+  }
+
+  .gemini-history-del {
+    flex-shrink: 0;
+    opacity: 0;
+    width: 0;
+    padding: 0;
+    overflow: hidden;
+    border: none;
+    background: transparent;
+    color: var(--tv-text-muted);
+    border-radius: 6px;
+    transition: opacity 0.15s, width 0.15s, padding 0.15s, color 0.15s;
+  }
+
+  .gemini-history-item:hover .gemini-history-del,
+  .gemini-history-item.active .gemini-history-del {
+    opacity: 0.85;
+    width: 24px;
+    padding: 2px 4px;
+  }
+
+  .gemini-history-del:hover {
+    color: var(--tv-danger, #E05252);
+  }
+
+  /* Escenario principal */
+  .gemini-stage {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    position: relative;
+    background: var(--tv-bg);
+  }
+
+  .gemini-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--tv-border);
+    background: var(--tv-surface);
+  }
+
+  .gemini-context-select {
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 5px 28px 5px 12px;
+    max-width: 290px;
+    border: 1px solid var(--tv-border);
+    background-color: var(--tv-surface-subtle);
+    color: var(--tv-text);
+  }
+
+  .gemini-model-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 600;
+    background: var(--tv-primary-soft);
+    color: var(--tv-text);
+    border: 1px solid var(--tv-border);
+  }
+
+  /* Área de mensajes */
+  .gemini-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 22px 18px 14px;
+    scroll-behavior: smooth;
+  }
+
+  .gemini-thread {
+    max-width: 820px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+
+  /* Pantalla de bienvenida estilo Gemini con paleta FICONTI */
+  .gemini-welcome {
+    max-width: 760px;
+    margin: 36px auto 12px;
+    padding: 0 8px;
+  }
+
+  .gemini-sparkle-icon {
+    width: 44px;
+    height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 14px;
+    animation: geminiFloat 3.6s ease-in-out infinite;
+  }
+
+  @keyframes geminiFloat {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-3px) scale(1.04); }
+  }
+
+  .gemini-greeting {
+    font-size: clamp(1.75rem, 3.2vw, 2.55rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    background: linear-gradient(90deg, var(--tv-primary) 0%, #6366f1 55%, var(--tv-emerald) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 6px;
+  }
+
+  [data-bs-theme="dark"] .gemini-greeting {
+    background: linear-gradient(90deg, #93c5fd 0%, #a5b4fc 50%, var(--tv-emerald) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .gemini-subgreeting {
+    font-size: clamp(1.1rem, 2vw, 1.45rem);
+    font-weight: 500;
+    color: var(--tv-text-muted);
+    margin-bottom: 28px;
+  }
+
+  .gemini-suggestions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px;
+  }
+
+  .gemini-sug-card {
+    text-align: left;
+    padding: 15px 16px;
+    border-radius: 14px;
+    border: 1px solid var(--tv-border);
+    background: var(--tv-surface);
+    color: var(--tv-text);
+    font-size: 0.84rem;
+    line-height: 1.4;
+    cursor: pointer;
+    transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 108px;
+  }
+
+  .gemini-sug-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--tv-border-hover);
+    background: var(--tv-surface-subtle);
+  }
+
+  .gemini-sug-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--tv-surface-subtle);
+    border: 1px solid var(--tv-border);
+    color: var(--tv-text);
+    font-size: 0.9rem;
+    align-self: flex-end;
+  }
+
+  /* Burbujas de mensajes */
+  .msg-row-user {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .msg-bubble-user {
+    max-width: 78%;
+    padding: 11px 17px;
+    border-radius: 18px 18px 4px 18px;
+    background: var(--tv-primary);
+    color: #ffffff;
+    font-size: 0.92rem;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .msg-row-ai {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .msg-ai-avatar {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--tv-surface-subtle);
+    border: 1px solid var(--tv-border);
+    margin-top: 2px;
+  }
+
+  .msg-ai-avatar.thinking svg {
+    animation: geminiSpin 1.8s linear infinite;
+  }
+
+  @keyframes geminiSpin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  .msg-ai-body {
+    flex: 1;
+    min-width: 0;
+    font-size: 0.93rem;
+    line-height: 1.62;
+    color: var(--tv-text);
+  }
+
+  .msg-ai-markdown p { margin-bottom: 0.65rem; }
+  .msg-ai-markdown p:last-child { margin-bottom: 0; }
+  .msg-ai-markdown ul, .msg-ai-markdown ol { padding-left: 1.25rem; margin-bottom: 0.65rem; }
+  .msg-ai-markdown li { margin-bottom: 0.25rem; }
+  .msg-ai-markdown h1, .msg-ai-markdown h2, .msg-ai-markdown h3, .msg-ai-markdown h4 {
+    font-size: 1rem;
+    font-weight: 700;
+    margin-top: 0.85rem;
+    margin-bottom: 0.4rem;
+    color: var(--tv-text);
+  }
+  .msg-ai-markdown table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0.75rem 0;
+    font-size: 0.83rem;
+  }
+  .msg-ai-markdown th, .msg-ai-markdown td {
+    border: 1px solid var(--tv-border);
+    padding: 6px 10px;
+    text-align: left;
+  }
+  .msg-ai-markdown th {
+    background: var(--tv-surface-subtle);
+    font-weight: 600;
+  }
+  .msg-ai-markdown code {
+    background: var(--tv-surface-subtle);
+    border: 1px solid var(--tv-border);
+    padding: 1px 5px;
+    border-radius: 5px;
+    font-size: 0.85em;
+  }
+
+  .msg-ai-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+
+  .msg-action-btn {
+    border: none;
+    background: transparent;
+    color: var(--tv-text-muted);
+    font-size: 0.75rem;
+    padding: 3px 8px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+  }
+
+  .msg-action-btn:hover {
+    background: var(--tv-surface-hover);
+    color: var(--tv-text);
+  }
+
+  .rag-source-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.7rem;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--tv-emerald-dark);
+    color: var(--tv-emerald);
+    border: 1px solid rgba(101, 183, 65, 0.35);
+  }
+
+  /* Composer flotante estilo Gemini con paleta FICONTI */
+  .gemini-composer-wrap {
+    padding: 10px 18px 14px;
+    background: linear-gradient(to top, var(--tv-bg) 78%, transparent);
+  }
+
+  .gemini-composer-box {
+    max-width: 820px;
+    margin: 0 auto;
+    background: var(--tv-surface);
+    border: 1px solid var(--tv-border);
+    border-radius: 26px;
+    padding: 8px 12px 8px 18px;
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
+  }
+
+  .gemini-composer-box:focus-within {
+    border-color: var(--tv-border-hover);
+    background: var(--tv-surface);
+  }
+
+  .gemini-textarea {
+    flex: 1;
+    border: none;
+    background: transparent;
+    resize: none;
+    outline: none;
+    font-size: 0.93rem;
+    line-height: 1.45;
+    max-height: 160px;
+    padding: 6px 0;
+    color: var(--tv-text);
+  }
+
+  .gemini-textarea::placeholder {
+    color: var(--tv-text-dim);
+  }
+
+  .gemini-send-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: none;
+    background: var(--tv-primary);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    cursor: pointer;
+    transition: transform 0.15s ease, background 0.15s ease, opacity 0.15s ease;
+  }
+
+  .gemini-send-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .gemini-send-btn:not(:disabled):hover {
+    background: var(--tv-primary-hover);
+    transform: scale(1.06);
+  }
+
+  .gemini-disclaimer {
+    max-width: 820px;
+    margin: 6px auto 0;
+    text-align: center;
+    font-size: 0.71rem;
+    color: var(--tv-text-muted);
+  }
+
+  /* Responsive móvil */
+  @media (max-width: 767.98px) {
+    .gemini-shell {
+      height: calc(100vh - 134px);
+      border-radius: 12px;
+    }
+    .gemini-history {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 265px !important;
+      box-shadow: 6px 0 24px rgba(0, 0, 0, 0.2);
+    }
+    .gemini-history.collapsed {
+      transform: translateX(-100%);
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="gemini-shell" id="geminiShell">
+  <!-- Panel lateral de historial -->
+  <aside class="gemini-history" id="geminiHistoryPanel">
+    <div class="gemini-history-header">
+      <button type="button" class="gemini-new-chat-btn" id="btnNewChat">
+        <i class="bi bi-plus-lg"></i>
+        <span class="text-truncate">Nueva conversación</span>
+      </button>
+      <button type="button" class="gemini-history-toggle-btn" id="btnCloseHistory" title="Ocultar historial del chat" aria-label="Ocultar historial del chat">
+        <i class="bi bi-chevron-left"></i>
+      </button>
+    </div>
+
+    <div class="px-3 py-1 text-uppercase fw-bold text-muted" style="font-size: 0.67rem; letter-spacing: 0.05em;">
+      Recientes
+    </div>
+
+    <div class="gemini-history-list" id="geminiHistoryList">
+      {% for conv in conversaciones %}
+        <div class="gemini-history-item {% if conversacion_activa and conversacion_activa.pk == conv.pk %}active{% endif %}"
+             data-conv-id="{{ conv.pk }}">
+          <i class="bi bi-chat-left-text flex-shrink-0 opacity-75"></i>
+          <div class="gemini-history-text">
+            <div class="text-truncate">{{ conv.titulo }}</div>
+            <div class="text-truncate text-muted" style="font-size: 0.68rem;">
+              {% if conv.empresa %}{{ conv.empresa.nombre }}{% else %}Todas las empresas{% endif %}
+            </div>
+          </div>
+          <button type="button" class="gemini-history-del" title="Eliminar conversación" data-del-id="{{ conv.pk }}">
+            <i class="bi bi-trash3"></i>
+          </button>
+        </div>
+      {% empty %}
+        <div class="text-muted small px-2 py-3 text-center" id="historyEmptyHint">
+          Tus conversaciones aparecerán aquí.
+        </div>
+      {% endfor %}
+    </div>
+  </aside>
+
+  <!-- Área principal de chat -->
+  <section class="gemini-stage">
+    <!-- Barra superior -->
+    <div class="gemini-topbar">
+      <div class="d-flex align-items-center gap-2 min-w-0">
+        <button type="button" class="gemini-history-toggle-btn" id="btnToggleHistory" title="Mostrar u ocultar historial del chat" aria-label="Mostrar u ocultar historial del chat">
+          <i class="bi bi-layout-sidebar"></i>
+        </button>
+
+        <select id="empresaContextSelect" class="form-select form-select-sm gemini-context-select" aria-label="Empresa de contexto">
+          <option value="">Todas mis empresas ({{ empresas_usuario|length }})</option>
+          {% for emp in empresas_usuario %}
+            <option value="{{ emp.pk }}" {% if empresa_contexto_id == emp.pk|stringformat:'s' %}selected{% endif %}>
+              {{ emp.nombre }} · {{ emp.rif }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="d-flex align-items-center gap-2">
+        <span class="gemini-model-pill" title="Asistente Tributario Inteligente">
+          <i class="bi bi-stars"></i>
+          <span>FICONTI AI</span>
+        </span>
+      </div>
+    </div>
+
+    {% if not deepseek_configurado %}
+    <div class="alert alert-warning m-3 mb-0 small d-flex align-items-center gap-2">
+      <i class="bi bi-exclamation-triangle-fill"></i>
+      <span>El servicio de Asistente IA no está configurado en el archivo <code>.env</code>.</span>
+    </div>
+    {% endif %}
+
+    <!-- Mensajes / Bienvenida -->
+    <div class="gemini-messages" id="geminiMessages">
+      <div class="gemini-welcome {% if mensajes_activos %}d-none{% endif %}" id="geminiWelcome">
+        <div class="gemini-sparkle-icon">
+          <svg width="42" height="42" viewBox="0 0 24 24" fill="none">
+            <defs>
+              <linearGradient id="gemGradHero" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#4285F4"/>
+                <stop offset="50%" stop-color="#6366F1"/>
+                <stop offset="100%" stop-color="#10B981"/>
+              </linearGradient>
+            </defs>
+            <path d="M12 2L14.6 9.4L22 12L14.6 14.6L12 22L9.4 14.6L2 12L9.4 9.4L12 2Z" fill="url(#gemGradHero)"/>
+          </svg>
+        </div>
+
+        <h1 class="gemini-greeting">Hola, {{ user.nombre_mostrar }}</h1>
+        <p class="gemini-subgreeting">¿Qué deseas consultar hoy sobre tus empresas y módulos?</p>
+
+        <div class="gemini-suggestions">
+          <button type="button" class="gemini-sug-card" data-prompt="Dame un resumen fiscal completo de la empresa seleccionada, su estatus por módulo y qué módulos faltan por completar.">
+            <span>Resumen fiscal, estatus y módulos pendientes</span>
+            <span class="gemini-sug-icon"><i class="bi bi-clipboard-data"></i></span>
+          </button>
+          <button type="button" class="gemini-sug-card" data-prompt="Analiza los datos guardados en ISLR Estimada, Conciliación Fiscal Pro y Grandes Patrimonios (IGP).">
+            <span>Analizar cálculos de ISLR, Conciliación e IGP</span>
+            <span class="gemini-sug-icon"><i class="bi bi-calculator"></i></span>
+          </button>
+          <button type="button" class="gemini-sug-card" data-prompt="¿Qué información hay registrada en Cálculo ARI y Simulador de Sanciones COT?">
+            <span>Revisar Cálculo ARI y Sanciones COT 2020</span>
+            <span class="gemini-sug-icon"><i class="bi bi-shield-check"></i></span>
+          </button>
+          <button type="button" class="gemini-sug-card" data-prompt="¿Cuál es la tasa BCV vigente y qué obligaciones aplican según la condición tributaria de la empresa?">
+            <span>Tasas BCV y obligaciones según condición</span>
+            <span class="gemini-sug-icon"><i class="bi bi-bank"></i></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="gemini-thread" id="geminiThread">
+        {% for msg in mensajes_activos %}
+          {% if msg.rol == 'user' %}
+            <div class="msg-row-user">
+              <div class="msg-bubble-user">{{ msg.contenido }}</div>
+            </div>
+          {% else %}
+            <div class="msg-row-ai">
+              <div class="msg-ai-avatar">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                  <path d="M12 2L14.6 9.4L22 12L14.6 14.6L12 22L9.4 14.6L2 12L9.4 9.4L12 2Z" fill="#4285F4"/>
+                </svg>
+              </div>
+              <div class="msg-ai-body">
+                <div class="msg-ai-widgets" data-raw-widgets="{{ msg.ui_widgets_json|escape }}"></div>
+                <div class="msg-ai-markdown" data-raw-md="{{ msg.contenido|escape }}"></div>
+                <div class="msg-ai-actions">
+                  <button type="button" class="msg-action-btn btn-copy-msg" title="Copiar respuesta">
+                    <i class="bi bi-clipboard"></i> Copiar
+                  </button>
+                  {% for f in msg.fuentes %}
+                    <span class="rag-source-pill" title="Fuente consultada">
+                      <i class="bi bi-database-check"></i> {{ f.modulo }} · {{ f.empresa }}
+                    </span>
+                  {% endfor %}
+                </div>
+              </div>
+            </div>
+          {% endif %}
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Composer flotante -->
+    <div class="gemini-composer-wrap">
+      <form id="geminiComposerForm" class="gemini-composer-box">
+        {% csrf_token %}
+        <textarea id="geminiInput"
+                  class="gemini-textarea"
+                  rows="1"
+                  placeholder="Pregunta sobre RIF, estatus, ISLR Estimada, IGP, ARI, sanciones COT, tasas BCV..."
+                  aria-label="Escribe tu consulta"></textarea>
+        <button type="submit" class="gemini-send-btn" id="geminiSendBtn" title="Enviar consulta" disabled>
+          <i class="bi bi-arrow-up"></i>
+        </button>
+      </form>
+      <div class="gemini-disclaimer">
+        FICONTI AI analiza la información de tus empresas en la plataforma. Verifica siempre tus declaraciones ante el SENIAT.
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="{% static 'js/tv_mcp_ui.js' %}?v=2"></script>
+<script>
+(function() {
+  const URL_CHAT = "{% url 'asistente_ia:api_chat' %}";
+  const URL_DETALLE_BASE = "{% url 'asistente_ia:api_conversacion_detalle' 0 %}".replace('/0/', '/__ID__/');
+  const URL_ELIMINAR_BASE = "{% url 'asistente_ia:api_conversacion_eliminar' 0 %}".replace('/0/', '/__ID__/');
+
+  const historyPanel = document.getElementById('geminiHistoryPanel');
+  const historyList = document.getElementById('geminiHistoryList');
+  const btnToggleHistory = document.getElementById('btnToggleHistory');
+  const btnCloseHistory = document.getElementById('btnCloseHistory');
+  const btnNewChat = document.getElementById('btnNewChat');
+  const empresaSelect = document.getElementById('empresaContextSelect');
+  const messagesBox = document.getElementById('geminiMessages');
+  const welcomeBox = document.getElementById('geminiWelcome');
+  const threadBox = document.getElementById('geminiThread');
+  const form = document.getElementById('geminiComposerForm');
+  const input = document.getElementById('geminiInput');
+  const sendBtn = document.getElementById('geminiSendBtn');
+
+  let conversacionId = {{ conversacion_activa.pk|default:"null" }};
+  let isStreaming = false;
+  let abortController = null;
+
+  if (window.innerWidth < 768) {
+    historyPanel.classList.add('collapsed');
+  }
+
+  function getCsrfToken() {
+    const inp = form.querySelector('input[name="csrfmiddlewaretoken"]');
+    return inp ? inp.value : '';
+  }
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function renderMarkdown(mdText) {
+    if (window.marked && typeof window.marked.parse === 'function') {
+      return window.marked.parse(mdText || '', { breaks: true, gfm: true });
+    }
+    return escapeHtml(mdText || '').replace(/\n/g, '<br>');
+  }
+
+  // Renderizar mensajes y widgets iniciales del servidor
+  document.querySelectorAll('.msg-ai-markdown[data-raw-md]').forEach(function(el) {
+    const raw = el.getAttribute('data-raw-md') || '';
+    const decoded = new DOMParser().parseFromString(raw, 'text/html').documentElement.textContent;
+    el.innerHTML = renderMarkdown(decoded);
+  });
+  document.querySelectorAll('.msg-ai-widgets[data-raw-widgets]').forEach(function(el) {
+    try {
+      const rawW = el.getAttribute('data-raw-widgets') || '[]';
+      const decodedW = new DOMParser().parseFromString(rawW, 'text/html').documentElement.textContent;
+      const widgets = JSON.parse(decodedW);
+      if (window.TVMcpUI) window.TVMcpUI.renderWidgets(el, widgets);
+    } catch (_) {}
+  });
+
+  function scrollToBottom() {
+    messagesBox.scrollTop = messagesBox.scrollHeight;
+  }
+
+  if (threadBox.children.length > 0) {
+    scrollToBottom();
+  }
+
+  // Auto-resize del textarea
+  function autoResize() {
+    input.style.height = 'auto';
+    input.style.height = Math.min(input.scrollHeight, 160) + 'px';
+    sendBtn.disabled = !isStreaming && input.value.trim().length === 0;
+  }
+
+  input.addEventListener('input', autoResize);
+  input.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      if (!isStreaming && input.value.trim().length > 0) {
+        form.requestSubmit();
+      }
+    }
+  });
+
+  btnToggleHistory.addEventListener('click', function() {
+    historyPanel.classList.toggle('collapsed');
+  });
+
+  if (btnCloseHistory) {
+    btnCloseHistory.addEventListener('click', function() {
+      historyPanel.classList.add('collapsed');
+    });
+  }
+
+  function resetToNewChat() {
+    if (isStreaming && abortController) {
+      abortController.abort();
+    }
+    conversacionId = null;
+    threadBox.innerHTML = '';
+    welcomeBox.classList.remove('d-none');
+    document.querySelectorAll('.gemini-history-item').forEach(el => el.classList.remove('active'));
+    const url = new URL(window.location.href);
+    url.searchParams.delete('chat');
+    window.history.replaceState({}, '', url);
+    input.focus();
+  }
+
+  btnNewChat.addEventListener('click', resetToNewChat);
+
+  // Tarjetas de sugerencias
+  document.querySelectorAll('.gemini-sug-card').forEach(function(card) {
+    card.addEventListener('click', function() {
+      const prompt = card.getAttribute('data-prompt') || '';
+      if (!prompt || isStreaming) return;
+      input.value = prompt;
+      autoResize();
+      form.requestSubmit();
+    });
+  });
+
+  // Copiar respuesta
+  threadBox.addEventListener('click', function(e) {
+    const btn = e.target.closest('.btn-copy-msg');
+    if (!btn) return;
+    const body = btn.closest('.msg-ai-body');
+    const mdEl = body ? body.querySelector('.msg-ai-markdown') : null;
+    const text = mdEl ? mdEl.innerText : '';
+    navigator.clipboard.writeText(text).then(function() {
+      btn.innerHTML = '<i class="bi bi-check2"></i> Copiado';
+      setTimeout(function() {
+        btn.innerHTML = '<i class="bi bi-clipboard"></i> Copiar';
+      }, 1800);
+    });
+  });
+
+  function appendUserBubble(text) {
+    const row = document.createElement('div');
+    row.className = 'msg-row-user';
+    const bubble = document.createElement('div');
+    bubble.className = 'msg-bubble-user';
+    bubble.textContent = text;
+    row.appendChild(bubble);
+    threadBox.appendChild(row);
+    scrollToBottom();
+  }
+
+  function createAiMessageNode() {
+    const row = document.createElement('div');
+    row.className = 'msg-row-ai';
+    row.innerHTML = `
+      <div class="msg-ai-avatar thinking">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+          <path d="M12 2L14.6 9.4L22 12L14.6 14.6L12 22L9.4 14.6L2 12L9.4 9.4L12 2Z" fill="#4285F4"/>
+        </svg>
+      </div>
+      <div class="msg-ai-body">
+        <div class="msg-ai-widgets"></div>
+        <div class="msg-ai-markdown"><span class="text-muted small">Analizando la información de tus empresas...</span></div>
+        <div class="msg-ai-actions d-none">
+          <button type="button" class="msg-action-btn btn-copy-msg" title="Copiar respuesta">
+            <i class="bi bi-clipboard"></i> Copiar
+          </button>
+        </div>
+      </div>
+    `;
+    threadBox.appendChild(row);
+    scrollToBottom();
+    return {
+      row: row,
+      avatar: row.querySelector('.msg-ai-avatar'),
+      widgets: row.querySelector('.msg-ai-widgets'),
+      md: row.querySelector('.msg-ai-markdown'),
+      actions: row.querySelector('.msg-ai-actions'),
+    };
+  }
+
+  function renderFuentes(actionsEl, fuentes) {
+    if (!Array.isArray(fuentes) || !fuentes.length) return;
+    fuentes.slice(0, 5).forEach(function(f) {
+      const pill = document.createElement('span');
+      pill.className = 'rag-source-pill';
+      pill.title = 'Fuente consultada';
+      pill.innerHTML = '<i class="bi bi-database-check"></i> ' + escapeHtml(f.modulo) + ' · ' + escapeHtml(f.empresa);
+      actionsEl.appendChild(pill);
+    });
+  }
+
+  function upsertHistoryItem(id, titulo, empresaNombre) {
+    const emptyHint = document.getElementById('historyEmptyHint');
+    if (emptyHint) emptyHint.remove();
+
+    document.querySelectorAll('.gemini-history-item').forEach(el => el.classList.remove('active'));
+    let item = historyList.querySelector('[data-conv-id="' + id + '"]');
+    if (!item) {
+      item = document.createElement('div');
+      item.className = 'gemini-history-item active';
+      item.setAttribute('data-conv-id', id);
+      item.innerHTML = `
+        <i class="bi bi-chat-left-text flex-shrink-0 opacity-75"></i>
+        <div class="gemini-history-text">
+          <div class="text-truncate">${escapeHtml(titulo)}</div>
+          <div class="text-truncate text-muted" style="font-size: 0.68rem;">${escapeHtml(empresaNombre || 'Todas las empresas')}</div>
+        </div>
+        <button type="button" class="gemini-history-del" title="Eliminar conversación" data-del-id="${id}">
+          <i class="bi bi-trash3"></i>
+        </button>
+      `;
+      historyList.prepend(item);
+    } else {
+      item.classList.add('active');
+    }
+  }
+
+  // Cargar o eliminar conversación desde el historial
+  historyList.addEventListener('click', async function(e) {
+    const delBtn = e.target.closest('.gemini-history-del');
+    if (delBtn) {
+      e.stopPropagation();
+      const delId = delBtn.getAttribute('data-del-id');
+      const resp = await fetch(URL_ELIMINAR_BASE.replace('__ID__', delId), {
+        method: 'POST',
+        headers: { 'X-CSRFToken': getCsrfToken() },
+      });
+      if (resp.ok) {
+        const item = delBtn.closest('.gemini-history-item');
+        if (item) item.remove();
+        if (String(conversacionId) === String(delId)) {
+          resetToNewChat();
+        }
+      }
+      return;
+    }
+
+    const item = e.target.closest('.gemini-history-item');
+    if (!item || isStreaming) return;
+    const id = item.getAttribute('data-conv-id');
+    const resp = await fetch(URL_DETALLE_BASE.replace('__ID__', id));
+    if (!resp.ok) return;
+    const data = await resp.json();
+
+    conversacionId = data.id;
+    empresaSelect.value = data.empresa_id ? String(data.empresa_id) : '';
+    document.querySelectorAll('.gemini-history-item').forEach(el => el.classList.remove('active'));
+    item.classList.add('active');
+
+    welcomeBox.classList.add('d-none');
+    threadBox.innerHTML = '';
+    (data.mensajes || []).forEach(function(m) {
+      if (m.rol === 'user') {
+        appendUserBubble(m.contenido);
+      } else {
+        const node = createAiMessageNode();
+        node.avatar.classList.remove('thinking');
+        if (window.TVMcpUI && Array.isArray(m.ui_widgets)) {
+          window.TVMcpUI.renderWidgets(node.widgets, m.ui_widgets);
+        }
+        node.md.innerHTML = renderMarkdown(m.contenido);
+        node.actions.classList.remove('d-none');
+        renderFuentes(node.actions, m.fuentes);
+      }
+    });
+    scrollToBottom();
+    if (window.innerWidth < 768) {
+      historyPanel.classList.add('collapsed');
+    }
+  });
+
+  // Envío de consulta con streaming SSE
+  form.addEventListener('submit', async function(e) {
+    e.preventDefault();
+    if (isStreaming) {
+      if (abortController) abortController.abort();
+      return;
+    }
+
+    const pregunta = input.value.trim();
+    if (!pregunta) return;
+
+    welcomeBox.classList.add('d-none');
+    appendUserBubble(pregunta);
+
+    input.value = '';
+    autoResize();
+
+    isStreaming = true;
+    sendBtn.disabled = false;
+    sendBtn.innerHTML = '<i class="bi bi-stop-fill"></i>';
+    sendBtn.title = 'Detener respuesta';
+
+    const aiNode = createAiMessageNode();
+    let fullText = '';
+    let metaFuentes = [];
+    abortController = new AbortController();
+
+    try {
+      const resp = await fetch(URL_CHAT, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': getCsrfToken(),
+        },
+        body: JSON.stringify({
+          mensaje: pregunta,
+          conversacion_id: conversacionId,
+          empresa_id: empresaSelect.value || null,
+        }),
+        signal: abortController.signal,
+      });
+
+      if (!resp.ok) {
+        const errData = await resp.json().catch(() => ({}));
+        throw new Error(errData.error || 'Error HTTP ' + resp.status);
+      }
+
+      const reader = resp.body.getReader();
+      const decoder = new TextDecoder('utf-8');
+      let buffer = '';
+      let currentEvent = 'message';
+
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+
+        const lines = buffer.split('\n');
+        buffer = lines.pop() || '';
+
+        for (const rawLine of lines) {
+          const line = rawLine.trimEnd();
+          if (line.startsWith('event:')) {
+            currentEvent = line.slice(6).trim();
+          } else if (line.startsWith('data:')) {
+            const dataStr = line.slice(5).trim();
+            if (!dataStr) continue;
+            let payload = {};
+            try { payload = JSON.parse(dataStr); } catch (_) { continue; }
+
+            if (currentEvent === 'meta') {
+              conversacionId = payload.conversacion_id;
+              metaFuentes = payload.fuentes || [];
+              if (window.TVMcpUI && Array.isArray(payload.ui_widgets) && payload.ui_widgets.length) {
+                window.TVMcpUI.renderWidgets(aiNode.widgets, payload.ui_widgets);
+              }
+              upsertHistoryItem(conversacionId, payload.titulo, payload.empresa_nombre);
+            } else if (currentEvent === 'delta') {
+              fullText += payload.text || '';
+              aiNode.md.innerHTML = renderMarkdown(fullText);
+              scrollToBottom();
+            } else if (currentEvent === 'error') {
+              throw new Error(payload.error || 'Error al generar respuesta');
+            } else if (currentEvent === 'done') {
+              aiNode.actions.classList.remove('d-none');
+              renderFuentes(aiNode.actions, metaFuentes);
+            }
+          }
+        }
+      }
+    } catch (err) {
+      if (err.name === 'AbortError') {
+        if (!fullText) {
+          aiNode.md.innerHTML = '<span class="text-muted fst-italic">Respuesta detenida por el usuario.</span>';
+        }
+      } else {
+        aiNode.md.innerHTML = '<div class="alert alert-danger py-2 px-3 mb-0 small"><i class="bi bi-exclamation-circle me-1"></i>' + escapeHtml(err.message) + '</div>';
+      }
+    } finally {
+      isStreaming = false;
+      abortController = null;
+      aiNode.avatar.classList.remove('thinking');
+      if (fullText) {
+        aiNode.actions.classList.remove('d-none');
+      }
+      sendBtn.innerHTML = '<i class="bi bi-arrow-up"></i>';
+      sendBtn.title = 'Enviar consulta';
+      autoResize();
+      scrollToBottom();
+    }
+  });
+})();
+</script>
+{% endblock %}

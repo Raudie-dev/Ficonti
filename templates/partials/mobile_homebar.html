@@ -1,0 +1,114 @@
+{% if request.user.is_authenticated %}
+<style>
+  .tv-mobile-homebar {
+    display: none;
+  }
+
+  @media (max-width: 767.98px) {
+    .app-content {
+      padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px)) !important;
+    }
+
+    .tv-mobile-homebar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 1035;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      align-items: center;
+      height: calc(60px + env(safe-area-inset-bottom, 0px));
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      background: var(--tv-surface);
+      border-top: 1px solid var(--tv-border);
+      box-shadow: 0 -4px 18px rgba(5, 4, 94, 0.14);
+    }
+
+    .tv-homebar-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      height: 100%;
+      border: none;
+      background: transparent;
+      color: var(--tv-text-muted);
+      text-decoration: none;
+      font-size: 0.65rem;
+      font-weight: 600;
+      padding: 4px 2px;
+      cursor: pointer;
+      transition: color 0.15s ease;
+    }
+
+    .tv-homebar-item i {
+      font-size: 1.15rem;
+      line-height: 1;
+    }
+
+    .tv-homebar-item.active {
+      color: var(--tv-emerald);
+    }
+
+    [data-bs-theme="light"] .tv-homebar-item.active {
+      color: var(--tv-primary);
+    }
+
+    .tv-homebar-item:active {
+      opacity: 0.75;
+    }
+  }
+</style>
+
+<nav class="tv-mobile-homebar" aria-label="Navegación rápida móvil">
+  <a href="{% url 'empresas:resumen' %}"
+     class="tv-homebar-item {% if request.resolver_match.app_name == 'empresas' and request.resolver_match.url_name == 'resumen' %}active{% endif %}">
+    <i class="bi bi-house-door-fill"></i>
+    <span>Inicio</span>
+  </a>
+
+  <a href="{% url 'empresas:lista' %}"
+     class="tv-homebar-item {% if request.resolver_match.app_name == 'empresas' and request.resolver_match.url_name != 'resumen' %}active{% endif %}">
+    <i class="bi bi-buildings"></i>
+    <span>Empresas</span>
+  </a>
+
+  <a href="{% url 'asistente_ia:index' %}"
+     class="tv-homebar-item {% if request.resolver_match.app_name == 'asistente_ia' %}active{% endif %}">
+    <i class="bi bi-stars"></i>
+    <span>Asistente</span>
+  </a>
+
+  <button type="button"
+          class="tv-homebar-item {% if modulo %}active{% endif %}"
+          id="tvHomebarModulosBtn"
+          aria-label="Abrir menú de módulos">
+    <i class="bi bi-grid-1x2-fill"></i>
+    <span>Módulos</span>
+  </button>
+
+  <a href="{% url 'usuarios:mi_cuenta' %}"
+     class="tv-homebar-item {% if request.resolver_match.app_name == 'usuarios' %}active{% endif %}">
+    <i class="bi bi-person-circle"></i>
+    <span>Cuenta</span>
+  </a>
+</nav>
+
+<script>
+  (function() {
+    var modBtn = document.getElementById('tvHomebarModulosBtn');
+    if (!modBtn) return;
+    modBtn.addEventListener('click', function() {
+      var toggle = document.getElementById('sidebarToggle');
+      if (toggle) {
+        toggle.click();
+      } else {
+        var sb = document.getElementById('appSidebar');
+        if (sb) sb.classList.toggle('show');
+      }
+    });
+  })();
+</script>
+{% endif %}

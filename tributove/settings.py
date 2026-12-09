@@ -134,6 +134,7 @@ SISTEMA_APPS = [
     'apps.superadmin',
     'apps.suscripciones',
     'apps.empresas',
+    'apps.asistente_ia',
 ]
 
 # Un módulo fiscal = una aplicación
@@ -340,3 +341,18 @@ TRIBUTOVE = {
     'MAX_EMPRESAS': 200,
     'DIAS_POR_PAGO': 30,
 }
+
+# ---------------------------------------------------------------------------
+# Asistente IA (DeepSeek + RAG)
+# ---------------------------------------------------------------------------
+DEEPSEEK_API_KEY = os.environ.get('DEEPSEEK_API_KEY', '').strip()
+DEEPSEEK_BASE_URL = os.environ.get('DEEPSEEK_BASE_URL', 'https://api.deepseek.com').strip().rstrip('/')
+DEEPSEEK_MODEL = os.environ.get('DEEPSEEK_MODEL', 'deepseek-chat').strip()
+DEEPSEEK_SYSTEM_PROMPT = os.environ.get(
+    'DEEPSEEK_SYSTEM_PROMPT',
+    (
+        'Eres FICONTI AI, el asistente tributario inteligente de TributoVE para contadores '
+        'y asesores fiscales en Venezuela. Responde usando el contexto RAG de las empresas '
+        'y sus módulos fiscales. Si un dato no consta en el contexto, indícalo claramente.'
+    ),
+).strip()

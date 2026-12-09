@@ -19,6 +19,9 @@ urlpatterns = [
     # Gestión de empresas y APIs de sincronización
     path('empresas/', include('apps.empresas.urls')),
 
+    # Asistente IA con RAG y DeepSeek
+    path('asistente-ia/', include('apps.asistente_ia.urls')),
+
     # Módulos fiscales (un módulo = una app)
     path('modulo/planificacion/', include('apps.planificacion.urls')),
     path('modulo/calculo-ari/', include('apps.calculo_ari.urls')),

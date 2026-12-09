@@ -32,6 +32,11 @@
           <i class="bi bi-house-door-fill"></i>
           <span>Resumen general</span>
         </a>
+        <a class="nav-link {% if request.resolver_match.app_name == 'asistente_ia' %}active{% endif %}"
+           href="{% url 'asistente_ia:index' %}">
+          <i class="bi bi-stars"></i>
+          <span>Asistente IA</span>
+        </a>
       </div>
 
       <!-- CUENTA -->

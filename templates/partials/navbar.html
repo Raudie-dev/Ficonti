@@ -24,6 +24,8 @@
           Resumen de empresas
         {% elif request.resolver_match.app_name == 'empresas' %}
           Mis empresas
+        {% elif request.resolver_match.app_name == 'asistente_ia' %}
+          Asistente IA
         {% elif request.resolver_match.app_name == 'usuarios' %}
           Mi cuenta
         {% else %}

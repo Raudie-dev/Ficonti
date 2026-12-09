@@ -1,0 +1,704 @@
+{% load static %}
+{% if request.user.is_authenticated and request.resolver_match.app_name != 'asistente_ia' %}
+<style>
+  .tv-fab-ai {
+    position: fixed;
+    right: 38px;
+    bottom: 28px;
+    z-index: 1045;
+    width: 52px;
+    height: 52px;
+    border-radius: 50% !important;
+    border: 1px solid var(--tv-border-hover, rgba(255, 255, 255, 0.25));
+    background: var(--tv-primary);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+    box-shadow: 0 6px 22px rgba(5, 4, 94, 0.35);
+    cursor: grab;
+    user-select: none;
+    touch-action: none;
+    transition: background 0.18s ease, box-shadow 0.18s ease;
+  }
+
+  .tv-fab-ai.dragging {
+    cursor: grabbing;
+    transform: scale(1.06);
+  }
+
+  .tv-fab-ai:not(.dragging):hover {
+    background: var(--tv-primary-hover);
+    transform: translateY(-2px) scale(1.05);
+  }
+
+  .tv-chat-popover {
+    position: fixed;
+    right: 38px;
+    bottom: 90px;
+    z-index: 1046;
+    width: 400px;
+    max-width: calc(100vw - 24px);
+    height: 530px;
+    max-height: calc(100vh - 110px);
+    background: var(--tv-surface);
+    border: 1px solid var(--tv-border);
+    border-radius: 16px !important;
+    box-shadow: 0 14px 40px rgba(5, 4, 94, 0.28);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+    pointer-events: none;
+    transition: opacity 0.18s ease, transform 0.18s ease;
+  }
+
+  .tv-chat-popover.open {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+  }
+
+  .tv-chat-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 11px 14px;
+    background: var(--tv-surface-subtle);
+    border-bottom: 1px solid var(--tv-border);
+    cursor: grab;
+    user-select: none;
+    touch-action: none;
+  }
+
+  .tv-chat-head:active {
+    cursor: grabbing;
+  }
+
+  .tv-chat-head-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    border: 1px solid var(--tv-border);
+    background: var(--tv-surface);
+    color: var(--tv-text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.15s ease;
+  }
+
+  .tv-chat-head-btn:hover {
+    background: var(--tv-surface-hover);
+    color: var(--tv-text);
+  }
+
+  .tv-chat-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px;
+    background: var(--tv-bg);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .tv-chat-welcome {
+    padding: 8px 2px;
+  }
+
+  .tv-chat-sug {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 9px 12px;
+    margin-bottom: 8px;
+    border-radius: 10px;
+    border: 1px solid var(--tv-border);
+    background: var(--tv-surface);
+    color: var(--tv-text);
+    font-size: 0.8rem;
+    line-height: 1.35;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+
+  .tv-chat-sug:hover {
+    border-color: var(--tv-border-hover);
+    background: var(--tv-surface-subtle);
+  }
+
+  .tv-chat-msg-user {
+    align-self: flex-end;
+    max-width: 84%;
+    padding: 9px 13px;
+    border-radius: 14px 14px 4px 14px;
+    background: var(--tv-primary);
+    color: #ffffff;
+    font-size: 0.84rem;
+    line-height: 1.45;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .tv-chat-msg-ai {
+    align-self: flex-start;
+    max-width: 94%;
+    padding: 10px 13px;
+    border-radius: 14px 14px 14px 4px;
+    background: var(--tv-surface);
+    border: 1px solid var(--tv-border);
+    color: var(--tv-text);
+    font-size: 0.84rem;
+    line-height: 1.5;
+    word-break: break-word;
+  }
+
+  .tv-chat-msg-ai p { margin-bottom: 0.45rem; }
+  .tv-chat-msg-ai p:last-child { margin-bottom: 0; }
+  .tv-chat-msg-ai ul, .tv-chat-msg-ai ol { padding-left: 1.15rem; margin-bottom: 0.45rem; }
+  .tv-chat-msg-ai table { width: 100%; border-collapse: collapse; margin: 0.5rem 0; font-size: 0.76rem; }
+  .tv-chat-msg-ai th, .tv-chat-msg-ai td { border: 1px solid var(--tv-border); padding: 4px 7px; }
+  .tv-chat-msg-ai th { background: var(--tv-surface-subtle); }
+
+  .tv-chat-sources {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 6px;
+  }
+
+  .tv-chat-source-chip {
+    font-size: 0.66rem;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: var(--tv-emerald-dark);
+    color: var(--tv-emerald);
+    border: 1px solid rgba(101, 183, 65, 0.35);
+  }
+
+  .tv-chat-foot {
+    padding: 10px 12px;
+    background: var(--tv-surface);
+    border-top: 1px solid var(--tv-border);
+  }
+
+  .tv-chat-form {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    background: var(--tv-surface-subtle);
+    border: 1px solid var(--tv-border);
+    border-radius: 20px;
+    padding: 6px 8px 6px 14px;
+  }
+
+  .tv-chat-form:focus-within {
+    border-color: var(--tv-border-hover);
+  }
+
+  .tv-chat-input {
+    flex: 1;
+    border: none;
+    background: transparent;
+    resize: none;
+    outline: none;
+    font-size: 0.84rem;
+    line-height: 1.4;
+    max-height: 96px;
+    padding: 4px 0;
+    color: var(--tv-text);
+  }
+
+  .tv-chat-input::placeholder {
+    color: var(--tv-text-dim);
+  }
+
+  .tv-chat-send {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: none;
+    background: var(--tv-primary);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    cursor: pointer;
+    font-size: 0.85rem;
+  }
+
+  .tv-chat-send:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  @media (max-width: 575.98px) {
+    .tv-fab-ai {
+      right: 14px;
+      bottom: 74px;
+      width: 48px;
+      height: 48px;
+    }
+    .tv-chat-popover {
+      right: 12px;
+      left: 12px;
+      width: auto;
+      bottom: 132px;
+      max-height: calc(100vh - 196px);
+    }
+  }
+</style>
+
+<button type="button" class="tv-fab-ai" id="tvFabAiBtn" title="Preguntar a FICONTI AI" aria-label="Abrir asistente de IA">
+  <i class="bi bi-stars"></i>
+</button>
+
+<div class="tv-chat-popover" id="tvChatPopover" aria-hidden="true">
+  <div class="tv-chat-head">
+    <div class="d-flex align-items-center gap-2 min-w-0">
+      <span class="d-inline-flex align-items-center justify-content-center rounded-circle flex-shrink-0"
+            style="width: 28px; height: 28px; background: var(--tv-primary); color: #fff; font-size: 0.85rem;">
+        <i class="bi bi-stars"></i>
+      </span>
+      <div class="min-w-0">
+        <div class="fw-bold text-truncate" style="font-size: 0.85rem; color: var(--tv-text);">FICONTI AI</div>
+        <div class="text-truncate" style="font-size: 0.7rem; color: var(--tv-text-muted);">
+          {% if empresa_activa %}{{ empresa_activa.nombre }}{% else %}Todas las empresas{% endif %}{% if modulo %} · {{ modulo.corto }}{% endif %}
+        </div>
+      </div>
+    </div>
+    <div class="d-flex align-items-center gap-1 flex-shrink-0">
+      <a href="{% url 'asistente_ia:index' %}" class="tv-chat-head-btn" id="tvChatExpandBtn" title="Abrir en pantalla completa">
+        <i class="bi bi-arrows-angle-expand"></i>
+      </a>
+      <button type="button" class="tv-chat-head-btn" id="tvChatResetBtn" title="Nueva consulta">
+        <i class="bi bi-plus-lg"></i>
+      </button>
+      <button type="button" class="tv-chat-head-btn" id="tvChatCloseBtn" title="Cerrar">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+  </div>
+
+  <div class="tv-chat-body" id="tvChatBody">
+    <div class="tv-chat-welcome" id="tvChatWelcome">
+      <div class="fw-semibold mb-2" style="font-size: 0.84rem; color: var(--tv-text);">
+        ¿En qué te ayudo{% if modulo %} con {{ modulo.nombre }}{% endif %}?
+      </div>
+      {% if modulo %}
+        <button type="button" class="tv-chat-sug" data-q="Analiza los datos y el estatus de {{ modulo.nombre }} para la empresa activa.">
+          <i class="bi bi-lightning-charge me-1"></i> Analizar {{ modulo.nombre }} de esta empresa
+        </button>
+      {% endif %}
+      <button type="button" class="tv-chat-sug" data-q="Dame un resumen fiscal rápido de la empresa activa y qué módulos faltan por completar.">
+        <i class="bi bi-clipboard-check me-1"></i> Resumen fiscal y módulos pendientes
+      </button>
+      <button type="button" class="tv-chat-sug" data-q="¿Cuál es la tasa BCV vigente y qué obligaciones aplican según la condición tributaria?">
+        <i class="bi bi-bank me-1"></i> Tasa BCV vigente y obligaciones
+      </button>
+    </div>
+  </div>
+
+  <div class="tv-chat-foot">
+    <form class="tv-chat-form" id="tvChatForm">
+      {% csrf_token %}
+      <textarea class="tv-chat-input" id="tvChatInput" rows="1" placeholder="Escribe tu duda sobre la empresa..." aria-label="Pregunta al asistente"></textarea>
+      <button type="submit" class="tv-chat-send" id="tvChatSendBtn" disabled title="Enviar">
+        <i class="bi bi-arrow-up"></i>
+      </button>
+    </form>
+  </div>
+</div>
+
+<script src="{% static 'js/tv_mcp_ui.js' %}?v=2"></script>
+<script>
+(function() {
+  const fab = document.getElementById('tvFabAiBtn');
+  const popover = document.getElementById('tvChatPopover');
+  const closeBtn = document.getElementById('tvChatCloseBtn');
+  const resetBtn = document.getElementById('tvChatResetBtn');
+  const expandBtn = document.getElementById('tvChatExpandBtn');
+  const bodyEl = document.getElementById('tvChatBody');
+  const welcomeEl = document.getElementById('tvChatWelcome');
+  const form = document.getElementById('tvChatForm');
+  const input = document.getElementById('tvChatInput');
+  const sendBtn = document.getElementById('tvChatSendBtn');
+
+  if (!fab || !popover || !form) return;
+
+  const URL_CHAT = "{% url 'asistente_ia:api_chat' %}";
+  const URL_FULL = "{% url 'asistente_ia:index' %}";
+  const EMPRESA_ID = {% if empresa_activa %}{{ empresa_activa.pk }}{% else %}null{% endif %};
+  const MODULO_NOMBRE = "{{ modulo.nombre|default:''|escapejs }}";
+
+  const FAB_POS_KEY = 'tv_fab_ai_pos_v1';
+  let convId = null;
+  let streaming = false;
+  let abortCtrl = null;
+  let markedLoading = null;
+  let suppressFabClick = false;
+  let popoverDragged = false;
+
+  function clamp(val, min, max) {
+    return Math.min(Math.max(val, min), max);
+  }
+
+  function applyFabPosition(left, top) {
+    const pad = 16;
+    const maxL = Math.max(pad, window.innerWidth - fab.offsetWidth - 28);
+    const maxT = Math.max(pad, window.innerHeight - fab.offsetHeight - pad);
+    const l = clamp(left, pad, maxL);
+    const t = clamp(top, pad, maxT);
+    fab.style.left = l + 'px';
+    fab.style.top = t + 'px';
+    fab.style.right = 'auto';
+    fab.style.bottom = 'auto';
+    return { left: l, top: t };
+  }
+
+  function positionPopoverNearFab() {
+    if (popoverDragged) return;
+    const rect = fab.getBoundingClientRect();
+    const pw = popover.offsetWidth || 400;
+    const ph = popover.offsetHeight || 530;
+    const margin = 12;
+
+    let left = rect.right - pw;
+    if (left < margin) left = rect.left;
+    left = clamp(left, margin, Math.max(margin, window.innerWidth - pw - margin));
+
+    let top = rect.top - ph - 12;
+    if (top < margin) top = rect.bottom + 12;
+    top = clamp(top, margin, Math.max(margin, window.innerHeight - ph - margin));
+
+    popover.style.left = left + 'px';
+    popover.style.top = top + 'px';
+    popover.style.right = 'auto';
+    popover.style.bottom = 'auto';
+  }
+
+  // Restaurar posición guardada del botón flotante
+  try {
+    const saved = JSON.parse(localStorage.getItem(FAB_POS_KEY) || 'null');
+    if (saved && typeof saved.left === 'number' && typeof saved.top === 'number') {
+      applyFabPosition(saved.left, saved.top);
+    }
+  } catch (_) {}
+
+  window.addEventListener('resize', function() {
+    if (fab.style.left && fab.style.top) {
+      applyFabPosition(parseFloat(fab.style.left), parseFloat(fab.style.top));
+    }
+    if (popover.classList.contains('open')) {
+      positionPopoverNearFab();
+    }
+  });
+
+  // Arrastrar botón flotante (mouse + touch)
+  (function enableFabDrag() {
+    let startX = 0, startY = 0, origL = 0, origT = 0, dragging = false, moved = false;
+
+    fab.addEventListener('pointerdown', function(e) {
+      if (e.button !== 0 && e.pointerType === 'mouse') return;
+      const r = fab.getBoundingClientRect();
+      startX = e.clientX;
+      startY = e.clientY;
+      origL = r.left;
+      origT = r.top;
+      dragging = true;
+      moved = false;
+      fab.setPointerCapture(e.pointerId);
+    });
+
+    fab.addEventListener('pointermove', function(e) {
+      if (!dragging) return;
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+      if (!moved && Math.hypot(dx, dy) > 5) {
+        moved = true;
+        fab.classList.add('dragging');
+      }
+      if (moved) {
+        applyFabPosition(origL + dx, origT + dy);
+        if (popover.classList.contains('open')) {
+          positionPopoverNearFab();
+        }
+      }
+    });
+
+    function endDrag(e) {
+      if (!dragging) return;
+      dragging = false;
+      fab.classList.remove('dragging');
+      if (moved) {
+        suppressFabClick = true;
+        setTimeout(function() { suppressFabClick = false; }, 80);
+        try {
+          localStorage.setItem(FAB_POS_KEY, JSON.stringify({
+            left: parseFloat(fab.style.left),
+            top: parseFloat(fab.style.top),
+          }));
+        } catch (_) {}
+      }
+      try { fab.releasePointerCapture(e.pointerId); } catch (_) {}
+    }
+
+    fab.addEventListener('pointerup', endDrag);
+    fab.addEventListener('pointercancel', endDrag);
+  })();
+
+  // Arrastrar ventana de chat desde su cabecera
+  (function enablePopoverDrag() {
+    const head = popover.querySelector('.tv-chat-head');
+    if (!head) return;
+    let startX = 0, startY = 0, origL = 0, origT = 0, dragging = false;
+
+    head.addEventListener('pointerdown', function(e) {
+      if (e.target.closest('a, button')) return;
+      if (e.button !== 0 && e.pointerType === 'mouse') return;
+      const r = popover.getBoundingClientRect();
+      startX = e.clientX;
+      startY = e.clientY;
+      origL = r.left;
+      origT = r.top;
+      dragging = true;
+      popoverDragged = true;
+      head.setPointerCapture(e.pointerId);
+    });
+
+    head.addEventListener('pointermove', function(e) {
+      if (!dragging) return;
+      const pw = popover.offsetWidth || 400;
+      const ph = popover.offsetHeight || 530;
+      const l = clamp(origL + (e.clientX - startX), 8, Math.max(8, window.innerWidth - pw - 8));
+      const t = clamp(origT + (e.clientY - startY), 8, Math.max(8, window.innerHeight - ph - 8));
+      popover.style.left = l + 'px';
+      popover.style.top = t + 'px';
+      popover.style.right = 'auto';
+      popover.style.bottom = 'auto';
+    });
+
+    function endHeadDrag(e) {
+      if (!dragging) return;
+      dragging = false;
+      try { head.releasePointerCapture(e.pointerId); } catch (_) {}
+    }
+
+    head.addEventListener('pointerup', endHeadDrag);
+    head.addEventListener('pointercancel', endHeadDrag);
+  })();
+
+  function ensureMarked() {
+    if (window.marked) return Promise.resolve();
+    if (markedLoading) return markedLoading;
+    markedLoading = new Promise(function(resolve) {
+      const s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/marked/marked.min.js';
+      s.onload = resolve;
+      s.onerror = resolve;
+      document.head.appendChild(s);
+    });
+    return markedLoading;
+  }
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function renderMd(txt) {
+    if (window.marked && typeof window.marked.parse === 'function') {
+      return window.marked.parse(txt || '', { breaks: true, gfm: true });
+    }
+    return escapeHtml(txt || '').replace(/\n/g, '<br>');
+  }
+
+  function togglePopover(forceOpen) {
+    const open = typeof forceOpen === 'boolean' ? forceOpen : !popover.classList.contains('open');
+    if (open) {
+      positionPopoverNearFab();
+    }
+    popover.classList.toggle('open', open);
+    popover.setAttribute('aria-hidden', open ? 'false' : 'true');
+    if (open) {
+      ensureMarked();
+      setTimeout(function() { input.focus(); }, 120);
+    }
+  }
+
+  fab.addEventListener('click', function() {
+    if (suppressFabClick) return;
+    togglePopover();
+  });
+  closeBtn.addEventListener('click', function() { togglePopover(false); });
+
+  resetBtn.addEventListener('click', function() {
+    if (streaming && abortCtrl) abortCtrl.abort();
+    convId = null;
+    bodyEl.querySelectorAll('.tv-chat-msg-user, .tv-chat-msg-ai').forEach(el => el.remove());
+    welcomeEl.classList.remove('d-none');
+    expandBtn.href = URL_FULL;
+    input.focus();
+  });
+
+  function autoResize() {
+    input.style.height = 'auto';
+    input.style.height = Math.min(input.scrollHeight, 96) + 'px';
+    sendBtn.disabled = !streaming && input.value.trim().length === 0;
+  }
+
+  input.addEventListener('input', autoResize);
+  input.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      if (!streaming && input.value.trim().length > 0) form.requestSubmit();
+    }
+  });
+
+  popover.querySelectorAll('.tv-chat-sug').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      const q = btn.getAttribute('data-q') || '';
+      if (!q || streaming) return;
+      input.value = q;
+      autoResize();
+      form.requestSubmit();
+    });
+  });
+
+  form.addEventListener('submit', async function(e) {
+    e.preventDefault();
+    if (streaming) {
+      if (abortCtrl) abortCtrl.abort();
+      return;
+    }
+    const pregunta = input.value.trim();
+    if (!pregunta) return;
+
+    await ensureMarked();
+    welcomeEl.classList.add('d-none');
+
+    const userDiv = document.createElement('div');
+    userDiv.className = 'tv-chat-msg-user';
+    userDiv.textContent = pregunta;
+    bodyEl.appendChild(userDiv);
+
+    const aiDiv = document.createElement('div');
+    aiDiv.className = 'tv-chat-msg-ai';
+    const aiWidgets = document.createElement('div');
+    aiWidgets.className = 'tv-chat-widgets';
+    const aiMd = document.createElement('div');
+    aiMd.className = 'tv-chat-md';
+    aiMd.innerHTML = '<span class="text-muted small">Analizando...</span>';
+    aiDiv.appendChild(aiWidgets);
+    aiDiv.appendChild(aiMd);
+    bodyEl.appendChild(aiDiv);
+    bodyEl.scrollTop = bodyEl.scrollHeight;
+
+    input.value = '';
+    autoResize();
+    streaming = true;
+    sendBtn.disabled = false;
+    sendBtn.innerHTML = '<i class="bi bi-stop-fill"></i>';
+    abortCtrl = new AbortController();
+
+    let fullText = '';
+    let fuentes = [];
+    let uiWidgets = [];
+    const csrf = (form.querySelector('input[name="csrfmiddlewaretoken"]') || {}).value || '';
+    const promptFinal = (!convId && MODULO_NOMBRE)
+      ? '[Módulo actual: ' + MODULO_NOMBRE + '] ' + pregunta
+      : pregunta;
+
+    try {
+      const resp = await fetch(URL_CHAT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrf },
+        body: JSON.stringify({
+          mensaje: promptFinal,
+          conversacion_id: convId,
+          empresa_id: EMPRESA_ID,
+        }),
+        signal: abortCtrl.signal,
+      });
+
+      if (!resp.ok) {
+        const err = await resp.json().catch(() => ({}));
+        throw new Error(err.error || 'Error HTTP ' + resp.status);
+      }
+
+      const reader = resp.body.getReader();
+      const decoder = new TextDecoder('utf-8');
+      let buffer = '';
+      let evName = 'message';
+
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split('\n');
+        buffer = lines.pop() || '';
+
+        for (const rawLine of lines) {
+          const line = rawLine.trimEnd();
+          if (line.startsWith('event:')) {
+            evName = line.slice(6).trim();
+          } else if (line.startsWith('data:')) {
+            const dataStr = line.slice(5).trim();
+            if (!dataStr) continue;
+            let payload = {};
+            try { payload = JSON.parse(dataStr); } catch (_) { continue; }
+
+            if (evName === 'meta') {
+              convId = payload.conversacion_id;
+              fuentes = payload.fuentes || [];
+              uiWidgets = payload.ui_widgets || [];
+              if (convId) expandBtn.href = URL_FULL + '?chat=' + convId;
+              if (window.TVMcpUI && uiWidgets.length) {
+                window.TVMcpUI.renderWidgets(aiWidgets, uiWidgets);
+              }
+            } else if (evName === 'delta') {
+              fullText += payload.text || '';
+              aiMd.innerHTML = renderMd(fullText);
+              bodyEl.scrollTop = bodyEl.scrollHeight;
+            } else if (evName === 'error') {
+              throw new Error(payload.error || 'Error al responder');
+            } else if (evName === 'done' && fuentes.length) {
+              const srcWrap = document.createElement('div');
+              srcWrap.className = 'tv-chat-sources';
+              fuentes.slice(0, 3).forEach(function(f) {
+                const chip = document.createElement('span');
+                chip.className = 'tv-chat-source-chip';
+                chip.textContent = f.modulo + ' · ' + f.empresa;
+                srcWrap.appendChild(chip);
+              });
+              aiDiv.appendChild(srcWrap);
+            }
+          }
+        }
+      }
+    } catch (err) {
+      if (err.name !== 'AbortError') {
+        aiMd.innerHTML = '<span class="text-danger small"><i class="bi bi-exclamation-circle me-1"></i>' + escapeHtml(err.message) + '</span>';
+      }
+    } finally {
+      streaming = false;
+      abortCtrl = null;
+      sendBtn.innerHTML = '<i class="bi bi-arrow-up"></i>';
+      autoResize();
+      bodyEl.scrollTop = bodyEl.scrollHeight;
+    }
+  });
+})();
+</script>
+{% endif %}
