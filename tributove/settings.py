@@ -11,10 +11,11 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
-def _cargar_env_fallback(ruta_env):
-    """Carga variables de un archivo .env si python-dotenv no está instalado."""
+def _parse_env_fallback(ruta_env):
+    """Lee variables de un archivo .env en UTF-8 sin fallar por locale ASCII."""
+    valores = {}
     if not ruta_env.is_file():
-        return
+        return valores
     with ruta_env.open(encoding='utf-8') as archivo:
         for linea in archivo:
             linea = linea.strip()
@@ -36,21 +37,41 @@ def _cargar_env_fallback(ruta_env):
                     if ch == '#' and (idx == 0 or valor[idx - 1].isspace()):
                         valor = valor[:idx].rstrip()
                         break
-            os.environ.setdefault(clave, valor)
+            valores[clave] = valor
+    return valores
 
 
 try:
-    from dotenv import load_dotenv
-    load_dotenv(BASE_DIR / '.env')
+    from dotenv import dotenv_values
+    _ENV_FILE_VALUES = {
+        k: v for k, v in dotenv_values(BASE_DIR / '.env', encoding='utf-8').items()
+        if k and v is not None
+    }
 except ImportError:
-    _cargar_env_fallback(BASE_DIR / '.env')
+    _ENV_FILE_VALUES = _parse_env_fallback(BASE_DIR / '.env')
+
+for _env_k, _env_v in _ENV_FILE_VALUES.items():
+    try:
+        os.environ.setdefault(_env_k, _env_v)
+    except UnicodeEncodeError:
+        # En servidores con locale ASCII (cPanel/Passenger), valores con tildes
+        # (ej. DEEPSEEK_SYSTEM_PROMPT) se conservan en _ENV_FILE_VALUES.
+        pass
+
+
+def env_str(nombre, defecto=''):
+    valor = os.environ.get(nombre)
+    if valor is not None:
+        return valor
+    valor = _ENV_FILE_VALUES.get(nombre)
+    return defecto if valor is None else valor
 
 
 def env_bool(nombre, defecto=False):
-    valor = os.environ.get(nombre)
+    valor = env_str(nombre, None)
     if valor is None:
         return defecto
-    return valor.strip().lower() in ('1', 'true', 'si', 'sí', 'yes', 'on')
+    return str(valor).strip().lower() in ('1', 'true', 'si', 'sí', 'yes', 'on')
 
 
 # Entorno de ejecución: 'development' (desarrollo) o 'production' (producción)
@@ -345,10 +366,10 @@ TRIBUTOVE = {
 # ---------------------------------------------------------------------------
 # Asistente IA (DeepSeek + RAG)
 # ---------------------------------------------------------------------------
-DEEPSEEK_API_KEY = os.environ.get('DEEPSEEK_API_KEY', '').strip()
-DEEPSEEK_BASE_URL = os.environ.get('DEEPSEEK_BASE_URL', 'https://api.deepseek.com').strip().rstrip('/')
-DEEPSEEK_MODEL = os.environ.get('DEEPSEEK_MODEL', 'deepseek-chat').strip()
-DEEPSEEK_SYSTEM_PROMPT = os.environ.get(
+DEEPSEEK_API_KEY = env_str('DEEPSEEK_API_KEY', '').strip()
+DEEPSEEK_BASE_URL = env_str('DEEPSEEK_BASE_URL', 'https://api.deepseek.com').strip().rstrip('/')
+DEEPSEEK_MODEL = env_str('DEEPSEEK_MODEL', 'deepseek-chat').strip()
+DEEPSEEK_SYSTEM_PROMPT = env_str(
     'DEEPSEEK_SYSTEM_PROMPT',
     (
         'Eres FICONTI AI, el asistente tributario inteligente de TributoVE para contadores '
