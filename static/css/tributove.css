@@ -1773,8 +1773,15 @@ html:root:root body .rounded-full,
 html:root:root body .brand-dots span,
 html:root:root body .tv-btn-spinner,
 html:root:root body .spinner-border,
-html:root:root body .spinner-grow {
+html:root:root body .spinner-grow,
+html:root:root body .tv-fab-ai,
+html:root:root body .tv-chat-avatar-badge,
+html:root:root body .tv-chat-live-dot,
+html:root:root body .tv-ux-help-btn {
   border-radius: 50% !important;
+}
+html:root:root body .form-switch .form-check-input {
+  border-radius: 2em !important;
 }
 
 /* Alternancia de icono de marca claro / oscuro */

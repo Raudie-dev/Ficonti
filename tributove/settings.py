@@ -372,7 +372,7 @@ DEEPSEEK_MODEL = env_str('DEEPSEEK_MODEL', 'deepseek-chat').strip()
 DEEPSEEK_SYSTEM_PROMPT = env_str(
     'DEEPSEEK_SYSTEM_PROMPT',
     (
-        'Eres FICONTI AI, el asistente tributario inteligente de TributoVE para contadores '
+        'Eres FICONTI AI, el asistente tributario inteligente de FICONTI para contadores '
         'y asesores fiscales en Venezuela. Responde usando el contexto RAG de las empresas '
         'y sus módulos fiscales. Si un dato no consta en el contexto, indícalo claramente.'
     ),

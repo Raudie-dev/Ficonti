@@ -9,18 +9,18 @@
     width: 52px;
     height: 52px;
     border-radius: 50% !important;
-    border: 1px solid var(--tv-border-hover, rgba(255, 255, 255, 0.25));
-    background: var(--tv-primary);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    background: linear-gradient(135deg, var(--tv-primary) 0%, #373990 65%, #4f46e5 100%);
     color: #ffffff;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     font-size: 1.3rem;
-    box-shadow: 0 6px 22px rgba(5, 4, 94, 0.35);
+    box-shadow: 0 8px 24px rgba(5, 4, 94, 0.35);
     cursor: grab;
     user-select: none;
     touch-action: none;
-    transition: background 0.18s ease, box-shadow 0.18s ease;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
   }
 
   .tv-fab-ai.dragging {
@@ -29,8 +29,9 @@
   }
 
   .tv-fab-ai:not(.dragging):hover {
-    background: var(--tv-primary-hover);
+    filter: brightness(1.08);
     transform: translateY(-2px) scale(1.05);
+    box-shadow: 0 12px 28px rgba(5, 4, 94, 0.42);
   }
 
   .tv-chat-popover {
@@ -38,14 +39,14 @@
     right: 38px;
     bottom: 90px;
     z-index: 1046;
-    width: 400px;
+    width: 412px;
     max-width: calc(100vw - 24px);
-    height: 530px;
+    height: 550px;
     max-height: calc(100vh - 110px);
     background: var(--tv-surface);
     border: 1px solid var(--tv-border);
-    border-radius: 16px !important;
-    box-shadow: 0 14px 40px rgba(5, 4, 94, 0.28);
+    border-radius: 18px !important;
+    box-shadow: 0 18px 48px rgba(5, 4, 94, 0.24);
     display: flex;
     flex-direction: column;
     overflow: hidden;
@@ -66,12 +67,37 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    padding: 11px 14px;
-    background: var(--tv-surface-subtle);
+    padding: 12px 14px;
+    background: var(--tv-surface);
     border-bottom: 1px solid var(--tv-border);
     cursor: grab;
     user-select: none;
     touch-action: none;
+  }
+
+  .tv-chat-avatar-badge {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--tv-primary) 0%, #4f46e5 65%, var(--tv-emerald) 100%);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.92rem;
+    flex-shrink: 0;
+    position: relative;
+  }
+
+  .tv-chat-live-dot {
+    position: absolute;
+    right: -2px;
+    bottom: -2px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--tv-emerald);
+    border: 2px solid var(--tv-surface);
   }
 
   .tv-chat-head:active {
@@ -83,7 +109,7 @@
     height: 30px;
     border-radius: 8px;
     border: 1px solid var(--tv-border);
-    background: var(--tv-surface);
+    background: var(--tv-surface-subtle);
     color: var(--tv-text);
     display: inline-flex;
     align-items: center;
@@ -91,11 +117,12 @@
     font-size: 0.85rem;
     cursor: pointer;
     text-decoration: none;
-    transition: background 0.15s ease;
+    transition: background 0.15s ease, border-color 0.15s ease;
   }
 
   .tv-chat-head-btn:hover {
     background: var(--tv-surface-hover);
+    border-color: var(--tv-border-hover);
     color: var(--tv-text);
   }
 
@@ -107,57 +134,88 @@
     display: flex;
     flex-direction: column;
     gap: 12px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--tv-border) transparent;
   }
 
   .tv-chat-welcome {
-    padding: 8px 2px;
+    padding: 6px 2px;
   }
 
   .tv-chat-sug {
-    display: block;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
     width: 100%;
     text-align: left;
-    padding: 9px 12px;
+    padding: 10px 12px;
     margin-bottom: 8px;
-    border-radius: 10px;
+    border-radius: 12px;
     border: 1px solid var(--tv-border);
     background: var(--tv-surface);
     color: var(--tv-text);
     font-size: 0.8rem;
     line-height: 1.35;
     cursor: pointer;
-    transition: border-color 0.15s ease, background 0.15s ease;
+    transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
   }
 
   .tv-chat-sug:hover {
     border-color: var(--tv-border-hover);
     background: var(--tv-surface-subtle);
+    transform: translateY(-1px);
   }
 
   .tv-chat-msg-user {
     align-self: flex-end;
     max-width: 84%;
-    padding: 9px 13px;
-    border-radius: 14px 14px 4px 14px;
-    background: var(--tv-primary);
+    padding: 10px 14px;
+    border-radius: 16px 16px 4px 16px;
+    background: linear-gradient(135deg, var(--tv-primary) 0%, #2429a8 100%);
     color: #ffffff;
     font-size: 0.84rem;
     line-height: 1.45;
     white-space: pre-wrap;
     word-break: break-word;
+    box-shadow: 0 3px 10px rgba(13, 17, 136, 0.18);
   }
 
   .tv-chat-msg-ai {
     align-self: flex-start;
-    max-width: 94%;
-    padding: 10px 13px;
-    border-radius: 14px 14px 14px 4px;
+    max-width: 95%;
+    padding: 11px 14px;
+    border-radius: 4px 16px 16px 16px;
     background: var(--tv-surface);
     border: 1px solid var(--tv-border);
     color: var(--tv-text);
     font-size: 0.84rem;
-    line-height: 1.5;
+    line-height: 1.52;
     word-break: break-word;
+  }
+
+  .tv-chat-thinking {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--tv-text-muted);
+    font-size: 0.8rem;
+  }
+
+  .tv-chat-thinking span.dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--tv-primary);
+    animation: tvDotBounce 1.2s infinite ease-in-out;
+  }
+
+  .tv-chat-thinking span.dot:nth-child(2) { animation-delay: 0.15s; }
+  .tv-chat-thinking span.dot:nth-child(3) { animation-delay: 0.3s; }
+
+  @keyframes tvDotBounce {
+    0%, 80%, 100% { transform: scale(0.7); opacity: 0.45; }
+    40% { transform: scale(1.1); opacity: 1; }
   }
 
   .tv-chat-msg-ai p { margin-bottom: 0.45rem; }
@@ -195,12 +253,14 @@
     gap: 8px;
     background: var(--tv-surface-subtle);
     border: 1px solid var(--tv-border);
-    border-radius: 20px;
+    border-radius: 22px;
     padding: 6px 8px 6px 14px;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
   }
 
   .tv-chat-form:focus-within {
     border-color: var(--tv-border-hover);
+    box-shadow: 0 0 0 3px var(--tv-primary-soft);
   }
 
   .tv-chat-input {
@@ -233,6 +293,11 @@
     flex-shrink: 0;
     cursor: pointer;
     font-size: 0.85rem;
+    transition: background 0.15s ease, transform 0.15s ease;
+  }
+
+  .tv-chat-send.is-streaming {
+    background: var(--tv-danger, #E05252);
   }
 
   .tv-chat-send:disabled {
@@ -264,12 +329,12 @@
 <div class="tv-chat-popover" id="tvChatPopover" aria-hidden="true">
   <div class="tv-chat-head">
     <div class="d-flex align-items-center gap-2 min-w-0">
-      <span class="d-inline-flex align-items-center justify-content-center rounded-circle flex-shrink-0"
-            style="width: 28px; height: 28px; background: var(--tv-primary); color: #fff; font-size: 0.85rem;">
+      <span class="tv-chat-avatar-badge">
         <i class="bi bi-stars"></i>
+        <span class="tv-chat-live-dot" aria-hidden="true"></span>
       </span>
       <div class="min-w-0">
-        <div class="fw-bold text-truncate" style="font-size: 0.85rem; color: var(--tv-text);">FICONTI AI</div>
+        <div class="fw-bold text-truncate" style="font-size: 0.86rem; color: var(--tv-text);">FICONTI AI</div>
         <div class="text-truncate" style="font-size: 0.7rem; color: var(--tv-text-muted);">
           {% if empresa_activa %}{{ empresa_activa.nombre }}{% else %}Todas las empresas{% endif %}{% if modulo %} · {{ modulo.corto }}{% endif %}
         </div>
@@ -599,7 +664,7 @@
     aiWidgets.className = 'tv-chat-widgets';
     const aiMd = document.createElement('div');
     aiMd.className = 'tv-chat-md';
-    aiMd.innerHTML = '<span class="text-muted small">Analizando...</span>';
+    aiMd.innerHTML = '<div class="tv-chat-thinking"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="ms-1">Analizando...</span></div>';
     aiDiv.appendChild(aiWidgets);
     aiDiv.appendChild(aiMd);
     bodyEl.appendChild(aiDiv);
@@ -609,6 +674,7 @@
     autoResize();
     streaming = true;
     sendBtn.disabled = false;
+    sendBtn.classList.add('is-streaming');
     sendBtn.innerHTML = '<i class="bi bi-stop-fill"></i>';
     abortCtrl = new AbortController();
 
@@ -694,6 +760,7 @@
     } finally {
       streaming = false;
       abortCtrl = null;
+      sendBtn.classList.remove('is-streaming');
       sendBtn.innerHTML = '<i class="bi bi-arrow-up"></i>';
       autoResize();
       bodyEl.scrollTop = bodyEl.scrollHeight;

@@ -1,5 +1,5 @@
 """
-Generador de componentes MCP-UI interactivos para el Asistente IA de TributoVE.
+Generador de componentes MCP-UI interactivos para el Asistente IA de FICONTI.
 
 Detecta intenciones en la consulta del usuario (por ejemplo, tasas de cambio BCV)
 y construye payloads estructurados que el frontend renderiza como tarjetas y
@@ -34,7 +34,7 @@ def _obtener_historico_bcv_usd(dias: int = 15) -> list[dict[str, Any]]:
         ctx = ssl._create_unverified_context()
         req = urllib.request.Request(
             'https://ve.dolarapi.com/v1/historicos/dolares/oficial',
-            headers={'User-Agent': 'Mozilla/5.0 TributoVE/2.0', 'Accept': 'application/json'},
+            headers={'User-Agent': 'Mozilla/5.0 FICONTI/2.0', 'Accept': 'application/json'},
         )
         with urllib.request.urlopen(req, timeout=2.5, context=ctx) as resp:
             data = json.loads(resp.read().decode('utf-8'))

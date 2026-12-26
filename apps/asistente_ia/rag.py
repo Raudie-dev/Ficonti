@@ -1,5 +1,5 @@
 """
-Motor RAG (Retrieval-Augmented Generation) para TributoVE.
+Motor RAG (Retrieval-Augmented Generation) para FICONTI.
 
 Indexa en memoria por solicitud la información real del usuario (empresas,
 estatus de módulos, cálculos guardados en ``DatoModulo``, tasas BCV y
@@ -284,7 +284,7 @@ def construir_corpus_usuario(user, empresa_id: int | None = None) -> list[Docume
     docs.append(DocumentoRAG(
         id='bcv_tasas',
         empresa_id=None,
-        empresa_nombre='Sistema TributoVE',
+        empresa_nombre='Sistema FICONTI',
         empresa_rif='BCV',
         modulo_codigo='bcv',
         modulo_nombre='Tasas Oficiales BCV',
@@ -372,7 +372,7 @@ def construir_corpus_usuario(user, empresa_id: int | None = None) -> list[Docume
                 siempre_incluir=False,
             ))
 
-    # 4. Catálogo funcional de módulos de TributoVE (para dudas metodológicas/normativas)
+    # 4. Catálogo funcional de módulos de FICONTI (para dudas metodológicas/normativas)
     mod_desc = [
         f"- {m.nombre} [{m.codigo}] ({m.grupo}): {m.descripcion}"
         f"{' [Solo SPE]' if m.solo_spe else ''}{' [Solo Bs]' if m.solo_bs else ''}"
@@ -381,12 +381,12 @@ def construir_corpus_usuario(user, empresa_id: int | None = None) -> list[Docume
     docs.append(DocumentoRAG(
         id='catalogo_modulos',
         empresa_id=None,
-        empresa_nombre='Plataforma TributoVE',
+        empresa_nombre='Plataforma FICONTI',
         empresa_rif='MÓDULOS',
         modulo_codigo='catalogo',
-        modulo_nombre='Catálogo de Módulos TributoVE',
+        modulo_nombre='Catálogo de Módulos FICONTI',
         titulo='Descripción de los 11 módulos fiscales activos',
-        contenido='Módulos disponibles en TributoVE:\n' + '\n'.join(mod_desc),
+        contenido='Módulos disponibles en FICONTI:\n' + '\n'.join(mod_desc),
         tags=['modulos', 'catalogo', 'ayuda', 'planificacion', 'retenciones', 'sanciones', 'calendario', 'ari', 'estimada', 'patrimonios', 'conciliacion', 'precios'],
         siempre_incluir=False,
     ))
@@ -408,7 +408,7 @@ def recuperar_contexto_rag(
     docs = construir_corpus_usuario(user, empresa_id=empresa_id)
     if not docs:
         return (
-            'El usuario aún no tiene empresas registradas en TributoVE. '
+            'El usuario aún no tiene empresas registradas en FICONTI. '
             'Indícale amablemente que registre al menos una empresa en "Mis empresas" para analizar sus datos.',
             [],
         )

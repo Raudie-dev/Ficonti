@@ -731,7 +731,9 @@ html:root:root body .rounded-full.w-2\.5,
 html:root:root body .rounded-full.w-3,
 html:root:root body .k-dots i,
 html:root:root body .tv-btn-spinner,
-html:root:root body .spinner-border {
+html:root:root body .spinner-border,
+html:root:root body .tv-ux-help-btn,
+html:root:root body .tv-fab-ai {
   border-radius: 50% !important;
 }
 

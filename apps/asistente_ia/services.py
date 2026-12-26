@@ -34,7 +34,7 @@ def construir_mensajes_deepseek(
     system_prompt = getattr(settings, 'DEEPSEEK_SYSTEM_PROMPT', '').strip()
     if not system_prompt:
         system_prompt = (
-            'Eres FICONTI AI, el asistente tributario inteligente de TributoVE. '
+            'Eres FICONTI AI, el asistente tributario inteligente de FICONTI. '
             'Responde usando el contexto RAG de las empresas y módulos.'
         )
 

@@ -841,7 +841,7 @@ window.EMPRESA = {{ tv_config.empresa|safe }};
         <h2>1. Qué es y qué no hace esta herramienta</h2>
         <p><b>AR-I:</b> declaración estimada de remuneraciones, desgravámenes y cargas que el trabajador entrega a su patrono (agente de retención). Con ella se obtiene el <b>porcentaje de retención (casilla J)</b> que se aplica a cada pago de sueldo, utilidades y bono vacacional.</p>
         <p><b>ARC:</b> comprobante que el agente entrega al trabajador con lo pagado y retenido en el año. Es el soporte de la declaración definitiva de ISLR del trabajador.</p>
-        <p><b>ARI</b> calcula la planilla (casillas A–J), las variaciones (casilla K), consolida la nómina, registra el ARC mes a mes, genera el XML de retenciones y deja bitácora de cada movimiento, sincronizado automáticamente con su empresa en TributoVE.</p>
+        <p><b>ARI</b> calcula la planilla (casillas A–J), las variaciones (casilla K), consolida la nómina, registra el ARC mes a mes, genera el XML de retenciones y deja bitácora de cada movimiento, sincronizado automáticamente con su empresa en FICONTI.</p>
         <div class="w e"><b>No hace:</b> no presenta nada ante el SENIAT (usted carga el XML en el portal) y no calcula la nómina completa (solo la base de ISLR).</div>
       </div>
 
@@ -863,7 +863,7 @@ window.EMPRESA = {{ tv_config.empresa|safe }};
       <div class="cd" data-mn="3. Flujo correcto">
         <h2>3. Flujo de trabajo correcto, paso a paso</h2>
         <ol class="mn-steps">
-          <li><b>Verificar empresa activa.</b> TributoVE carga automáticamente los datos fiscales de la empresa seleccionada (razón social, RIF y condición fiscal). Confírmelos en <i>Parámetros</i>.</li>
+          <li><b>Verificar empresa activa.</b> FICONTI carga automáticamente los datos fiscales de la empresa seleccionada (razón social, RIF y condición fiscal). Confírmelos en <i>Parámetros</i>.</li>
           <li><b>Parámetros (una vez por ejercicio).</b> Confirme ejercicio fiscal y <b>valor de la U.T.</b> en el portal del SENIAT. Defina y documente tres criterios: base gravable, bono de transporte y redondeo (sección 7). Deje los demás valores si coinciden con la normativa vigente.</li>
           <li><b>Cargar trabajadores.</b> Use <i>+ Agregar</i> y complete: nombre, cédula con letra (V-12.345.678), sueldo, bonos regulares, transporte, utilidades y bono vacacional anuales, desgravámenes, cargas y exceso retenido del año anterior. Cestaticket es exento: solo informativo.</li>
           <li><b>Revisar la planilla.</b> Lea las alertas amarillas (desgravamen más favorable, topes, remuneración bajo el mínimo). Imprima, haga firmar al trabajador y al agente, y archive con los soportes.</li>
@@ -972,7 +972,7 @@ window.EMPRESA = {{ tv_config.empresa|safe }};
       <div class="cd" data-mn="9. Datos y respaldo">
         <h2>9. Datos y cambio de ejercicio</h2>
         <ul>
-          <li><b>Dónde se guardan:</b> los datos se almacenan por empresa en TributoVE y se sincronizan automáticamente con el servidor al realizar cambios.</li>
+          <li><b>Dónde se guardan:</b> los datos se almacenan por empresa en FICONTI y se sincronizan automáticamente con el servidor al realizar cambios.</li>
           <li><b>Restablecer</b> devuelve la empresa activa a los valores de ejemplo (conserva la bitácora).</li>
           <li><b>Nuevo ejercicio:</b> el ARC se guarda por ejercicio y trabajador, pero las <b>variaciones no dependen del ejercicio</b>. Al cambiar el año, elimine en «Variaciones guardadas» las del año anterior; si no, el autocompletado del ARC las usará. Actualice también el «retenido de más».</li>
         </ul>

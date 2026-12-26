@@ -43,7 +43,7 @@ class Modulo:
 
 
 # Módulos activos del Panel de Usuario Ajustado (Menús 1, 2 y 3)
-# Se eliminaron del menú: Impuesto diferido (dif), Ajuste inicial fiscal (aif) y Cédula fiscal (ced).
+# Se eliminaron del menú: Impuesto diferido (dif), Ajuste inicial fiscal (aif), Cédula fiscal (ced) y Grandes patrimonios (igp).
 MODULOS = [
     # 1. CONTABILIDAD FISCAL
     Modulo('ari', 'calculo_ari', 'Calculo ARI', 'Cálculo ARI', 'Contabilidad Fiscal',
@@ -52,8 +52,6 @@ MODULOS = [
     Modulo('est', 'estimada_islr', 'ISLR Estimada', 'ISLR Estimada', 'Contabilidad Fiscal',
            'bi-calculator', 'Declaración estimada de rentas personas jurídicas (Arts. 156 y 158 RLISLR).',
            solo_bs=True),
-    Modulo('igp', 'grandes_patrimonios', 'Grandes patrimonios', 'Gr. patrimonios', 'Contabilidad Fiscal',
-           'bi-bank', 'Impuesto a los Grandes Patrimonios (IGP).'),
     Modulo('ing', 'auditoria_ingresos', 'Conciliación de Ingresos', 'Concil. Ingresos', 'Contabilidad Fiscal',
            'bi-funnel-fill', 'Separación y conciliación de ingresos gravables vs. abonos no gravables para auditorías bancarias.'),
     Modulo('conc', 'conciliacion', 'Conciliación bancaria', 'Concil. Bancaria', 'Contabilidad Fiscal',
@@ -93,14 +91,16 @@ _MODULOS_LEGADOS = [
            'bi-sliders', 'Actualización de activos y pasivos no monetarios (RAR).'),
     Modulo('dif', 'impuesto_diferido', 'Impuesto diferido', 'Imp. diferido', 'Contabilidad fiscal',
            'bi-hourglass-split', 'NIC 12, Sección 29 y BA VEN-NIF 11.', solo_spe=True),
+    Modulo('igp', 'grandes_patrimonios', 'Grandes patrimonios', 'Gr. patrimonios', 'Contabilidad Fiscal',
+           'bi-bank', 'Impuesto a los Grandes Patrimonios (IGP).'),
 ]
 
 MODULOS_POR_CODIGO = {m.codigo: m for m in (_MODULOS_LEGADOS + MODULOS)}
 
-# Orden de las columnas del resumen de estatus (los 11 módulos del Panel Ajustado)
+# Orden de las columnas del resumen de estatus (los módulos activos del Panel Ajustado)
 ORDEN_RESUMEN = [
     'plan', 'ret', 'sanc', 'cal',
-    'ari', 'est', 'igp', 'ing', 'conc', 'cislr', 'pt', 'caja',
+    'ari', 'est', 'ing', 'conc', 'cislr', 'pt', 'caja',
 ]
 MODULOS_RESUMEN = [MODULOS_POR_CODIGO[c] for c in ORDEN_RESUMEN]
 

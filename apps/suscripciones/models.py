@@ -29,7 +29,6 @@ MODULOS_DISPONIBLES = [
     ('calendario', 'Calendario fiscal'),
     ('calculo_ari', 'Calculo ARI'),
     ('estimada_islr', 'ISLR Estimada'),
-    ('grandes_patrimonios', 'Grandes patrimonios'),
     ('auditoria_ingresos', 'Conciliación de Ingresos'),
     ('conciliacion', 'Conciliación bancaria'),
     ('conciliacion_islr', 'Conciliacion Fiscal Pro'),

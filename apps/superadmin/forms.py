@@ -176,14 +176,14 @@ class ConfiguracionPagoForm(BootstrapFormMixin, forms.ModelForm):
         ]
         widgets = {
             'dias_prueba_gratuita': forms.NumberInput(attrs={'min': '0', 'max': '365', 'placeholder': '15'}),
-            'contacto': forms.TextInput(attrs={'placeholder': 'Ej. +58 414 1234567 o pagos@tributove.com'}),
+            'contacto': forms.TextInput(attrs={'placeholder': 'Ej. +58 414 1234567 o pagos@ficonti.net'}),
             'pago_movil_banco': forms.TextInput(attrs={'placeholder': 'Ej. 0102 - Banco de Venezuela'}),
             'pago_movil_telefono': forms.TextInput(attrs={'placeholder': 'Ej. 0414-1234567'}),
             'pago_movil_rif': forms.TextInput(attrs={'placeholder': 'Ej. J-12345678-0 o V-12345678'}),
             'transferencia_banco': forms.TextInput(attrs={'placeholder': 'Ej. Banco Mercantil / Banesco'}),
-            'transferencia_beneficiario': forms.TextInput(attrs={'placeholder': 'Ej. TributoVE Soluciones C.A.'}),
+            'transferencia_beneficiario': forms.TextInput(attrs={'placeholder': 'Ej. FICONTI Soluciones C.A.'}),
             'transferencia_cuenta': forms.TextInput(attrs={'placeholder': '0105-XXXX-XX-XXXXXXXXXX (20 dígitos)'}),
-            'zelle_correo': forms.EmailInput(attrs={'placeholder': 'Ej. zelle@tributove.com'}),
+            'zelle_correo': forms.EmailInput(attrs={'placeholder': 'Ej. zelle@ficonti.net'}),
             'zelle_titular': forms.TextInput(attrs={'placeholder': 'Ej. Juan Pérez'}),
             'instrucciones': forms.Textarea(attrs={'rows': 3, 'placeholder': 'Notas adicionales mostradas a los usuarios (ej. Enviar capture con número de referencia)'}),
             'terminos_condiciones': forms.Textarea(attrs={'rows': 6, 'placeholder': 'Redacte o cargue aquí los términos y condiciones legales que aceptarán los usuarios al registrarse...'}),
