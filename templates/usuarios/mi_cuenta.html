@@ -231,60 +231,69 @@
           </div>
 
           {% if not suscripcion.esta_activa %}
-            <div class="alert alert-danger py-2 small mb-0">
+            <div class="alert alert-danger py-2 small mb-3">
               <i class="bi bi-exclamation-triangle-fill me-1"></i> Su suscripción requiere renovación para acceder a todos los módulos tributarios.
             </div>
           {% endif %}
+
+          <div class="d-grid">
+            <a href="{% url 'suscripciones:pagar' %}" class="btn btn-primary fw-bold py-2">
+              <i class="bi bi-lightning-charge-fill me-1"></i>
+              {% if suscripcion.esta_activa %}Renovar o Cambiar Plan (Pago Móvil){% else %}Pagar y Activar Suscripción Ahora{% endif %}
+            </a>
+          </div>
         </div>
       </div>
 
-      <!-- Tarjeta Métodos de Pago del Administrador -->
-      {% if config_pago %}
+      <!-- Tarjeta Opciones de Pago y Renovación -->
       <div class="card card-custom shadow-sm">
-        <div class="card-header bg-transparent border-bottom py-3">
+        <div class="card-header bg-transparent border-bottom py-3 d-flex justify-content-between align-items-center">
           <h6 class="fw-bold mb-0 text-muted text-uppercase" style="font-size: 0.8rem;">
-            <i class="bi bi-credit-card me-2"></i>Datos para Renovación de Mensualidad
+            <i class="bi bi-credit-card me-2"></i>Opciones de Pago y Renovación
           </h6>
+          {% if config_pago and config_pago.monto_mensualidad_usd %}
+            <span class="badge bg-primary bg-opacity-25 text-primary">${{ config_pago.monto_mensualidad_usd }} {{ config_pago.moneda }}/mes</span>
+          {% endif %}
         </div>
         <div class="card-body p-4 small">
-          {% if config_pago.pago_movil_banco %}
-          <div class="border rounded-3 p-3 mb-2 bg-body-tertiary">
-            <span class="fw-bold d-block text-mindaro mb-1"><i class="bi bi-phone me-1"></i> Pago Móvil</span>
-            <div>Banco: <strong>{{ config_pago.pago_movil_banco }}</strong></div>
-            <div>Teléfono: <strong>{{ config_pago.pago_movil_telefono }}</strong></div>
-            <div>RIF/Cédula: <strong>{{ config_pago.pago_movil_rif }}</strong></div>
+          <!-- Opción 1: Pago Móvil Automático -->
+          <div class="border rounded-3 p-3 mb-3 bg-body-tertiary" style="border-color: var(--tv-emerald) !important;">
+            <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+              <span class="fw-bold text-mindaro"><i class="bi bi-lightning-charge-fill me-1"></i> Pago Móvil Automático (BDV)</span>
+              <span class="badge bg-success bg-opacity-25 text-success">Activación inmediata</span>
+            </div>
+            <p class="text-muted mb-2" style="font-size: 0.78rem;">
+              Paga por Pago Móvil y valida tu referencia al instante sin esperar aprobación manual.
+            </p>
+            {% if config_pago and config_pago.pago_movil_banco %}
+              <div class="mb-2 text-muted" style="font-size: 0.76rem;">
+                Banco: <strong>{{ config_pago.pago_movil_banco }}</strong> · Tel: <strong>{{ config_pago.pago_movil_telefono }}</strong> · RIF: <strong>{{ config_pago.pago_movil_rif }}</strong>
+              </div>
+            {% endif %}
+            <a href="{% url 'suscripciones:pagar' %}?metodo=bdv" class="btn btn-sm btn-primary fw-bold w-100">
+              <i class="bi bi-phone me-1"></i> Pagar y Validar Pago Móvil
+            </a>
           </div>
-          {% endif %}
 
-          {% if config_pago.transferencia_cuenta %}
-          <div class="border rounded-3 p-3 mb-2 bg-body-tertiary">
-            <span class="fw-bold d-block text-mindaro mb-1"><i class="bi bi-bank me-1"></i> Transferencia Bancaria</span>
-            <div>Banco: <strong>{{ config_pago.transferencia_banco }}</strong></div>
-            <div>Cuenta: <strong>{{ config_pago.transferencia_cuenta }}</strong></div>
-            <div>Beneficiario: <strong>{{ config_pago.transferencia_beneficiario }}</strong></div>
+          <!-- Opción 2: Cobro C2P (En desarrollo) -->
+          <div class="border rounded-3 p-3 mb-3 bg-body-tertiary opacity-75">
+            <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
+              <span class="fw-bold"><i class="bi bi-key-fill me-1"></i> Cobro C2P (Clave Dinámica)</span>
+              <span class="badge bg-warning bg-opacity-25 text-warning">En desarrollo</span>
+            </div>
+            <p class="text-muted mb-2" style="font-size: 0.78rem;">
+              Débito directo desde tu banco mediante clave dinámica OTP. Próximamente disponible.
+            </p>
+            <button type="button" class="btn btn-sm btn-outline-secondary w-100" disabled>
+              <i class="bi bi-tools me-1"></i> En desarrollo (Próximamente)
+            </button>
           </div>
-          {% endif %}
 
-          {% if config_pago.zelle_correo %}
-          <div class="border rounded-3 p-3 mb-3 bg-body-tertiary">
-            <span class="fw-bold d-block text-mindaro mb-1"><i class="bi bi-globe me-1"></i> Zelle</span>
-            <div>Correo: <strong>{{ config_pago.zelle_correo }}</strong></div>
-            <div>Titular: <strong>{{ config_pago.zelle_titular }}</strong></div>
-          </div>
-          {% endif %}
-
-          {% if config_pago.monto_mensualidad_usd %}
-          <div class="p-3 bg-mindaro rounded-3 mb-3 text-center fw-bold">
-            Tarifa mensual: ${{ config_pago.monto_mensualidad_usd }} USD (o en Bs al cambio oficial BCV)
-          </div>
-          {% endif %}
-
-          <p class="text-muted mb-0" style="font-size: 0.78rem;">
-            Una vez realizado el pago, envíe el comprobante al administrador vía WhatsApp al <strong>{{ config_pago.pago_movil_telefono|default:'número de soporte' }}</strong>.
+          <p class="text-muted mb-0" style="font-size: 0.76rem;">
+            Soporte de pagos: <strong>{{ config_pago.contacto|default:config_pago.pago_movil_telefono|default:'Administrador FICONTI' }}</strong>.
           </p>
         </div>
       </div>
-      {% endif %}
     </div>
   </div>
 </div>

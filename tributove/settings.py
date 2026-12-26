@@ -377,3 +377,14 @@ DEEPSEEK_SYSTEM_PROMPT = env_str(
         'y sus módulos fiscales. Si un dato no consta en el contexto, indícalo claramente.'
     ),
 ).strip()
+
+# ---------------------------------------------------------------------------
+# Pasarela de Pagos - API Conciliación Banco de Venezuela (BDV)
+# ---------------------------------------------------------------------------
+BDV_API_URL = env_str(
+    'BDV_API_URL',
+    'https://bdvconciliacionqa.banvenez.com:444/getMovement/v2',
+).strip()
+BDV_API_KEY = env_str('BDV_API_KEY', '').strip()
+BDV_TELEFONO_DESTINO = env_str('BDV_TELEFONO_DESTINO', '').strip()
+BDV_TIMEOUT = int(env_str('BDV_TIMEOUT', '20') or '20')

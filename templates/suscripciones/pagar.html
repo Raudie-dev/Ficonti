@@ -1,0 +1,689 @@
+{% extends 'layouts/app.html' %}
+{% load humanize %}
+
+{% block title %}Renovar Suscripción · FICONTI{% endblock %}
+
+{% block extra_css %}
+<style>
+  .tv-pay-step-badge {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--tv-primary);
+    color: #ffffff;
+    font-size: 0.8rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .tv-plan-card {
+    border: 2px solid var(--tv-border);
+    background: var(--tv-surface);
+    border-radius: 14px;
+    padding: 16px;
+    cursor: pointer;
+    transition: border-color 0.16s ease, background 0.16s ease, transform 0.16s ease;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .tv-plan-card:hover {
+    border-color: var(--tv-border-hover);
+    transform: translateY(-2px);
+  }
+
+  .tv-plan-card.selected {
+    border-color: var(--tv-emerald);
+    background: var(--tv-surface-subtle);
+    box-shadow: 0 0 0 1px var(--tv-emerald);
+  }
+
+  .tv-cycle-switch {
+    display: inline-flex;
+    padding: 4px;
+    border-radius: 999px;
+    background: var(--tv-surface-subtle);
+    border: 1px solid var(--tv-border);
+    gap: 4px;
+  }
+
+  .tv-cycle-btn {
+    border: none;
+    background: transparent;
+    color: var(--tv-text-muted);
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 6px 16px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+
+  .tv-cycle-btn.active {
+    background: var(--tv-primary);
+    color: #ffffff;
+  }
+
+  .tv-copy-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--tv-surface-subtle);
+    border: 1px solid var(--tv-border);
+    margin-bottom: 8px;
+  }
+
+  .tv-copy-btn {
+    border: 1px solid var(--tv-border);
+    background: var(--tv-surface);
+    color: var(--tv-text);
+    border-radius: 8px;
+    padding: 4px 10px;
+    font-size: 0.74rem;
+    font-weight: 600;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+
+  .tv-copy-btn:hover {
+    background: var(--tv-surface-hover);
+    border-color: var(--tv-border-hover);
+  }
+
+  .tv-copy-btn.copied {
+    background: var(--tv-emerald-dark);
+    color: var(--tv-emerald);
+    border-color: var(--tv-emerald);
+  }
+
+  .tv-method-tab {
+    border: 2px solid var(--tv-border);
+    background: var(--tv-surface);
+    border-radius: 12px;
+    padding: 12px 14px;
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 0.16s ease, background 0.16s ease;
+    height: 100%;
+  }
+
+  .tv-method-tab:hover {
+    border-color: var(--tv-border-hover);
+  }
+
+  .tv-method-tab.active {
+    border-color: var(--tv-emerald);
+    background: var(--tv-surface-subtle);
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-2" style="max-width: 1120px;">
+  <!-- Encabezado -->
+  <div class="tv-section-header mb-4">
+    <div class="tv-section-head-main">
+      <span class="tv-section-icon" aria-hidden="true">
+        <i class="bi bi-lightning-charge-fill"></i>
+      </span>
+      <div class="min-w-0">
+        <div class="tv-section-eyebrow">
+          <span>Activación Automática en Línea</span>
+        </div>
+        <h2 class="tv-section-title">Pagar o Renovar Suscripción</h2>
+        <p class="tv-section-desc">
+          Realiza tu Pago Móvil y valídalo al instante con el Banco de Venezuela. Tu cuenta se activa automáticamente sin esperar aprobación manual.
+        </p>
+      </div>
+    </div>
+    <div class="d-flex align-items-center gap-2 flex-wrap">
+      <span class="badge bg-{{ suscripcion.estado_css }} bg-opacity-25 text-{{ suscripcion.estado_css }} border px-3 py-2">
+        Estado actual: {{ suscripcion.estado }}{% if suscripcion.vence %} · Vence {{ suscripcion.vence|date:"d/m/Y" }}{% endif %}
+      </span>
+      <a href="{% url 'usuarios:mi_cuenta' %}" class="btn btn-sm btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i> Mi cuenta
+      </a>
+    </div>
+  </div>
+
+  <!-- Paso 1: Elegir Plan y Ciclo -->
+  <div class="card card-custom mb-4">
+    <div class="card-body p-3 p-md-4">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+        <div class="d-flex align-items-center gap-2">
+          <span class="tv-pay-step-badge">1</span>
+          <div>
+            <h5 class="fw-bold mb-0">Elige tu plan y ciclo de pago</h5>
+            <small class="text-muted">Tasa oficial BCV hoy: <strong>Bs. {{ tasa_usd|floatformat:2 }}</strong> / USD ({{ bcv.fecha }})</small>
+          </div>
+        </div>
+
+        <div class="tv-cycle-switch" role="group" aria-label="Ciclo de facturación">
+          <button type="button" class="tv-cycle-btn active" data-ciclo="mensual">Mensual (30 días)</button>
+          <button type="button" class="tv-cycle-btn" data-ciclo="anual">Anual (365 días)</button>
+        </div>
+      </div>
+
+      <div class="row g-3" id="planesGrid">
+        {% for item in planes_data %}
+        <div class="col-md-4">
+          <div class="tv-plan-card {% if item.obj.pk == plan_inicial_id %}selected{% endif %}"
+               data-plan-id="{{ item.obj.pk }}"
+               data-plan-nombre="{{ item.obj.nombre }}"
+               data-usd-mensual="{{ item.obj.precio_mensual|stringformat:'f' }}"
+               data-usd-anual="{{ item.obj.precio_anual|default:item.obj.precio_mensual|stringformat:'f' }}"
+               data-bs-mensual="{{ item.precio_mensual_bs|stringformat:'f' }}"
+               data-bs-anual="{{ item.precio_anual_bs|stringformat:'f' }}">
+            <div>
+              <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                <span class="fw-bold fs-6">{{ item.obj.nombre }}</span>
+                <span class="badge bg-primary bg-opacity-25 text-primary">{{ item.obj.etiqueta_badge }}</span>
+              </div>
+              <div class="mb-2">
+                <span class="fs-4 fw-bold js-plan-usd">${{ item.obj.precio_mensual|floatformat:2 }}</span>
+                <span class="text-muted small js-plan-ciclo-lbl">/ mes</span>
+                <div class="fw-semibold small" style="color: var(--tv-emerald);">
+                  ≈ Bs. <span class="js-plan-bs">{{ item.precio_mensual_bs|floatformat:2 }}</span>
+                </div>
+              </div>
+            </div>
+            <div class="small text-muted border-top pt-2 mt-2">
+              <div><i class="bi bi-buildings me-1"></i> {% if item.obj.limite_empresas == 0 %}Empresas ilimitadas{% else %}Hasta {{ item.obj.limite_empresas }} empresa(s){% endif %}</div>
+              <div><i class="bi bi-grid me-1"></i> {{ item.obj.total_modulos }} módulos incluidos</div>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Selector de Método de Pago -->
+  <div class="row g-3 mb-4" id="paymentMethodTabs">
+    <div class="col-md-6">
+      <button type="button" class="tv-method-tab w-100 active" data-metodo-tab="bdv">
+        <div class="d-flex justify-content-between align-items-center mb-1">
+          <span class="fw-bold small"><i class="bi bi-lightning-charge-fill text-success me-1"></i> Pago Móvil Automático</span>
+          <span class="badge bg-success bg-opacity-25 text-success" style="font-size: 0.65rem;">Inmediato</span>
+        </div>
+        <div class="text-muted" style="font-size: 0.75rem;">Validación en línea con Banco de Venezuela.</div>
+      </button>
+    </div>
+    <div class="col-md-6">
+      <button type="button" class="tv-method-tab w-100" data-metodo-tab="c2p">
+        <div class="d-flex justify-content-between align-items-center mb-1">
+          <span class="fw-bold small"><i class="bi bi-key-fill text-warning me-1"></i> Cobro C2P (Clave Dinámica)</span>
+          <span class="badge bg-warning bg-opacity-25 text-warning" style="font-size: 0.65rem;">En desarrollo</span>
+        </div>
+        <div class="text-muted" style="font-size: 0.75rem;">Próximamente con clave OTP bancaria.</div>
+      </button>
+    </div>
+  </div>
+
+  <!-- Panel C2P (En desarrollo) -->
+  <div id="panelMetodoC2p" class="card card-custom mb-4 d-none">
+    <div class="card-body p-4 text-center py-5">
+      <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3"
+           style="width: 64px; height: 64px; background: rgba(246, 166, 35, 0.16); color: var(--tv-amber); border: 1px solid rgba(246, 166, 35, 0.35);">
+        <i class="bi bi-tools fs-2"></i>
+      </div>
+      <h4 class="fw-bold mb-2">Cobro C2P en Desarrollo</h4>
+      <p class="text-muted mx-auto mb-4" style="max-width: 520px;">
+        Estamos integrando la pasarela C2P (Cobro a Persona con clave dinámica OTP bancaria). Mientras tanto, puedes usar <strong>Pago Móvil Automático</strong> para activar tu suscripción al instante.
+      </p>
+      <div class="d-flex justify-content-center gap-2 flex-wrap">
+        <button type="button" class="btn btn-primary fw-bold px-4 js-switch-metodo" data-target-metodo="bdv">
+          <i class="bi bi-lightning-charge-fill me-1"></i> Usar Pago Móvil Automático
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Paso 2 y Paso 3 (Pago Móvil Automático BDV) -->
+  <div id="panelMetodoBdv" class="row g-4 mb-4">
+    <!-- Paso 2: Datos para hacer el Pago Móvil -->
+    <div class="col-lg-5">
+      <div class="card card-custom h-100">
+        <div class="card-body p-3 p-md-4">
+          <div class="d-flex align-items-center gap-2 mb-3">
+            <span class="tv-pay-step-badge">2</span>
+            <div>
+              <h5 class="fw-bold mb-0">Haz tu Pago Móvil</h5>
+              <small class="text-muted">Copia estos datos en la app de tu banco</small>
+            </div>
+          </div>
+
+          <div class="tv-copy-row">
+            <div class="min-w-0">
+              <div class="small text-muted">Banco destino</div>
+              <div class="fw-bold text-truncate" id="copyBancoVal">{{ config_pago.pago_movil_banco|default:"0102 - Banco de Venezuela" }}</div>
+            </div>
+            <button type="button" class="tv-copy-btn" data-copy-target="copyBancoVal">
+              <i class="bi bi-clipboard me-1"></i> Copiar
+            </button>
+          </div>
+
+          <div class="tv-copy-row">
+            <div class="min-w-0">
+              <div class="small text-muted">Teléfono destino</div>
+              <div class="fw-bold font-monospace" id="copyTelVal">{{ telefono_destino|default:"No configurado" }}</div>
+            </div>
+            <button type="button" class="tv-copy-btn" data-copy-target="copyTelVal">
+              <i class="bi bi-clipboard me-1"></i> Copiar
+            </button>
+          </div>
+
+          <div class="tv-copy-row">
+            <div class="min-w-0">
+              <div class="small text-muted">Cédula / RIF</div>
+              <div class="fw-bold font-monospace" id="copyRifVal">{{ config_pago.pago_movil_rif|default:"—" }}</div>
+            </div>
+            <button type="button" class="tv-copy-btn" data-copy-target="copyRifVal">
+              <i class="bi bi-clipboard me-1"></i> Copiar
+            </button>
+          </div>
+
+          <div class="tv-copy-row" style="border-color: var(--tv-emerald);">
+            <div class="min-w-0">
+              <div class="small text-muted">Monto exacto a transferir (Bs.)</div>
+              <div class="fw-bold fs-5 font-monospace" style="color: var(--tv-emerald);" id="copyMontoVal">0.00</div>
+            </div>
+            <button type="button" class="tv-copy-btn" data-copy-target="copyMontoVal">
+              <i class="bi bi-clipboard me-1"></i> Copiar
+            </button>
+          </div>
+
+          <div class="alert alert-info py-2 px-3 small mb-0 mt-3">
+            <i class="bi bi-info-circle me-1"></i>
+            Transfiere el <strong>monto exacto con céntimos</strong> para que el banco concilie tu pago al instante.
+          </div>
+
+          {% if config_pago.contacto %}
+          <div class="small text-muted mt-3">
+            ¿Necesitas ayuda? Soporte: <strong>{{ config_pago.contacto }}</strong>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Paso 3: Formulario de Conciliación Instantánea -->
+    <div class="col-lg-7">
+      <div class="card card-custom h-100">
+        <div class="card-body p-3 p-md-4">
+          <div class="d-flex align-items-center gap-2 mb-3">
+            <span class="tv-pay-step-badge">3</span>
+            <div>
+              <h5 class="fw-bold mb-0">Verifica y activa al instante</h5>
+              <small class="text-muted">Ingresa los datos del Pago Móvil que acabas de realizar</small>
+            </div>
+          </div>
+
+          <!-- Estado de éxito -->
+          <div id="paySuccessBox" class="d-none text-center py-4">
+            <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3"
+                 style="width: 68px; height: 68px; background: var(--tv-emerald-dark); color: var(--tv-emerald); border: 1px solid var(--tv-emerald);">
+              <i class="bi bi-check-lg fs-1"></i>
+            </div>
+            <h4 class="fw-bold mb-2">¡Suscripción Activada!</h4>
+            <p class="text-muted mb-3" id="paySuccessMsg"></p>
+            <div class="p-3 rounded-3 mb-4 mx-auto text-start small" style="max-width: 420px; background: var(--tv-surface-subtle); border: 1px solid var(--tv-border);">
+              <div class="d-flex justify-content-between mb-1">
+                <span class="text-muted">Plan activado:</span>
+                <strong id="resPlan"></strong>
+              </div>
+              <div class="d-flex justify-content-between mb-1">
+                <span class="text-muted">Referencia:</span>
+                <strong class="font-monospace" id="resRef"></strong>
+              </div>
+              <div class="d-flex justify-content-between mb-1">
+                <span class="text-muted">Monto conciliado:</span>
+                <strong>Bs. <span id="resMonto"></span></strong>
+              </div>
+              <div class="d-flex justify-content-between">
+                <span class="text-muted">Vigente hasta:</span>
+                <strong style="color: var(--tv-emerald);" id="resVence"></strong>
+              </div>
+            </div>
+            <a href="{% url 'empresas:resumen' %}" id="btnIrModulos" class="btn btn-primary px-4 py-2 fw-bold">
+              <i class="bi bi-grid-1x2-fill me-1"></i> Ir a Mis Empresas y Módulos
+            </a>
+          </div>
+
+          <!-- Formulario -->
+          <form id="bdvConciliarForm" novalidate>
+            {% csrf_token %}
+            <div id="payErrorAlert" class="alert alert-danger py-2 px-3 small d-none mb-3"></div>
+
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label small fw-bold" for="idBancoOrigen">Banco desde donde pagaste</label>
+                <select id="idBancoOrigen" class="form-select" required>
+                  <option value="">Selecciona tu banco...</option>
+                  {% for cod, nombre in bancos %}
+                    <option value="{{ cod }}">{{ nombre }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label small fw-bold" for="idReferencia">Número de referencia</label>
+                <input type="text" inputmode="numeric" id="idReferencia" class="form-control font-monospace"
+                       placeholder="Ej. 12345678" required>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label small fw-bold" for="idCedulaPagador">Cédula del pagador</label>
+                <input type="text" id="idCedulaPagador" class="form-control"
+                       value="{{ request.user.cedula|default:'' }}"
+                       placeholder="Ej. V12345678" required>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label small fw-bold" for="idTelefonoPagador">Teléfono desde donde pagaste</label>
+                <input type="tel" inputmode="numeric" id="idTelefonoPagador" class="form-control"
+                       value="{{ request.user.telefono|default:'' }}"
+                       placeholder="Ej. 04121234567" required>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label small fw-bold" for="idFechaPago">Fecha del pago</label>
+                <input type="date" id="idFechaPago" class="form-control" value="{{ hoy_iso }}" required>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label small fw-bold" for="idImporte">Monto pagado (Bs.)</label>
+                <input type="text" inputmode="decimal" id="idImporte" class="form-control font-monospace"
+                       placeholder="Ej. 120.00" required>
+              </div>
+            </div>
+
+            <div class="d-grid mt-4">
+              <button type="submit" id="btnConciliarBdv" class="btn btn-primary py-2 fw-bold">
+                <span class="js-btn-label"><i class="bi bi-shield-check me-1"></i> Verificar Pago y Activar Suscripción</span>
+                <span class="js-btn-loading d-none">
+                  <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                  Verificando pago con el Banco de Venezuela...
+                </span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Historial de Pagos Recientes -->
+  <div class="card card-custom">
+    <div class="card-body p-3 p-md-4">
+      <h6 class="fw-bold mb-3"><i class="bi bi-clock-history me-1"></i> Tus Pagos Recientes</h6>
+      {% if pagos_recientes %}
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Plan / Ciclo</th>
+              <th>Referencia</th>
+              <th>Monto</th>
+              <th>Días</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in pagos_recientes %}
+            <tr>
+              <td>{{ p.fecha|date:"d/m/Y" }}</td>
+              <td>{{ p.plan.nombre|default:"Suscripción" }} · {{ p.get_ciclo_display }}</td>
+              <td class="font-monospace">{{ p.referencia|default:"—" }}</td>
+              <td class="fw-semibold">{{ p.moneda }} {{ p.monto|floatformat:2 }}</td>
+              <td>+{{ p.dias }} d</td>
+              <td>
+                {% if p.estado == 'aprobado' %}
+                  <span class="badge bg-success bg-opacity-25 text-success">Aprobado</span>
+                {% elif p.estado == 'pendiente' %}
+                  <span class="badge bg-warning bg-opacity-25 text-warning">Pendiente</span>
+                {% else %}
+                  <span class="badge bg-danger bg-opacity-25 text-danger">Rechazado</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+        <div class="text-muted small">Aún no tienes pagos registrados en tu cuenta.</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function() {
+  const URL_CONCILIAR = "{% url 'suscripciones:api_conciliar_bdv' %}";
+  const URL_MANUAL = "{% url 'suscripciones:api_reportar_manual' %}";
+  let selectedPlanId = {{ plan_inicial_id|default:"null" }};
+  let selectedCiclo = 'mensual';
+
+  const planCards = document.querySelectorAll('.tv-plan-card');
+  const cycleBtns = document.querySelectorAll('.tv-cycle-btn');
+  const copyMontoVal = document.getElementById('copyMontoVal');
+  const inputImporte = document.getElementById('idImporte');
+  const inputManualMonto = document.getElementById('idManualMonto');
+  const form = document.getElementById('bdvConciliarForm');
+  const manualForm = document.getElementById('manualPagoForm');
+  const errorAlert = document.getElementById('payErrorAlert');
+  const successBox = document.getElementById('paySuccessBox');
+  const btnSubmit = document.getElementById('btnConciliarBdv');
+
+  // Cambio entre métodos de pago (bdv, c2p)
+  const methodTabs = document.querySelectorAll('.tv-method-tab');
+  const panels = {
+    bdv: document.getElementById('panelMetodoBdv'),
+    c2p: document.getElementById('panelMetodoC2p'),
+  };
+
+  function switchMetodo(metodo) {
+    if (!panels[metodo]) metodo = 'bdv';
+    methodTabs.forEach(t => t.classList.toggle('active', t.getAttribute('data-metodo-tab') === metodo));
+    Object.keys(panels).forEach(k => panels[k].classList.toggle('d-none', k !== metodo));
+  }
+
+  methodTabs.forEach(function(tab) {
+    tab.addEventListener('click', function() {
+      switchMetodo(tab.getAttribute('data-metodo-tab'));
+    });
+  });
+
+  document.querySelectorAll('.js-switch-metodo').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      switchMetodo(btn.getAttribute('data-target-metodo'));
+    });
+  });
+
+  const urlMetodo = new URLSearchParams(window.location.search).get('metodo');
+  if (urlMetodo && panels[urlMetodo]) {
+    switchMetodo(urlMetodo);
+  }
+
+  function syncPlanDisplay() {
+    let activeCard = null;
+    planCards.forEach(function(card) {
+      const pid = Number(card.getAttribute('data-plan-id'));
+      const isSel = pid === Number(selectedPlanId);
+      card.classList.toggle('selected', isSel);
+      if (isSel) activeCard = card;
+
+      const usdVal = selectedCiclo === 'anual'
+        ? Number(card.getAttribute('data-usd-anual') || 0)
+        : Number(card.getAttribute('data-usd-mensual') || 0);
+      const bsVal = selectedCiclo === 'anual'
+        ? Number(card.getAttribute('data-bs-anual') || 0)
+        : Number(card.getAttribute('data-bs-mensual') || 0);
+
+      card.querySelector('.js-plan-usd').textContent = '$' + usdVal.toFixed(2);
+      card.querySelector('.js-plan-ciclo-lbl').textContent = selectedCiclo === 'anual' ? '/ año' : '/ mes';
+      card.querySelector('.js-plan-bs').textContent = bsVal.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    });
+
+    if (activeCard) {
+      const bsTarget = selectedCiclo === 'anual'
+        ? Number(activeCard.getAttribute('data-bs-anual') || 0)
+        : Number(activeCard.getAttribute('data-bs-mensual') || 0);
+      const bsFixed = bsTarget.toFixed(2);
+      copyMontoVal.textContent = bsFixed;
+      inputImporte.value = bsFixed;
+      if (inputManualMonto) inputManualMonto.value = bsFixed;
+    }
+  }
+
+  planCards.forEach(function(card) {
+    card.addEventListener('click', function() {
+      selectedPlanId = Number(card.getAttribute('data-plan-id'));
+      syncPlanDisplay();
+    });
+  });
+
+  cycleBtns.forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      selectedCiclo = btn.getAttribute('data-ciclo') || 'mensual';
+      cycleBtns.forEach(b => b.classList.toggle('active', b === btn));
+      syncPlanDisplay();
+    });
+  });
+
+  syncPlanDisplay();
+
+  // Botones de copiar en 1 clic
+  document.querySelectorAll('.tv-copy-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      const targetId = btn.getAttribute('data-copy-target');
+      const el = document.getElementById(targetId);
+      const text = el ? el.textContent.trim() : '';
+      if (!text || text === '—') return;
+      navigator.clipboard.writeText(text).then(function() {
+        const orig = btn.innerHTML;
+        btn.classList.add('copied');
+        btn.innerHTML = '<i class="bi bi-check2 me-1"></i> ¡Copiado!';
+        setTimeout(function() {
+          btn.classList.remove('copied');
+          btn.innerHTML = orig;
+        }, 1600);
+      });
+    });
+  });
+
+  // Envío AJAX de conciliación BDV
+  form.addEventListener('submit', async function(e) {
+    e.preventDefault();
+    errorAlert.classList.add('d-none');
+    errorAlert.textContent = '';
+
+    const lbl = btnSubmit.querySelector('.js-btn-label');
+    const loading = btnSubmit.querySelector('.js-btn-loading');
+    btnSubmit.disabled = true;
+    lbl.classList.add('d-none');
+    loading.classList.remove('d-none');
+
+    const csrf = (form.querySelector('input[name="csrfmiddlewaretoken"]') || {}).value || '';
+
+    try {
+      const resp = await fetch(URL_CONCILIAR, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': csrf,
+        },
+        body: JSON.stringify({
+          plan_id: selectedPlanId,
+          ciclo: selectedCiclo,
+          banco_origen: document.getElementById('idBancoOrigen').value,
+          referencia: document.getElementById('idReferencia').value,
+          cedula_pagador: document.getElementById('idCedulaPagador').value,
+          telefono_pagador: document.getElementById('idTelefonoPagador').value,
+          fecha_pago: document.getElementById('idFechaPago').value,
+          importe: document.getElementById('idImporte').value,
+        }),
+      });
+
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok || !data.ok) {
+        throw new Error(data.mensaje || 'No se pudo validar el pago. Verifica los datos e intenta de nuevo.');
+      }
+
+      form.classList.add('d-none');
+      successBox.classList.remove('d-none');
+      document.getElementById('paySuccessMsg').textContent = data.mensaje;
+      document.getElementById('resPlan').textContent = data.plan_nombre + ' (' + data.ciclo + ')';
+      document.getElementById('resRef').textContent = data.referencia;
+      document.getElementById('resMonto').textContent = data.monto_bs;
+      document.getElementById('resVence').textContent = data.vence;
+      if (data.redirect_url) {
+        document.getElementById('btnIrModulos').href = data.redirect_url;
+      }
+    } catch (err) {
+      errorAlert.innerHTML = '<i class="bi bi-exclamation-triangle-fill me-1"></i> ' + err.message;
+      errorAlert.classList.remove('d-none');
+    } finally {
+      btnSubmit.disabled = false;
+      lbl.classList.remove('d-none');
+      loading.classList.add('d-none');
+    }
+  });
+
+  // Envío AJAX de reporte manual
+  if (manualForm) {
+    manualForm.addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const errBox = document.getElementById('manualErrorBox');
+      const okBox = document.getElementById('manualSuccessBox');
+      const btn = document.getElementById('btnReportarManual');
+      errBox.classList.add('d-none');
+      okBox.classList.add('d-none');
+      btn.disabled = true;
+
+      const csrf = (manualForm.querySelector('input[name="csrfmiddlewaretoken"]') || {}).value || '';
+      try {
+        const resp = await fetch(URL_MANUAL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrf },
+          body: JSON.stringify({
+            plan_id: selectedPlanId,
+            ciclo: selectedCiclo,
+            metodo: document.getElementById('idManualMetodo').value,
+            moneda: document.getElementById('idManualMoneda').value,
+            referencia: document.getElementById('idManualRef').value,
+            monto: document.getElementById('idManualMonto').value,
+            nota: document.getElementById('idManualNota').value,
+          }),
+        });
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok || !data.ok) {
+          throw new Error(data.mensaje || 'No se pudo registrar el comprobante.');
+        }
+        okBox.innerHTML = '<i class="bi bi-check-circle-fill me-1"></i> ' + data.mensaje;
+        okBox.classList.remove('d-none');
+        manualForm.reset();
+      } catch (err) {
+        errBox.innerHTML = '<i class="bi bi-exclamation-triangle-fill me-1"></i> ' + err.message;
+        errBox.classList.remove('d-none');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  }
+})();
+</script>
+{% endblock %}

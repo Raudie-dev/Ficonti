@@ -22,6 +22,9 @@ urlpatterns = [
     # Asistente IA con RAG y DeepSeek
     path('asistente-ia/', include('apps.asistente_ia.urls')),
 
+    # Pasarela de pago y renovación de suscripciones
+    path('suscripcion/', include('apps.suscripciones.urls')),
+
     # Módulos fiscales (un módulo = una app)
     path('modulo/planificacion/', include('apps.planificacion.urls')),
     path('modulo/calculo-ari/', include('apps.calculo_ari.urls')),

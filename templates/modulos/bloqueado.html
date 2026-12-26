@@ -75,12 +75,13 @@
         {% endif %}
 
         <div class="d-flex flex-column flex-sm-row gap-2 justify-content-center">
-          <a href="{% url 'usuarios:mi_cuenta' %}" class="btn btn-dash-primary px-4 py-2 fw-bold d-inline-flex align-items-center justify-content-center gap-2" style="border-radius: 12px;">
+          <a href="{% url 'suscripciones:pagar' %}" class="btn btn-dash-primary px-4 py-2 fw-bold d-inline-flex align-items-center justify-content-center gap-2" style="border-radius: 12px;">
+            <i class="bi bi-lightning-charge-fill"></i>
+            <span>Pagar y Activar al Instante (Pago Móvil)</span>
+          </a>
+          <a href="{% url 'usuarios:mi_cuenta' %}" class="btn btn-outline-custom px-4 py-2 d-inline-flex align-items-center justify-content-center gap-2" style="border-radius: 12px;">
             <i class="bi bi-receipt"></i>
             <span>Ver Mi Perfil de Suscripción</span>
-          </a>
-          <a href="{% url 'usuarios:recuperar' %}" class="btn btn-outline-custom px-4 py-2" style="border-radius: 12px;">
-            Contacto de Soporte
           </a>
         </div>
       </div>
