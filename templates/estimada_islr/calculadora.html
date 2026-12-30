@@ -386,7 +386,7 @@ td.ok, td.wa, td.ba, td.gr, td.wr, td.er, th.ok, th.wa, th.ba, th.gr { display: 
 <div class="hint" id="ej-h"></div>
 </div>
 <div class="card"><h2>2. Datos del cálculo</h2>
-<div class="row"><div><label for="ut">Valor U.T. (Bs.)</label><input type="text" class="num" id="ut" value="43,00"></div>
+<div class="row"><div><label for="ut">Valor U.T. (Bs.) <button type="button" id="ut-bcv-btn" onclick="syncUtBcv('main')" style="padding:1px 6px;font-size:11px;border-radius:6px;border:1px solid var(--line);background:var(--sub);color:var(--ink);cursor:pointer;margin-left:4px" title="Sincronizar con 1 EUR BCV">BCV (1 EUR) ✓</button></label><input type="text" class="num" id="ut" value="43,00"></div>
 <div><label for="porc">Porciones de pago</label><select id="porc"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option selected>6</option></select></div></div>
 <label for="enr">Enriquecimiento neto gravable del ejercicio anterior (Bs.) <small>según declaración definitiva</small></label><input type="text" class="num" id="enr" value="0,00"><div class="hint" id="enr-h"></div>
 <label for="reb">Rebajas por nuevas inversiones y excedente de rebajas anteriores (Bs.)</label><input type="text" class="num" id="reb" value="0,00">
@@ -417,7 +417,7 @@ td.ok, td.wa, td.ba, td.gr, td.wr, td.er, th.ok, th.wa, th.ba, th.gr { display: 
 <div class="row"><div><label for="m-spe">¿Es SPE?</label><select id="m-spe"><option value="1">Sí</option><option value="0">No</option></select></div>
 <div><label for="m-reg">¿Percibe regalías o exporta?</label><select id="m-reg"><option value="1">Sí</option><option value="0">No</option></select></div></div>
 <label for="m-cierre">Cierre del ejercicio anterior</label><input type="date" id="m-cierre" value="2025-12-31">
-<div class="row"><div><label for="m-ut">Valor U.T. (Bs.)</label><input type="text" class="num" id="m-ut" value="43,00"></div><div><label for="m-enr">Enriquecimiento neto anterior (Bs.)</label><input type="text" class="num" id="m-enr" value="0,00"></div></div>
+<div class="row"><div><label for="m-ut">Valor U.T. (Bs.) <button type="button" id="m-ut-bcv-btn" onclick="syncUtBcv('min')" style="padding:1px 6px;font-size:11px;border-radius:6px;border:1px solid var(--line);background:var(--sub);color:var(--ink);cursor:pointer;margin-left:4px" title="Sincronizar con 1 EUR BCV">BCV (1 EUR) ✓</button></label><input type="text" class="num" id="m-ut" value="43,00"></div><div><label for="m-enr">Enriquecimiento neto anterior (Bs.)</label><input type="text" class="num" id="m-enr" value="0,00"></div></div>
 <label for="m-ret">Retenciones soportadas hasta el mes anterior al vencimiento (Bs.)</label><input type="text" class="num" id="m-ret" value="0,00">
 <label for="m-exc">Impuesto pagado en exceso no compensado (Bs.)</label><input type="text" class="num" id="m-exc" value="0,00">
 <div class="hint">Umbral 1.000 U.T., base 80%, anticipo 96%, 12 porciones. Un SPE sin regalías ni exportación no presenta estimada: paga anticipos de ISLR con el calendario SPE.</div></div></div>
@@ -431,18 +431,21 @@ td.ok, td.wa, td.ba, td.gr, td.wr, td.er, th.ok, th.wa, th.ba, th.gr { display: 
 <li><b>Determinación:</b> 80% del enriquecimiento neto del ejercicio anterior → Tarifa N° 2 (Art. 52 LISLR) → menos rebajas por nuevas inversiones y excedentes de rebajas → 75% → menos retenciones, excesos y anticipos acreditables → monto a pagar (o crédito a favor).</li>
 <li><b>Plazo:</b> segunda quincena del sexto mes posterior al cierre del ejercicio anterior (16 al último día de junio en año calendario). Pago hasta en 6 porciones iguales, mensuales y consecutivas; la primera con la declaración.</li>
 <li><b>Minería e hidrocarburos (Art. 158 RLISLR):</b> régimen distinto (1.000 U.T., 96%, 12 porciones, 45 días). Se calcula en la pestaña “SPE Minería e Hidrocarburos”; las tarifas del sector (50%, 60% o Tarifa N° 2) deben confirmarse según la actividad.</li>
-<li><b>Unidad Tributaria:</b> Bs. 43,00 desde el 02/06/2025 (Providencia SNAT/2025/000048, G.O. 43.140). Confirme el valor vigente y el criterio de U.T. aplicable en el portal del SENIAT.</li></ul>
+<li><b>Unidad Tributaria:</b> equivale a <b>1 EUR</b> al tipo de cambio oficial del BCV (se actualiza automáticamente cada día con la tasa BCV; puede editarla manualmente si necesita un valor histórico).</li></ul>
 <div style="overflow-x:auto"><table><caption style="text-align:left;font-weight:700;padding:8px 0">Tarifa N° 2 (Art. 52 LISLR)</caption><thead><tr><th>Base en U.T.</th><th class="r">Alícuota</th><th class="r">Sustraendo U.T.</th></tr></thead><tbody id="tar"></tbody></table></div></div>
 <p class="hint">Herramienta de apoyo. No sustituye el criterio profesional ni la normativa publicada por el SENIAT.</p></section>
 </main>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
-const NORMATIVA={ut:43,umbral:1500,base:0.80,anticipo:0.75,maxPorc:6,
+const getBcvEur=()=>{const b=window.__TV_BCV||(window.EMPRESA&&window.EMPRESA.bcv)||{};const v=Number(b.eur);return isFinite(v)&&v>0?v:43};
+const NORMATIVA={get ut(){return getBcvEur()},umbral:1500,base:0.80,anticipo:0.75,maxPorc:6,
  tarifa:[{hasta:2000,pct:15,sust:0},{hasta:3000,pct:22,sust:140},{hasta:Infinity,pct:34,sust:500}]};
 const KEY='islr_ve_estimada_v2',ACTIVE_KEY='islr_ve_estimada_active_v1',$=id=>document.getElementById(id);
 const MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
-let paid=[];
+let paid=[],utAutoBcv=true,mUtAutoBcv=true;
+function updateUtBtns(){const b1=$('ut-bcv-btn'),b2=$('m-ut-bcv-btn');if(b1)b1.textContent=utAutoBcv?'BCV (1 EUR) ✓':'Usar 1 EUR BCV';if(b2)b2.textContent=mUtAutoBcv?'BCV (1 EUR) ✓':'Usar 1 EUR BCV'}
+function syncUtBcv(which){const eur=getBcvEur();if(which==='min'){mUtAutoBcv=true;$('m-ut').value=fmt(eur,4);updateUtBtns();renderM()}else{utAutoBcv=true;$('ut').value=fmt(eur,4);updateUtBtns();render()}}
 const r2=n=>Math.round((n+Number.EPSILON)*100)/100;
 const fmt=(n,d=2)=>(isFinite(n)?n:0).toLocaleString('es-VE',{minimumFractionDigits:d,maximumFractionDigits:d});
 function parseVE(s){s=String(s||'').trim().replace(/[^\d.,-]/g,'');if(!s)return 0;
@@ -513,17 +516,19 @@ function render(){
   return `<tr><td>${k+1}${k===0?' · con la declaración':''}</td><td>${fd(d)}${wk} <small>${MES[d.getMonth()]}</small></td><td><span class="tag ${cl}">${st}</span></td><td class="r n">${fmt(m)}</td><td class="noprint"><input type="checkbox" ${paid[k]?'checked':''} onchange="paid[${k}]=this.checked;render()" aria-label="Porción ${k+1} pagada"></td></tr>`}).join('')+
   `<tr class="t"><td colspan="3">Total (cuadra con el total a pagar: ${sum===o.pagar?'sí':'NO'})</td><td class="r n">${fmt(sum)}</td><td class="noprint"></td></tr>`
   :'<tr><td colspan="5" class="hint">No hay montos por fraccionar.</td></tr>';
- $('po-meta').textContent=`${i.razon||'Sin nombre'} · RIF ${i.rif||'—'} · Emitido ${fd(today)} · U.T. ${fmt(i.ut)}`;
- const stateObj={...i,total:T?o.pagar:0,paid:[...paid]};
+ $('po-meta').textContent=`${i.razon||'Sin nombre'} · RIF ${i.rif||'—'} · Emitido ${fd(today)} · U.T. ${fmt(i.ut,4)}`;
+ const stateObj={...i,utAutoBcv,total:T?o.pagar:0,paid:[...paid]};
  try{localStorage.setItem(ACTIVE_KEY,JSON.stringify(stateObj))}catch(e){}
  return stateObj}
 function tab(t){['calc','cli','min','leg'].forEach(x=>{$('p-'+x).classList.toggle('hid',x!==t);$('b-'+x).setAttribute('aria-selected',x===t)});if(t==='cli')renderClients()}
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('s');setTimeout(()=>t.classList.remove('s'),2600)}
 function doPrint(){tab('calc');setTimeout(()=>window.print(),80)}
 function setF(r){$('razon').value=r.razon||(window.EMPRESA&&window.EMPRESA.nombre)||'';$('rif').value=r.rif||(window.EMPRESA&&window.EMPRESA.rif)||'';$('tipo').value=r.tipo||'ord';$('inicio').value=r.inicio||'2026-01-01';
- $('ut').value=fmt(r.ut??NORMATIVA.ut);$('porc').value=r.porc||6;['enr','reb','ret','exc'].forEach(k=>$(k).value=fmt(r[k]||0));paid=r.paid||[];render()}
-function demo(){setF({razon:(window.EMPRESA&&window.EMPRESA.nombre)||'Inversiones Ejemplo, C.A.',rif:(window.EMPRESA&&window.EMPRESA.rif)||'J-96325874-6',tipo:'ord',inicio:'2026-01-01',ut:43,porc:6,enr:1000000,reb:0,ret:12000,exc:0});toast('Ejemplo cargado')}
-function clearAll(){setF({ut:NORMATIVA.ut,porc:6});toast('Campos limpios')}
+ utAutoBcv=typeof r.utAutoBcv==='boolean'?r.utAutoBcv:(r.ut==null||Number(r.ut)===43||Number(r.ut)<=0);
+ const utVal=utAutoBcv?getBcvEur():Number(r.ut);
+ $('ut').value=fmt(utVal,4);updateUtBtns();$('porc').value=r.porc||6;['enr','reb','ret','exc'].forEach(k=>$(k).value=fmt(r[k]||0));paid=r.paid||[];render()}
+function demo(){setF({razon:(window.EMPRESA&&window.EMPRESA.nombre)||'Inversiones Ejemplo, C.A.',rif:(window.EMPRESA&&window.EMPRESA.rif)||'J-96325874-6',tipo:'ord',inicio:'2026-01-01',ut:getBcvEur(),utAutoBcv:true,porc:6,enr:1000000,reb:0,ret:12000,exc:0});toast('Ejemplo cargado')}
+function clearAll(){setF({ut:getBcvEur(),utAutoBcv:true,porc:6});toast('Campos limpios')}
 const getC=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return[]}};
 const setC=l=>{try{localStorage.setItem(KEY,JSON.stringify(l))}catch(e){toast('No se pudo guardar en el navegador')}$('cnt').textContent=getC().length;renderClients()};
 function saveClient(){const s=render();if(!s.razon&&!s.rif){toast('Escriba razón social o RIF para guardar');return}
@@ -537,8 +542,10 @@ function delC(id){if(confirm('¿Eliminar este registro de la cartera?'))setC(get
 function exportClients(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(getC(),null,1)],{type:'application/json'}));a.download='respaldo_clientes_islr.json';a.click()}
 function importClients(el){const f=el.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const n=JSON.parse(r.result);if(!Array.isArray(n))throw 0;const m=new Map(getC().map(c=>[c.id,c]));n.forEach(c=>c&&c.id&&m.set(c.id,c));setC([...m.values()]);toast('Respaldo importado')}catch(e){toast('Archivo de respaldo no válido')}};r.readAsText(f);el.value=''}
 $('tar').innerHTML=NORMATIVA.tarifa.map((t,k,a)=>`<tr><td>${k===0?'Hasta '+fmt(t.hasta,0):k===a.length-1?'Más de '+fmt(a[k-1].hasta,0):'De '+fmt(a[k-1].hasta,0)+' a '+fmt(t.hasta,0)}</td><td class="r n">${t.pct}%</td><td class="r n">${fmt(t.sust,0)}</td></tr>`).join('');
-['razon','rif','tipo','inicio','ut','porc','enr','reb','ret','exc'].forEach(id=>$(id).addEventListener('input',render));
-['ut','enr','reb','ret','exc'].forEach(id=>$(id).addEventListener('blur',e=>{e.target.value=fmt(parseVE(e.target.value));render()}));
+['razon','rif','tipo','inicio','porc','enr','reb','ret','exc'].forEach(id=>$(id).addEventListener('input',render));
+$('ut').addEventListener('input',()=>{utAutoBcv=false;updateUtBtns();render()});
+$('ut').addEventListener('blur',e=>{e.target.value=fmt(parseVE(e.target.value),4);render()});
+['enr','reb','ret','exc'].forEach(id=>$(id).addEventListener('blur',e=>{e.target.value=fmt(parseVE(e.target.value));render()}));
 
 const MIN={umbral:1000,base:.80,pago:.96,n:12,dias:45,pct:{hid:50,reg:60,min:null}};
 function calcM(i){const o={ok:false};o.enrUT=i.ut>0?i.enr/i.ut:0;
@@ -561,8 +568,10 @@ function renderM(){const i={act:$('m-act').value,spe:$('m-spe').value==='1',reg:
  const head=`<tr><td>Declaración</td><td>hasta ${fd(c.dl)}</td><td></td><td class="r"></td></tr>`;
  $('m-cal').innerHTML=head+c.porc.map((p,k)=>{const late=today>new Date(p.fin.getFullYear(),p.fin.getMonth(),p.fin.getDate()+1);
   return `<tr><td>${k+1}</td><td>${p.ini?fd(p.ini)+' al ':'hasta '}${fd(p.fin)}</td><td><span class="tag ${late?'v':''}">${late?'Vencida':'Pendiente'}</span></td><td class="r n">${fmt(o.cuotas[k])}</td></tr>`}).join('')}
-['m-act','m-spe','m-reg','m-cierre','m-ut','m-enr','m-ret','m-exc'].forEach(id=>$(id).addEventListener('input',renderM));
-['m-ut','m-enr','m-ret','m-exc'].forEach(id=>$(id).addEventListener('blur',e=>{e.target.value=fmt(parseVE(e.target.value));renderM()}));
+['m-act','m-spe','m-reg','m-cierre','m-enr','m-ret','m-exc'].forEach(id=>$(id).addEventListener('input',renderM));
+$('m-ut').addEventListener('input',()=>{mUtAutoBcv=false;updateUtBtns();renderM()});
+$('m-ut').addEventListener('blur',e=>{e.target.value=fmt(parseVE(e.target.value),4);renderM()});
+['m-enr','m-ret','m-exc'].forEach(id=>$(id).addEventListener('blur',e=>{e.target.value=fmt(parseVE(e.target.value));renderM()}));
 $('cnt').textContent=getC().length;
 (function initEst(){
   let saved=null;
@@ -573,8 +582,18 @@ $('cnt').textContent=getC().length;
   }else{
     demo();
   }
+  $('m-ut').value=fmt(getBcvEur(),4);
+  updateUtBtns();
   renderM();
 })();
+window.addEventListener('message',ev=>{
+  if(ev.data&&ev.data.type==='tv-bcv-update'&&ev.data.bcv&&Number(ev.data.bcv.eur)>0){
+    window.__TV_BCV=ev.data.bcv;
+    const eur=getBcvEur();
+    if(utAutoBcv){const u=$('ut');if(u&&document.activeElement!==u)u.value=fmt(eur,4);render()}
+    if(mUtAutoBcv){const mu=$('m-ut');if(mu&&document.activeElement!==mu)mu.value=fmt(eur,4);renderM()}
+  }
+});
 
 window.UXMODID='est';
 window.UX={

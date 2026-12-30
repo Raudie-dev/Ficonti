@@ -996,7 +996,7 @@ window.EMPRESA = {{ tv_config.empresa|safe }};
       <div class="cd" data-mn="11. Glosario">
         <h2>11. Glosario</h2>
         <ul>
-          <li><b>U.T.:</b> unidad tributaria; medida para determinar tributos nacionales. La app trae Bs. 43,00 (Providencia SNAT/2025/000048, vigente desde junio de 2025). Verifique en el SENIAT si hubo reajuste posterior.</li>
+          <li><b>U.T.:</b> unidad tributaria; medida para determinar tributos nacionales. Ahora equivale a <b>1 EUR</b> al tipo de cambio oficial del BCV (se actualiza automáticamente cada día con la tasa BCV; puede editarla manualmente si necesita un valor histórico).</li>
           <li><b>Desgravamen único:</b> deducción fija (774 U.T.) sin comprobantes. <b>Detallados:</b> deducciones soportadas, con topes.</li>
           <li><b>Rebajas:</b> restan impuesto (no renta): personal y por cargas familiares.</li>
           <li><b>Tarifa N.° 1:</b> escala progresiva de 8 tramos del Art. 50 LISLR (tabla en Parámetros).</li>
@@ -1050,13 +1050,19 @@ window.EMPRESA = {{ tv_config.empresa|safe }};
     };
 
     const todayISO = () => new Date().toISOString().slice(0, 10);
+    const getBcvEur = () => {
+      const b = window.__TV_BCV || (window.EMPRESA && window.EMPRESA.bcv) || {};
+      const v = Number(b.eur);
+      return (isFinite(v) && v > 0) ? v : 43;
+    };
 
     const D = {
       p: {
         emp: (window.EMPRESA && window.EMPRESA.nombre) || "EMPRESA EJEMPLO, C.A.",
         rif: (window.EMPRESA && window.EMPRESA.rif) || "J-00000000-0",
         ej: 2026,
-        ut: 43,
+        ut: getBcvEur(),
+        utAutoBcv: true,
         min: 1000,
         unico: 774,
         rp: 10,
@@ -1103,10 +1109,13 @@ window.EMPRESA = {{ tv_config.empresa|safe }};
       if (!s || typeof s !== "object") return o;
       if (s.p && typeof s.p === "object") {
         for (const k in o.p) {
+          if (k === "utAutoBcv") continue;
           if (Object.prototype.hasOwnProperty.call(s.p, k)) {
             o.p[k] = typeof o.p[k] === "number" ? pnum(s.p[k]) : String(s.p[k] ?? "").slice(0, 120);
           }
         }
+        o.p.utAutoBcv = typeof s.p.utAutoBcv === "boolean" ? s.p.utAutoBcv : (pnum(s.p.ut) === 43 || pnum(s.p.ut) <= 0);
+        if (o.p.utAutoBcv) o.p.ut = getBcvEur();
       }
       o.p.ej = Math.max(2000, Math.floor(pnum(o.p.ej)) || 2026);
       o.p.base = s.p && s.p.base === "normal" ? "normal" : "seniat";
@@ -1201,7 +1210,7 @@ window.EMPRESA = {{ tv_config.empresa|safe }};
       for (const [l, r, s] of TR) if (u <= l) return Math.max(0, u * r - s);
       return 0;
     };
-    const UT = () => S.p.ut > 0 ? S.p.ut : 43, rd = x => S.p.red ? Math.round(x * 100) / 100 : x;
+    const UT = () => S.p.ut > 0 ? S.p.ut : getBcvEur(), rd = x => S.p.red ? Math.round(x * 100) / 100 : x;
 
     function calc(e) {
       const p = S.p, ut = UT();
@@ -1240,7 +1249,9 @@ window.EMPRESA = {{ tv_config.empresa|safe }};
     const fld = (s, k, l, t, v) => {
       if (t === "t") return `<label>${l}<input data-s="${s}" data-k="${k}" type="text" value="${esc(v)}"></label>`;
       if (t === "int") return `<label>${l}<input class="ve-num" data-s="${s}" data-k="${k}" data-nt="int" type="text" inputmode="numeric" value="${esc(Math.floor(pnum(v)))}"></label>`;
-      return `<label>${l}<input class="ve-num" data-s="${s}" data-k="${k}" data-nt="dec" type="text" inputmode="decimal" value="${esc(fmtInp(v))}"></label>`;
+      const dec = k === "ut" ? 4 : 2;
+      const extra = k === "ut" ? ` <button type="button" id="utBcvBtn" class="s" style="padding:1px 6px;font-size:11px;margin-left:6px" title="Sincronizar con 1 EUR BCV">${S.p.utAutoBcv ? "BCV (1 EUR) ✓" : "Usar 1 EUR BCV"}</button>` : "";
+      return `<label><span>${l}${extra}</span><input class="ve-num" data-s="${s}" data-k="${k}" data-nt="dec" type="text" inputmode="decimal" value="${esc(fmtInp(v, dec))}"></label>`;
     };
 
     const slc = (s, k, l, o, v) => `<label>${l}<select data-s="${s}" data-k="${k}">${o.map(([a, b]) => `<option value="${a}"${String(a) === String(v) ? " selected" : ""}>${b}</option>`).join("")}</select></label>`;
@@ -1309,7 +1320,7 @@ window.EMPRESA = {{ tv_config.empresa|safe }};
       if (pnum(e.int) > p.tvi * ut || pnum(e.alq) > p.talq * ut) w += `<div class="w">Se aplicó el tope legal a intereses y/o alquiler de vivienda.</div>`;
       if (!c.obl) w += `<div class="w">Remuneración estimada ≤ ${f2(p.min, 0)} U.T.: no procede retención (0,00 %).</div>`;
       $("#pl").innerHTML = `<h2>Planilla AR-I · ejercicio ${esc(p.ej)}</h2>
-        <p class="nt">${esc(p.emp)} (${esc(p.rif)}) · Trabajador: ${esc(e.nombre)} (${esc(e.cedula)}) · 1 U.T. = Bs. ${f2(ut)} · Base: ${p.base === "seniat" ? "Art. 31 LISLR (con utilidades y bono vacacional)" : "salario normal (criterio TSJ)"}</p>${w}
+        <p class="nt">${esc(p.emp)} (${esc(p.rif)}) · Trabajador: ${esc(e.nombre)} (${esc(e.cedula)}) · 1 U.T. = Bs. ${f2(ut, 4)} · Base: ${p.base === "seniat" ? "Art. 31 LISLR (con utilidades y bono vacacional)" : "salario normal (criterio TSJ)"}</p>${w}
         <div class="kp">
           <div>Porcentaje de retención<b>${f2(c.J)} %</b></div>
           <div>Retención sobre sueldo mensual<b>Bs. ${f2(c.rm)}</b></div>
@@ -1988,7 +1999,7 @@ window.EMPRESA = {{ tv_config.empresa|safe }};
         const c = calc(e), p = S.p, ut = UT();
         const r = (a, b, bs, u, cl) => `<tr${cl ? ` class="${cl}"` : ""}><td>${a}</td><td>${b}</td><td>${bs === null ? "" : f2(bs)}</td><td>${u === null ? "" : f2(u)}</td></tr>`;
         temp.innerHTML = `<h2>Planilla AR-I · ejercicio ${esc(p.ej)}</h2>
-          <p class="nt">${esc(p.emp)} (${esc(p.rif)}) · Trabajador: ${esc(e.nombre)} (${esc(e.cedula)}) · 1 U.T. = Bs. ${f2(ut)}</p>
+          <p class="nt">${esc(p.emp)} (${esc(p.rif)}) · Trabajador: ${esc(e.nombre)} (${esc(e.cedula)}) · 1 U.T. = Bs. ${f2(ut, 4)}</p>
           <div class="kp">
             <div>Porcentaje de retención<b>${f2(c.J)} %</b></div>
             <div>Retención sobre sueldo mensual<b>Bs. ${f2(c.rm)}</b></div>
@@ -2233,6 +2244,11 @@ window.EMPRESA = {{ tv_config.empresa|safe }};
       if (t.dataset.s === "p") {
         const k = t.dataset.k;
         S.p[k] = t.dataset.nt ? pnum(t.value) : t.value;
+        if (k === "ut") {
+          S.p.utAutoBcv = false;
+          const b = $("#utBcvBtn");
+          if (b) b.textContent = "Usar 1 EUR BCV";
+        }
         save(); R();
       } else if (t.dataset.s === "e" && S.e[sel]) {
         const k = t.dataset.k;
@@ -2258,7 +2274,8 @@ window.EMPRESA = {{ tv_config.empresa|safe }};
       if (t.classList.contains("ve-num")) {
         const isInt = t.dataset.nt === "int";
         const val = isInt ? Math.floor(pnum(t.value)) : pnum(t.value);
-        t.value = t.dataset.ar !== undefined ? f2(val) : (isInt ? String(val) : fmtInp(val));
+        const dec = t.dataset.k === "ut" ? 4 : 2;
+        t.value = t.dataset.ar !== undefined ? f2(val) : (isInt ? String(val) : fmtInp(val, dec));
         if (t.dataset.ar !== undefined) arcR();
       }
       if (t.tagName === "SELECT" && t.dataset.s) {
@@ -2290,6 +2307,15 @@ window.EMPRESA = {{ tv_config.empresa|safe }};
       if (navBtn) { go(navBtn.dataset.t); return; }
       const lsBtn = t.closest("#ls button[data-i]");
       if (lsBtn) { sel = +lsBtn.dataset.i; efm(); plan(); return; }
+      if (t.id === "utBcvBtn") {
+        S.p.utAutoBcv = true;
+        S.p.ut = getBcvEur();
+        const inp = $('#pf input[data-k="ut"]');
+        if (inp) inp.value = fmtInp(S.p.ut, 4);
+        t.textContent = "BCV (1 EUR) ✓";
+        save(); R();
+        return;
+      }
       if (t.id === "ad") {
         const nid = S.e.reduce((m, x) => Math.max(m, x.id), 0) + 1;
         S.e.push(blankE(nid));
@@ -2333,8 +2359,29 @@ window.EMPRESA = {{ tv_config.empresa|safe }};
       ["OK", "Cabecera y menú fijos (Sticky) + Degradado", "La cabecera verde bosque con degradado vertical y la barra de pestañas permanecen siempre ancladas en la parte superior."],
       ["OK", "Nomenclatura numérica venezolana", "Toda la interfaz aplica punto (.) para separación de miles y coma (,) para decimales tanto en tablas como en campos de entrada."],
       ["OK", "Emisión documental del ARC", "Control de estado (Borrador vs. Conciliado), período/corte, fecha de emisión, alineación centrada y doble firma."],
-      ["OK", "Tarifa N.° 1 y parámetros vigentes", "8 tramos continuos (Art. 50 LISLR), U.T. Bs. 43,00, desgravamen único 774 U.T., rebajas de 10 U.T. y umbral de 1.000 U.T."]
+      ["OK", "Tarifa N.° 1 y parámetros vigentes", "8 tramos continuos (Art. 50 LISLR), U.T. dinámica (1 EUR BCV), desgravamen único 774 U.T., rebajas de 10 U.T. y umbral de 1.000 U.T."]
     ];
+
+    window.addEventListener("message", ev => {
+      if (ev.data && ev.data.type === "tv-bcv-update" && ev.data.bcv && Number(ev.data.bcv.eur) > 0) {
+        window.__TV_BCV = ev.data.bcv;
+        const eur = getBcvEur();
+        let changed = false;
+        DB.cos.forEach(c => {
+          if (c.p && c.p.utAutoBcv) {
+            c.p.ut = eur;
+            changed = true;
+          }
+        });
+        if (S.p.utAutoBcv) {
+          S.p.ut = eur;
+          const inp = $('#pf input[data-k="ut"]');
+          if (inp && document.activeElement !== inp) inp.value = fmtInp(eur, 4);
+          R();
+        }
+        if (changed) save();
+      }
+    });
 
     function aud() {
       const T = [

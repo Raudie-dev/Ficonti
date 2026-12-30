@@ -1384,7 +1384,8 @@ td.ok, td.wa, td.ba, td.gr, td.wr, td.er, th.ok, th.wa, th.ba, th.gr { display: 
         <div class="flex flex-wrap items-center xl:justify-end gap-2.5 shrink-0">
           <div class="flex items-center gap-2 bg-midnight-950/70 border border-slate-800 rounded-xl px-3 py-1.5 text-xs">
             <span class="text-slate-400 whitespace-nowrap">Valor U.T. (Bs.):</span>
-            <input type="number" step="0.01" id="ret-ut-value" onchange="updateRetParam('utValue', parseFloat(this.value) || 1)" class="cell-input w-20 text-right font-mono font-bold text-gold-400 py-1" />
+            <input type="number" step="0.0001" id="ret-ut-value" onchange="updateRetParam('utValue', parseFloat(this.value) || 1)" class="cell-input w-24 text-right font-mono font-bold text-gold-400 py-1" />
+            <button type="button" id="ret-ut-bcv-btn" onclick="syncUtBcvPro()" class="px-2 py-1 rounded-lg border border-slate-700 bg-midnight-900 text-[11px] font-semibold text-emerald-400 hover:bg-slate-800 whitespace-nowrap" title="Sincronizar con 1 EUR BCV">BCV (1 EUR) ✓</button>
           </div>
           <label class="flex items-center gap-2 bg-midnight-950/70 border border-slate-800 rounded-xl px-3 py-1.5 text-xs cursor-pointer">
             <input type="checkbox" id="ret-reparo-auto" onchange="updateRetParam('reparoAuto', this.checked)" class="accent-emerald-500 shrink-0" />
@@ -2198,16 +2199,22 @@ td.ok, td.wa, td.ba, td.gr, td.wr, td.er, th.ok, th.wa, th.ba, th.gr { display: 
       legalBasis: '—', condition: '', treatment: '', isPermanentDiff: 'Sí', ruleType: 'ZERO'
     };
 
+    function getBcvEur() {
+      const b = window.__TV_BCV || (window.EMPRESA && window.EMPRESA.bcv) || {};
+      const v = Number(b.eur);
+      return Number.isFinite(v) && v > 0 ? v : 43;
+    }
+
     // Tarifa N.º 2 (Art. 52 LISLR), expresada en U.T.: hasta 2.000 -> 15%; 2.000-3.000 -> 22% (sustraendo 140 U.T.); > 3.000 -> 34% (sustraendo 500 U.T.)
     function islrTarifa2(rentaBs, ut) {
-      const u = Number(ut) > 0 ? Number(ut) : 43;
+      const u = Number(ut) > 0 ? Number(ut) : getBcvEur();
       const r = Math.max(0, Number(rentaBs) || 0) / u;
       const tUT = r <= 2000 ? r * 0.15 : (r <= 3000 ? r * 0.22 - 140 : r * 0.34 - 500);
       return round2(Math.max(0, tUT) * u);
     }
 
     function tarifa2Marginal(rentaBs, ut) {
-      const u = Number(ut) > 0 ? Number(ut) : 43;
+      const u = Number(ut) > 0 ? Number(ut) : getBcvEur();
       const r = Math.max(0, Number(rentaBs) || 0) / u;
       return r <= 2000 ? 0.15 : (r <= 3000 ? 0.22 : 0.34);
     }
@@ -2298,7 +2305,8 @@ td.ok, td.wa, td.ba, td.gr, td.wr, td.er, th.ok, th.wa, th.ba, th.gr { display: 
           ]
         },
         retentions: {
-          utValue: 43.00,
+          utValue: getBcvEur(),
+          utAutoBcv: true,
           reparoAuto: true,
           rows: [
             { id: 'r1', date: '2026-04-12', rif: 'J-30112233-4', vendor: 'Consultores Tributarios Alfa, C.A.', personType: 'PJ Domiciliada', invoiceNo: '001452', controlNo: '00-001452', concept: 'Honorarios Profesionales', taxableBase: 25000, retPct: 0.05, paidSeniat: 'Sí' },
@@ -2323,7 +2331,7 @@ td.ok, td.wa, td.ba, td.gr, td.wr, td.er, th.ok, th.wa, th.ba, th.gr { display: 
         balance: [],
         conciliation: { rows: [], exemptIncome: 0, priorLosses: 0, creditosFiscales: 0 },
         api: { inpcInicio: 100.0000, inpcCierre: 120.0000, initialRows: [], regularRows: [] },
-        retentions: { utValue: 43.00, reparoAuto: true, rows: [] }
+        retentions: { utValue: getBcvEur(), utAutoBcv: true, reparoAuto: true, rows: [] }
       };
     }
 
@@ -2341,6 +2349,12 @@ td.ok, td.wa, td.ba, td.gr, td.wr, td.er, th.ok, th.wa, th.ba, th.gr { display: 
               state.meta.companyName = window.EMPRESA.nombre || state.meta.companyName;
               state.meta.rif = window.EMPRESA.rif || state.meta.rif;
             }
+            if (!state.retentions) state.retentions = { utValue: getBcvEur(), utAutoBcv: true, reparoAuto: true, rows: [] };
+            const autoBcv = typeof state.retentions.utAutoBcv === 'boolean'
+              ? state.retentions.utAutoBcv
+              : (Number(state.retentions.utValue) === 43 || !(Number(state.retentions.utValue) > 0));
+            state.retentions.utAutoBcv = autoBcv;
+            if (autoBcv) state.retentions.utValue = getBcvEur();
             return;
           }
         }
@@ -2616,7 +2630,7 @@ td.ok, td.wa, td.ba, td.gr, td.wr, td.er, th.ok, th.wa, th.ba, th.gr { display: 
       bf.totA = sm(bf.activo); bf.totP = sm(bf.pasivo); bf.totPat = sm(bf.patrimonio); bf.diff = round2(bf.totA - bf.totP - bf.totPat);
 
       // Retenciones Decreto 1.808
-      const utValue = Number(state.retentions?.utValue) || 43;
+      const utValue = Number(state.retentions?.utValue) || getBcvEur();
       const sustraendoBasePN = round2(utValue * 83.3334);
       let totalBaseRet = 0;
       let totalSustraendo = 0;
@@ -3313,7 +3327,7 @@ td.ok, td.wa, td.ba, td.gr, td.wr, td.er, th.ok, th.wa, th.ba, th.gr { display: 
         row.autoTope = false;
         let ded = bookBal;
         if (rule.id === 'G-17') {
-          const ut = Number(state.retentions?.utValue) || 43;
+          const ut = Number(state.retentions?.utValue) || getBcvEur();
           const base = Math.max(0, m.balance.utilidadContable);
           const pct = (base / ut) > 10000 ? 0.08 : 0.10;
           ded = Math.min(bookBal, base * pct);
@@ -3576,6 +3590,14 @@ td.ok, td.wa, td.ba, td.gr, td.wr, td.er, th.ok, th.wa, th.ba, th.gr { display: 
     function renderRetentionsSection(m) {
       const utInput = document.getElementById('ret-ut-value');
       if (utInput && document.activeElement !== utInput) utInput.value = m.retentions.utValue;
+      const utBcvBtn = document.getElementById('ret-ut-bcv-btn');
+      if (utBcvBtn) {
+        const isAuto = Boolean(state.retentions?.utAutoBcv);
+        utBcvBtn.textContent = isAuto ? 'BCV (1 EUR) ✓' : 'Usar 1 EUR BCV';
+        utBcvBtn.className = isAuto
+          ? 'px-2 py-1 rounded-lg border border-emerald-500/40 bg-midnight-900 text-[11px] font-semibold text-emerald-400 hover:bg-slate-800 whitespace-nowrap'
+          : 'px-2 py-1 rounded-lg border border-amber-500/40 bg-midnight-900 text-[11px] font-semibold text-amber-400 hover:bg-slate-800 whitespace-nowrap';
+      }
       const reparoChk = document.getElementById('ret-reparo-auto');
       if (reparoChk) reparoChk.checked = m.retentions.reparoAuto;
       setElText('ret-reparo-monto', fmtBs(m.retentions.reparoRetenciones));
@@ -3892,9 +3914,29 @@ td.ok, td.wa, td.ba, td.gr, td.wr, td.er, th.ok, th.wa, th.ba, th.gr { display: 
 
     function updateRetParam(field, value) {
       state.retentions[field] = value;
+      if (field === 'utValue') state.retentions.utAutoBcv = false;
       saveStore();
       recalculateAndRenderAll();
     }
+
+    function syncUtBcvPro() {
+      if (!state.retentions) state.retentions = {};
+      state.retentions.utAutoBcv = true;
+      state.retentions.utValue = getBcvEur();
+      saveStore();
+      recalculateAndRenderAll();
+    }
+
+    window.addEventListener('message', ev => {
+      if (ev.data && ev.data.type === 'tv-bcv-update' && ev.data.bcv && Number(ev.data.bcv.eur) > 0) {
+        window.__TV_BCV = ev.data.bcv;
+        if (state && state.retentions && state.retentions.utAutoBcv) {
+          state.retentions.utValue = getBcvEur();
+          saveStore();
+          recalculateAndRenderAll();
+        }
+      }
+    });
 
     function updateRetentionRow(id, field, value) {
       const row = state.retentions.rows.find(r => r.id === id);
@@ -4696,7 +4738,7 @@ td.ok, td.wa, td.ba, td.gr, td.wr, td.er, th.ok, th.wa, th.ba, th.gr { display: 
       else if (el.id === 'input-ingresos-exentos') state.conciliation.exemptIncome = parseFloat(el.value) || 0;
       else if (el.id === 'input-perdidas-anteriores') state.conciliation.priorLosses = parseFloat(el.value) || 0;
       else if (el.id === 'input-creditos-fiscales') state.conciliation.creditosFiscales = parseFloat(el.value) || 0;
-      else if (el.id === 'ret-ut-value') state.retentions.utValue = parseFloat(el.value) || 1;
+      else if (el.id === 'ret-ut-value') { state.retentions.utValue = parseFloat(el.value) || 1; state.retentions.utAutoBcv = false; }
       saveStore();
     }
 
